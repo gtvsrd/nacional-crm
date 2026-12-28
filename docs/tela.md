@@ -32,3 +32,13 @@ A tela em [`tela/`](../tela/) é a definitiva, com o visual aprovado no [protót
 | `ogg.js` | Prepara o áudio gravado como mensagem de voz |
 
 Não há etapa de montagem: basta salvar o arquivo e recarregar a página.
+
+## Prévia
+
+`previa/nacional-crm-previa.html` junta a tela real e o servidor simulado de `previa/servidor.js`. Depois de mudar a tela, gere de novo:
+
+```bash
+node previa/montar.mjs
+```
+
+Na prévia, a gravação usa um som de teste, e nada sai da página.

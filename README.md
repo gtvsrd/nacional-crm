@@ -14,6 +14,10 @@ CRM de WhatsApp para uso interno da Nacional Motos. Substitui a extensão waTidy
 
 Dimensão prevista: 6 atendentes, um número de WhatsApp e de 200 a 1.000 mensagens enviadas por dia.
 
+## Prévia
+
+Baixe [`previa/nacional-crm-previa.html`](previa/nacional-crm-previa.html) e abra com dois cliques. Ela usa o código real da tela, com um servidor simulado e dados fictícios. Não precisa instalar nada.
+
 ## Protótipo
 
 Abra [`prototipo/index.html`](prototipo/index.html) no navegador. Ele usa clientes, atendentes e mensagens fictícios e não envia nada. O que dá para testar está em [docs/prototipo.md](docs/prototipo.md).
@@ -39,6 +43,7 @@ README.md
 docs/         documentação do projeto
 tela/         tela do CRM, ligada ao servidor
 instalacao/   arquivos para instalar, fazer backup e restaurar
+previa/       tela real com servidor simulado, para testar no navegador
 prototipo/    tela navegável com dados fictícios
 ```
 

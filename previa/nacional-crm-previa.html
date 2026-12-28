@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Prévia do Nacional CRM</title>
+<meta name="claude:search" content="Prévia do Nacional CRM para testar no navegador, com servidor simulado e dados fictícios. Lista de conversas, conversa ao vivo, contato, painel de quem atende quem e configurações. Permite assumir, transferir, encerrar, responder com assinatura, gravar áudio e simular mensagens.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>/* Visual aprovado no protótipo. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15171a);--ink:light-dark(#16181c,#eceef1);--mute:light-dark(#5d636c,#a2a9b3);--line:light-dark(#e2e3e5,#2c3036);--soft:light-dark(#f3f3f1,#1d2024);--ground:light-dark(#ebeae6,#0f1113);--sel:light-dark(#e4edff,#22304d);--blue:light-dark(#1456d9,#3f7cf5);--link:light-dark(#1456d9,#8fb3ff);--mine:light-dark(#dce8ff,#1f3a6d);--red:light-dark(#c0261b,#ff8d83);--amber:light-dark(#855200,#f0bd62);--note:light-dark(#fff3cf,#3b3116)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Segoe UI","Helvetica Neue",Helvetica,Arial,Ubuntu,sans-serif;display:flex;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 14px;font-weight:600;font-size:15px}
+button:hover{background:var(--soft)}
+.go{background:var(--blue);border-color:var(--blue);color:#fff}.go:hover{background:var(--blue);filter:brightness(1.08)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.ic{border:0;width:44px;height:44px;padding:11px;flex:none}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.rail{width:64px;flex:none;display:flex;flex-direction:column;gap:4px;padding:10px 6px;border-right:1px solid var(--line);background:var(--soft)}
+.rail button{border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 2px;min-height:52px;color:var(--mute);position:relative}
+.rail button:hover{background:var(--line)}.rail [aria-current=true]{background:var(--sel);color:var(--link)}
+.rail i{flex:1}.rail .n{position:absolute;top:3px;right:18px;font-style:normal}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff;flex:none}
+.rail .av{width:32px;height:32px;font-size:14px}
+.app{flex:1;min-height:0;display:flex;flex-direction:column}
+@media(max-width:640px){body{flex-direction:column-reverse}.rail{width:auto;flex-direction:row;padding:4px 6px;border:0;border-top:1px solid var(--line)}.rail button{flex:1;min-height:48px}.rail i{display:none}}
+#conversas{flex:1;display:grid;grid-template-columns:minmax(250px,34%) minmax(0,1fr);min-height:0;position:relative}
+#conversas.info{grid-template-columns:minmax(250px,28%) minmax(0,1fr) 310px}
+#conversas.lig .left>:not(#ligacoes),#conversas:not(.lig) #ligacoes{display:none}#ligacoes{overflow-y:auto;flex:1}#ligacoes h1{font-size:22px;margin:0;padding:14px 12px 8px}#ligacoes .barra{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0;padding:2px 12px 10px}#ligacoes .barra button{flex:none;min-height:34px;padding:0 12px;border-radius:17px;font-size:14px}.lg{display:flex;align-items:center;border-bottom:1px solid var(--line);padding-right:6px}.lg[aria-current=true]{background:var(--sel)}.lg .conv{border:0;background:none}
+.tit{display:flex;justify-content:space-between;align-items:center;padding:10px 12px 0}.tit h1{font-size:22px;margin:0}.tit button{flex:none;min-height:36px;font-size:14px}
+.ets{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px}.et{display:inline-flex;align-items:center;gap:5px}.et::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c)}
+#f-et{margin:0 12px 10px;min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px;font-size:14px}
+#contato{border-left:1px solid var(--line);overflow-y:auto;padding:8px 16px 24px;background:var(--bg)}
+#contato>*{flex:none}#contato header{display:flex;justify-content:space-between;align-items:center}#contato h2{font-size:18px;margin:0}#contato h3{font-size:15px;margin:20px 0 6px}
+#contato .av{width:84px;height:84px;font-size:28px;margin:8px auto}#contato .c{text-align:center}
+#obs{width:100%;min-height:76px;border:1px solid var(--line);border-radius:8px;background:var(--soft);padding:8px 10px;resize:vertical}
+@media(max-width:1180px){#conversas.info{grid-template-columns:minmax(250px,34%) minmax(0,1fr)}#contato{position:absolute;inset:0 0 0 auto;width:min(340px,100%);box-shadow:0 0 24px #0004;z-index:3}}
+#conversas>section{min-height:0;display:flex;flex-direction:column}
+.left{border-right:1px solid var(--line)}
+.busca{margin:10px 12px 8px;display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:8px;padding:0 12px;color:var(--mute)}
+.busca svg{width:18px}.busca input{flex:1;border:0;background:none;height:40px;outline:0;color:var(--ink)}
+.busca:focus-within{outline:2px solid var(--blue)}
+.filtros{display:flex;gap:6px;overflow-x:auto;padding:2px 12px 10px;flex:none}
+.filtros button{flex:none;min-height:34px;padding:0 12px;border-radius:17px;font-size:14px}
+.filtros [aria-pressed=true]{background:var(--sel);border-color:var(--blue);color:var(--link)}
+#lista{overflow-y:auto;flex:1}
+.conv{display:flex;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 12px;font-weight:400;align-items:center}
+.conv[aria-current=true]{background:var(--sel)}
+.conv>div{flex:1}.lin{display:flex;gap:8px;justify-content:space-between;align-items:baseline}
+.lin b,.lin .pv{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}.lin b{font-weight:600;font-size:16px}
+.pv,.hr{color:var(--mute);font-size:14px}.hr{font-size:13px;flex:none}
+.tag{font-size:13px;font-weight:600;color:var(--mute)}.sem{color:var(--red)}.esp{color:var(--amber)}
+.n{background:var(--blue);color:#fff;border-radius:10px;min-width:20px;height:20px;font-size:13px;font-weight:700;display:grid;place-items:center;padding:0 6px;flex:none}
+.vazio{padding:28px 16px;color:var(--mute);text-align:center}
+@media(max-width:640px){#conversas,#conversas.info{grid-template-columns:minmax(0,1fr)}#conversas:not(.aberta) .right,#conversas:not(.aberta) #contato,#conversas.aberta .left{display:none}.left{border:0}}
+.cab{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap;flex:none}
+.cab .q{flex:1 1 150px;border:0;text-align:left;font-weight:400;padding:2px 6px}.pic svg{width:100%;height:auto;stroke:none;border-radius:7px}.pic img{width:100%;border-radius:7px;display:block}.foto{border:0;padding:0;width:min(230px,100%);display:block;margin:2px 0}.doc{display:flex;align-items:center;gap:8px;border:0;padding:6px 4px;text-align:left;font-weight:500;overflow-wrap:anywhere}.doc svg{flex:none}
+.cab .q b{display:block;font-weight:600}.cab .q span{font-size:14px}
+.cab .acoes{display:flex;gap:6px;flex-wrap:wrap}
+#volta{display:none}@media(max-width:640px){#volta{display:block;margin-left:-8px}}
+#fio{flex:1;overflow-y:auto;background:var(--ground);padding:16px clamp(12px,4vw,48px);display:flex;flex-direction:column;gap:6px}
+.m{max-width:min(82%,560px);padding:7px 11px 5px;border-radius:10px;background:var(--bg);align-self:flex-start;overflow-wrap:anywhere;white-space:pre-wrap}
+.m.a,.m.p{align-self:flex-end;background:var(--mine)}
+.m.n{all:unset;align-self:flex-end;max-width:min(82%,560px);background:var(--note);border-radius:10px;padding:7px 11px 5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m b{display:block;font-weight:700}.m.p b{color:var(--link)}.m.n b{color:var(--amber);font-size:14px}
+.m time{display:block;text-align:right;font-size:13px;color:var(--mute)}
+.ev{align-self:center;background:var(--bg);color:var(--mute);font-size:13px;border-radius:8px;padding:4px 12px;margin:4px 0;text-align:center}
+#form{border-top:1px solid var(--line);padding:8px 12px 10px;flex:none}
+.modo{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--mute);flex-wrap:wrap}
+.modo button{border:0;min-height:32px;padding:0 10px;font-size:14px;color:var(--mute)}.modo [aria-pressed=true]{color:var(--link);background:var(--sel)}
+.modo span{margin-left:auto}
+.esc{display:flex;align-items:flex-end;gap:6px;margin-top:6px}
+#texto{flex:1;resize:none;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:10px 12px;height:46px;max-height:140px;line-height:1.4}
+.nota #texto{background:var(--note)}
+.mal{background:#c0261b;border-color:#c0261b;color:#fff}.mal:hover{background:#c0261b;filter:brightness(1.08)}
+.grav{display:flex;align-items:center;gap:10px;margin-top:6px;min-height:46px}.grav span{flex:1;color:var(--mute)}.grav i{width:12px;height:12px;border-radius:50%;background:var(--red);animation:pisca 1.2s infinite}@keyframes pisca{50%{opacity:.25}}
+
+
+.pag{flex:1;overflow-y:auto;padding:20px clamp(16px,4vw,48px) 40px}
+.pag>*{max-width:1160px;margin-inline:auto}
+.pag h1{font-size:30px;line-height:1.1;margin:0 auto 14px}.barra{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px!important}.barra [aria-pressed=true]{background:var(--sel);border-color:var(--blue);color:var(--link)}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 12px}.grade .foto{width:100%}.grade small{display:block;font-size:14px;color:var(--mute);margin-top:4px}.grade .larga{grid-column:1/-1;border-bottom:1px solid var(--line)}
+.op{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}.op span{color:var(--mute);font-size:15px}.op>*{grid-column:1}.op>:last-child{grid-column:2;grid-row:1/3}.op input[type=number]{width:90px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--soft);padding:0 10px}.op input[type=checkbox]{width:24px;height:24px;accent-color:var(--blue)}
+#d-midia{width:min(620px,calc(100vw - 32px))}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line);padding-bottom:18px}
+.nums strong{display:block;font-size:clamp(38px,7vw,60px);line-height:1;font-weight:700}.nums span{font-size:15px}
+.duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 40px}
+h2{font-size:20px;margin:26px 0 6px}
+.li{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:8px 0}
+.li .abre{flex:1;border:0;text-align:left;padding:4px 0;font-weight:400;overflow-wrap:anywhere}.li .abre b{display:block;font-weight:600}
+.li .t{font-weight:700;white-space:nowrap}
+.at{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;border-bottom:1px solid var(--line);padding:12px 0;align-items:center}
+.at .w{display:flex;gap:10px;align-items:center}.at .w b{display:block}.at .w div span{color:var(--mute);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{font-size:14px;font-weight:500;min-height:36px}.chips .esp{border-color:currentColor}
+@media(max-width:560px){.at{grid-template-columns:minmax(0,1fr)}}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);width:min(420px,calc(100vw - 32px));padding:18px}
+dialog::backdrop{background:#0008}
+dialog header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}dialog h2{margin:0}
+dialog label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}
+dialog input,dialog select,dialog textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--soft);padding:8px 12px}
+dialog .fim{display:flex;justify-content:flex-end;margin-top:18px}
+#previa{background:var(--mine);border-radius:10px;padding:8px 12px;margin-top:14px;overflow-wrap:anywhere}#previa b{display:block}
+#aviso{position:fixed;left:50%;top:62px;z-index:5;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 16px;font-size:15px;max-width:calc(100vw - 32px)}
+
+
+/* Acréscimos da tela real */
+#entrar{position:fixed;inset:0;z-index:20;background:var(--soft);display:grid;place-items:center;padding:16px}
+#entrar form{width:min(380px,100%);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:24px}
+#entrar h1{margin:0 0 8px;font-size:26px}#entrar label{display:block;font-weight:600;font-size:15px;margin:14px 0 4px}
+#entrar input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:8px;background:var(--soft);padding:8px 12px}
+#entrar .fim{display:flex;justify-content:flex-end;margin-top:18px}#entrar p{color:var(--red);margin:12px 0 0;min-height:22px}
+#rede{background:var(--note);color:var(--ink);text-align:center;font-size:14px;padding:6px 12px;flex:none}
+.av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.m a,.pag a{color:var(--link);overflow-wrap:anywhere}.m strong{font-weight:700}
+.m .foto img{max-height:300px;width:auto;max-width:100%;border-radius:7px;display:block}
+.m audio,#contato audio{width:260px;max-width:100%;height:40px;display:block;margin:2px 0}.m video{max-width:100%;max-height:300px;border-radius:7px;display:block}
+.m .falha{color:var(--red);font-size:14px;display:flex;align-items:center;gap:8px;margin-top:4px}.m .falha button{min-height:32px;font-size:14px;padding:0 10px}
+.m .lida{color:var(--link)}.m code{font-family:Consolas,monospace}
+#contato .galeria{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#contato .galeria img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:7px;display:block}
+.mais{display:block;margin:4px auto 10px}
+
+.rod{font-size:13px;color:var(--mute);text-align:center;padding:4px 12px;border-top:1px solid var(--line);flex:none}.rod button,.rod select{min-height:28px;font-size:13px;padding:0 10px;margin:2px 3px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}</style>
+</head><body>
+<section id="entrar" hidden><form>
+  <h1>Nacional CRM</h1>
+  <label for="e-mail">E-mail</label><input id="e-mail" type="email" autocomplete="username" required>
+  <label for="e-senha">Senha</label><input id="e-senha" type="password" autocomplete="current-password" required>
+  <p id="e-erro" role="alert"></p>
+  <div class="fim"><button class="go" id="e-ok">Entrar</button></div>
+</form></section>
+
+<nav class="rail" id="rail" aria-label="Menu">
+  <button data-tela="conversas" title="Conversas" aria-label="Conversas"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg></button>
+  <button data-tela="painel" title="Painel" aria-label="Painel"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></svg></button>
+  <i></i>
+  <button data-tela="config" title="Configurações" aria-label="Configurações"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg></button>
+  <button id="perfil"></button>
+</nav>
+<div class="app">
+  <div id="rede" role="status" hidden>Sem conexão com o servidor. Tentando de novo…</div>
+  <main id="conversas">
+    <section class="left" aria-label="Lista de conversas">
+      <div class="tit"><h1>Conversas</h1></div>
+      <label class="busca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg><input id="busca" type="search" placeholder="Buscar nome, telefone ou mensagem" aria-label="Buscar"></label>
+      <div class="filtros" id="filtros"></div>
+      <div id="lista"></div>
+    </section>
+    <section class="right" aria-label="Conversa">
+      <p class="vazio" id="nenhuma">Escolha uma conversa na lista.</p>
+      <div class="cab" id="cab" hidden></div>
+      <div id="fio" hidden></div>
+      <form id="form" hidden>
+        <div class="modo"><button type="button" id="m-msg">Mensagem</button><button type="button" id="m-nota">Nota interna</button><span id="dica"></span></div>
+        <div class="esc">
+          <button type="button" class="ic" id="anexo" aria-label="Anexar arquivo"><svg viewBox="0 0 24 24"><path d="M20 11.5 12 19.5a5 5 0 0 1-7-7l8.5-8.5a3.300 3.300 0 0 1 4.700 4.700L9.700 17.200a1.600 1.600 0 0 1-2.300-2.300l7.600-7.600"/></svg></button>
+          <input type="file" id="arq" hidden>
+          <textarea id="texto" rows="1" aria-label="Mensagem"></textarea>
+          <button type="button" class="ic go" id="mic" aria-label="Gravar áudio"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.500 6.500 0 0 0 13 0M12 18v3"/></svg></button>
+          <button class="ic go" id="env" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M12 20V5M5.5 11.5 12 5l6.500 6.500"/></svg></button>
+        </div>
+        <div class="grav" id="grav" hidden><button type="button" class="ic mal" id="g-fora" aria-label="Descartar gravação"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button><i></i><b id="g-t">0:00</b><span>Gravando áudio</span><button type="button" class="ic go" id="g-env" aria-label="Enviar áudio"><svg viewBox="0 0 24 24"><path d="M12 20V5M5.5 11.5 12 5l6.500 6.500"/></svg></button></div>
+      </form>
+    </section>
+    <section id="contato" aria-label="Dados do contato" hidden></section>
+  </main>
+  <main id="painel" class="pag" hidden></main>
+  <main id="config" class="pag" hidden></main>
+<div class="rod">Prévia com dados fictícios. Nada é enviado. <label>Usar como <select id="pv-quem"></select></label><button id="pv-msg">Simular mensagem</button><button id="pv-colega">Colega assume</button><button id="pv-queda">Derrubar servidor</button></div>
+</div>
+
+<dialog id="d-perfil"><form method="dialog"><header><h2>Usuário do CRM</h2><button class="ic" value="x" formnovalidate aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div id="p-quem"></div>
+  <label for="ass">Nome na assinatura</label><input id="ass" maxlength="40" required autocomplete="off">
+  <div id="previa"></div>
+  <div class="fim" style="justify-content:space-between"><button value="sair" formnovalidate>Sair do CRM</button><button class="go" value="ok">Salvar</button></div></form></dialog>
+
+<dialog id="d-transf"><form method="dialog"><header><h2>Transferir conversa</h2><button class="ic" value="x" formnovalidate aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <label for="para">Para</label><select id="para"></select>
+  <label for="recado">Nota para o colega</label><textarea id="recado" rows="3" placeholder="Opcional"></textarea>
+  <div class="fim"><button class="go" value="ok">Transferir</button></div></form></dialog>
+<div id="aviso" role="status" hidden></div>
+<script>
+const mod_texto = (() => {
+// Formatação de textos. O Chatwoot guarda Markdown; o WhatsApp usa os próprios sinais.
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
+
+// Protege o que foi digitado para chegar ao WhatsApp exatamente igual.
+const proteger = s => s
+  .replace(/[\\*_`[\]<&]/g, '\\$&')
+  .replace(/^(\s{0,3})([#>+=-])/gm, '$1\\$2')
+  .replace(/^(\s{0,3}\d+)([.)])/gm, '$1\\$2')
+  .replace(/^[ \t]{4,}/gm, '   ');
+
+const assinar = nome => `**${proteger(nome)}:**`;
+const nomeDaAssinatura = s => limpar(s || '').replace(/^\*+|\*+$/g, '').replace(/:$/, '').trim();
+
+// Volta do Markdown para o texto como aparece no WhatsApp.
+const limpar = s => String(s ?? '').replace(/\*\*/g, '*').replace(/ +\n/g, '\n').replace(/\\([!-/:-@[-`{-~])/g, '$1');
+const resumo = s => limpar(s).replace(/(^|\s)[*_~](\S(?:[^\n]*?\S)?)[*_~](?=$|[\s.,!?:;])/g, '$1$2').replace(/\s+/g, ' ').trim();
+
+function formatar(s) {
+  const links = [];
+  let t = esc(limpar(s)).replace(/https?:\/\/[^\s]+/g, u => {
+    const fim = u.match(/[.,!?)]+$/)?.[0] ?? '', url = fim ? u.slice(0, -fim.length) : u;
+    links.push(`<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`);
+    return `\uE000${links.length - 1}\uE001${fim}`;
+  });
+  for (const [sinal, tag] of [['\\*', 'strong'], ['_', 'em'], ['~', 's'], ['`', 'code']])
+    t = t.replace(new RegExp(`(^|[\\s(>])${sinal}(\\S(?:[^\\n]*?\\S)?)${sinal}(?=$|[\\s.,!?:;)<])`, 'gm'), `$1<${tag}>$2</${tag}>`);
+  return t.replace(/\uE000(\d+)\uE001/g, (_, i) => links[i]);
+}
+
+return { esc, proteger, assinar, nomeDaAssinatura, resumo, formatar };
+})();
+const mod_ogg = (() => {
+// Troca a embalagem da gravação de WebM para Ogg, sem recomprimir o som.
+// O WhatsApp só mostra como mensagem de voz o Opus em Ogg, e o Chrome grava Opus em WebM.
+// (A conversão do Chatwoot 4.21 falha com "closed stream", por isso é feita aqui.)
+const CONTEINERES = new Set([0x18538067, 0x1F43B675, 0x1654AE6B, 0xAE, 0xA0]); // Segment, Cluster, Tracks, TrackEntry, BlockGroup
+
+function lerWebm(b) {
+  const pacotes = []; let cabeca = null, i = 0;
+  const vint = manter => {
+    let n = 1, mascara = 0x80;
+    while (n <= 8 && !(b[i] & mascara)) { n++; mascara >>= 1; }
+    if (n > 8) throw new Error('Gravação inválida');
+    let v = manter ? b[i] : b[i] & (mascara - 1), desconhecido = !manter && (b[i] & (mascara - 1)) === mascara - 1;
+    for (let k = 1; k < n; k++) { v = v * 256 + b[i + k]; desconhecido &&= b[i + k] === 255; }
+    i += n; return desconhecido ? Infinity : v;
+  };
+  while (i < b.length) {
+    const id = vint(true), tam = vint(false);
+    if (CONTEINERES.has(id)) continue;
+    const fim = i + tam;
+    if (fim > b.length) break;
+    if (id === 0x63A2) cabeca = b.slice(i, fim); // CodecPrivate = OpusHead
+    if (id === 0xA3 || id === 0xA1) pacotes.push(b.subarray(i + 4, fim)); // SimpleBlock ou Block
+    i = fim;
+  }
+  if (!pacotes.length || !cabeca) throw new Error('Gravação vazia');
+  return { cabeca, pacotes };
+}
+
+function amostras(p) {
+  const c = p[0] >> 3, ms = c < 12 ? [10, 20, 40, 60][c & 3] : c < 16 ? [10, 20][c & 1] : [2.5, 5, 10, 20][c & 3];
+  return ms * 48 * [1, 2, 2, p[1] & 63][p[0] & 3];
+}
+
+const TABELA = Uint32Array.from({ length: 256 }, (_, n) => { let r = n << 24; for (let k = 0; k < 8; k++) r = r & 0x80000000 ? (r << 1) ^ 0x04C11DB7 : r << 1; return r >>> 0; });
+
+async function paraOgg(blob) {
+  const { cabeca, pacotes } = lerWebm(new Uint8Array(await blob.arrayBuffer()));
+  const serie = crypto.getRandomValues(new Uint32Array(1))[0], paginas = [];
+  const pagina = (lista, posicao, marca) => {
+    const seg = lista.flatMap(p => [...Array(Math.floor(p.length / 255)).fill(255), p.length % 255]);
+    const b = new Uint8Array(27 + seg.length + lista.reduce((n, p) => n + p.length, 0)), v = new DataView(b.buffer);
+    b.set([79, 103, 103, 83, 0, marca]); v.setBigUint64(6, BigInt(posicao), true); v.setUint32(14, serie, true); v.setUint32(18, paginas.length, true);
+    b[26] = seg.length; b.set(seg, 27);
+    let i = 27 + seg.length; for (const p of lista) { b.set(p, i); i += p.length; }
+    let crc = 0; for (const x of b) crc = ((crc << 8) ^ TABELA[(crc >>> 24) ^ x]) >>> 0;
+    v.setUint32(22, crc, true); paginas.push(b);
+  };
+  pagina([cabeca], 0, 2);
+  pagina([new TextEncoder().encode('OpusTags\u0003\0\0\0CRM\0\0\0\0')], 0, 0);
+  let lote = [], segs = 0, pos = 0;
+  pacotes.forEach((p, k) => {
+    const n = Math.floor(p.length / 255) + 1;
+    if (segs + n > 255 || lote.length === 50) { pagina(lote, pos, 0); lote = []; segs = 0; }
+    lote.push(p); segs += n; pos += amostras(p);
+    if (k === pacotes.length - 1) pagina(lote, pos, 4);
+  });
+  return new Blob(paginas, { type: 'audio/ogg' });
+}
+
+return { paraOgg };
+})();
+const mod_api = (() => {
+// Servidor de mentira da prévia: responde como o Chatwoot, só na memória da página.
+// Tem as mesmas funções de tela/api.js, para a prévia usar o código real da tela.
+const espera = ms => new Promise(r => setTimeout(r, ms));
+const agora = () => Date.now() / 1000;
+const copia = x => structuredClone(x);
+class Falha extends Error { constructor(status, msg) { super(msg); this.status = status; } }
+
+const desenho = d => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" width="640" height="480">${d}</svg>`)}`;
+const FOTOS = [
+  desenho('<rect width="160" height="120" fill="#c9d3dc"/><circle cx="58" cy="62" r="36" fill="#59636e"/><circle cx="58" cy="62" r="29" fill="#c9d3dc"/><circle cx="58" cy="62" r="12" fill="#59636e"/><path d="M58 28v68M24 62h68" stroke="#59636e" stroke-width="6"/><circle cx="122" cy="62" r="17" fill="#59636e"/><circle cx="122" cy="62" r="6" fill="#c9d3dc"/><path d="M58 24 122 43M58 100l64-19" stroke="#2b3138" stroke-width="5" stroke-dasharray="6 3"/>'),
+  desenho('<rect width="160" height="120" fill="#e3d8c8"/><path d="M34 34q46-18 92 0l-6 32q-40-12-80 0z" fill="#3b3f45"/><path d="M42 40q38-13 76 0l-3 17q-35-9-70 0z" fill="#8a5a3c"/><path d="M34 78q46-18 92 0l-6 24q-40-12-80 0z" fill="#3b3f45"/>'),
+];
+
+const usuarios = [['Gustavo', 'administrator'], ['Ana', 'agent'], ['Bruno', 'agent'], ['Carla', 'agent'], ['Diego', 'agent'], ['Elisa', 'agent']]
+  .map(([name, role], i) => ({ id: i + 1, name, role, email: `${name.toLowerCase()}@exemplo.com`, message_signature: `**${name}:**` }));
+const contatos = [], conversas = [], ouvintes = new Set();
+let seq = 1, eu = usuarios[0], caiu = false, logado = true, perder = () => {};
+const pessoa = u => ({ id: u.id, name: u.name, type: 'user' });
+
+function mensagem(cv, tipo, content, extra = {}) {
+  const m = { id: seq++, content, message_type: tipo, private: false, status: 'sent', created_at: agora(), conversation_id: cv.id, content_attributes: {}, attachments: [], ...extra };
+  cv.msgs.push(m); cv.last_activity_at = m.created_at;
+  if (tipo === 0) { cv.unread_count++; cv.waiting_since ||= m.created_at; }
+  if (tipo === 1 && !m.private) { cv.waiting_since = 0; }
+  return m;
+}
+const anexo = (file_type, data_url, titulo) => ({ id: seq++, file_type, data_url, thumb_url: file_type === 'image' ? data_url : '', fallback_title: titulo });
+
+(function semear() {
+  const h = min => ({ created_at: agora() - min * 60 }), G = 0, A = 1, B = 2, C = 3, D = 4;
+  const de = (i, min, texto, x) => [1, `**${usuarios[i].name}:**\n${texto}`, { ...h(min), sender: pessoa(usuarios[i]), status: 'read', ...x }];
+  const cl = (min, t, x) => [0, t, { ...h(min), ...x }], cel = (min, t) => [1, t, { ...h(min), status: 'read' }], ev = (min, t) => [2, t, h(min)];
+  const lista = [
+    ['Oficina Dois Irmãos', '+557455501182', G, [cl(24, 'Bom dia, tem kit relação da Titan 160?'), ev(22, 'Gustavo assumiu a conversa'), de(G, 21, 'Bom dia! Temos sim, a pronta entrega. Quer quantos?'), de(G, 20, 'Este é o modelo', { attachments: [anexo('image', FOTOS[0])] }), cl(6, 'Quero 4. Consegue mandar hoje?')]],
+    ['Moto Peças Sertão', '+557455503470', null, [cl(19, 'Boa tarde'), cl(18, 'Preciso de 10 pastilhas de freio da Bros 160, qual o valor?'), cl(17, 'Igual a esta', { attachments: [anexo('image', FOTOS[1])] })]],
+    ['Josué Mecânica', '+557755502215', null, [cl(47, 'Meu pedido já saiu para entrega?')]],
+    ['Casa do Motociclista', '+557155509034', A, [cl(65, 'Vocês têm pneu traseiro 90/90-18?'), ev(63, 'Ana assumiu a conversa'), de(A, 62, 'Temos de duas marcas. Vou te mandar os valores.'), cl(33, 'Ok, fico aguardando')]],
+    ['Marlene Araújo', '+557455506621', B, [cl(90, 'O retrovisor veio com o lado trocado'), ev(88, 'Bruno assumiu a conversa'), [1, 'Conferir com a expedição antes de prometer a troca.', { ...h(87), private: true, sender: pessoa(usuarios[B]) }], de(B, 80, 'Peço desculpas pelo erro. A troca segue na próxima entrega.'), cl(78, 'Certo, obrigada!'), de(B, 77, 'Por nada!')]],
+    ['Auto Moto Barreiras', '+557755504408', null, [cl(130, 'Vocês abrem no sábado?'), cel(121, 'Abrimos sim, até o meio-dia.')]],
+    ['Centro das Motos', '+557555507719', C, [cl(150, 'Segue o pedido da semana'), ev(149, 'Carla assumiu a conversa'), de(C, 140, 'Recebido! Já estou separando.')]],
+    ['Raimundo Peças', '+557455505093', C, [cl(58, 'Tem carburador da Fan 125?'), ev(55, 'Carla assumiu a conversa'), de(C, 54, 'Vou verificar no estoque.'), cl(12, 'Conseguiu ver?')]],
+    ['Oficina do Tião', '+558755501346', D, [cl(200, 'Boleto venceu ontem, pode mandar outro?'), ev(198, 'Diego assumiu a conversa'), de(D, 190, 'Claro, envio agora mesmo.')]],
+    ['Vitória Motos', '+557555508850', null, [cl(300, 'Obrigado, chegou tudo certo'), de(5, 296, 'Que bom! Conte com a gente.'), ev(295, 'Elisa encerrou a conversa')], 'resolved'],
+  ];
+  lista.forEach(([name, phone_number, ag, msgs, status = 'open'], i) => {
+    contatos.push({ id: i + 1, name, phone_number, thumbnail: '', custom_attributes: i ? {} : { observacoes: 'Prefere receber na parte da manhã.' } });
+    const cv = { id: i + 1, contato: i + 1, ag: ag === null ? null : usuarios[ag].id, status, msgs: [], unread_count: 0, waiting_since: 0, created_at: msgs[0][2].created_at };
+    conversas.push(cv); msgs.forEach(m => mensagem(cv, ...m));
+    if (ag !== null || status === 'resolved' || cv.msgs.at(-1).message_type === 1) cv.unread_count = ag === 3 && cv.waiting_since ? 1 : 0;
+  });
+})();
+
+const ficha = cv => {
+  const c = contatos[cv.contato - 1], a = usuarios.find(u => u.id === cv.ag);
+  return copia({
+    id: cv.id, inbox_id: 1, status: cv.status, group_type: 'individual', unread_count: cv.unread_count, waiting_since: cv.waiting_since, created_at: cv.created_at,
+    last_activity_at: cv.last_activity_at, last_non_activity_message: cv.msgs.findLast(m => m.message_type !== 2), messages: [cv.msgs.at(-1)],
+    meta: { sender: c, assignee: a ? pessoa(a) : null, assignee_type: a ? 'User' : null },
+  });
+};
+const emitir = (nome, d) => { if (!caiu) setTimeout(() => ouvintes.forEach(o => o.evento(nome, copia(d))), 60); };
+const mudou = cv => emitir('conversation.updated', ficha(cv));
+const nova = (cv, m) => { emitir('message.created', m); mudou(cv); };
+const fato = (cv, t) => nova(cv, mensagem(cv, 2, t));
+const entregar = (cv, m) => ['delivered', 'read'].forEach((s, i) => setTimeout(() => { m.status = s; emitir('message.updated', m); }, 900 + i * 1200));
+
+function chegarMensagem(cv, texto) {
+  if (cv.status === 'resolved') { cv.status = 'open'; cv.unread_count = 0; fato(cv, 'Conversa reaberta pelo cliente'); }
+  nova(cv, mensagem(cv, 0, texto));
+}
+const respondidas = new Set();
+function clienteResponde(cv) {
+  if (respondidas.has(cv.id)) return;
+  respondidas.add(cv.id);
+  setTimeout(() => { if (cv.status === 'open') chegarMensagem(cv, 'Certo, obrigado!'); }, 6000);
+}
+
+async function api(metodo, rota, corpo) {
+  await espera(90);
+  if (caiu) throw new Falha(0, 'Sem conexão com o servidor');
+  const u = new URL(rota, 'https://previa/'), q = u.searchParams, p = u.pathname.slice(1).split('/'), id = +p[1];
+  if (p[0] === 'agents') return copia(usuarios);
+  if (p[0] === 'inboxes') return { payload: [{ id: 1, name: 'WhatsApp da empresa', phone_number: '+55 74 5550-0100', provider_connection: { connection: 'open' } }] };
+  if (rota === '/api/v1/profile') { eu.message_signature = corpo.profile.message_signature; return {}; }
+  if (p[0] === 'contacts') { const c = contatos[id - 1]; if (metodo === 'PUT') Object.assign(c.custom_attributes, corpo.custom_attributes); return { payload: copia(c) }; }
+  const acha = t => cv => cv.msgs.some(m => (m.content || '').toLowerCase().includes(t)) || contatos[cv.contato - 1].name.toLowerCase().includes(t);
+  if (p[0] === 'search') return { payload: { conversations: conversas.filter(acha(q.get('q').toLowerCase())).map(c => ({ id: c.id })) } };
+  if (p[0] !== 'conversations') throw new Falha(404, 'Não disponível na prévia');
+  if (!id) {
+    const r = conversas.filter(q.get('q') ? acha(q.get('q').toLowerCase()) : c => c.status === q.get('status')).sort((a, b) => b.last_activity_at - a.last_activity_at);
+    const n = 25 * ((+q.get('page') || 1) - 1);
+    return { data: { payload: r.slice(n, n + 25).map(ficha) } };
+  }
+  const cv = conversas[id - 1];
+  if (!cv) throw new Falha(404, 'Conversa não encontrada');
+  if (!p[2]) return ficha(cv);
+  if (p[2] === 'attachments') return { payload: copia(cv.msgs.flatMap(m => m.attachments).reverse()) };
+  if (p[2] === 'update_last_seen') { cv.unread_count = 0; mudou(cv); return {}; }
+  if (p[2] === 'toggle_status') { cv.status = corpo.status; fato(cv, `${eu.name} ${corpo.status === 'open' ? 'reabriu' : 'encerrou'} a conversa`); return {}; }
+  if (p[2] === 'assignments') {
+    const a = usuarios.find(x => x.id === corpo.assignee_id); cv.ag = a?.id ?? null;
+    if (a) fato(cv, a.id === eu.id ? `${eu.name} assumiu a conversa` : `${eu.name} transferiu a conversa para ${a.name}`); else mudou(cv);
+    return {};
+  }
+  if (metodo === 'GET') { const a = +q.get('before') || Infinity; return { payload: copia(cv.msgs.filter(m => m.id < a).slice(-20)) }; }
+  const form = corpo instanceof FormData, le = k => form ? corpo.get(k) : corpo[k], arq = form && corpo.get('attachments[]');
+  const nota = le('private') === true || le('private') === 'true';
+  const m = mensagem(cv, 1, le('content'), { private: nota, echo_id: le('echo_id'), sender: pessoa(eu), attachments: arq ? [anexo(/^(image|audio|video)\//.exec(arq.type)?.[1] ?? 'file', URL.createObjectURL(arq), arq.name)] : [] });
+  nova(cv, m); if (!nota) { entregar(cv, m); clienteResponde(cv); }
+  return copia(m);
+}
+
+const usarConta = () => {};
+const aoPerderSessao = f => { perder = f; };
+const temSessao = () => logado;
+const esquecer = () => { logado = false; };
+async function entrar(email) { await espera(150); eu = usuarios.find(u => u.email === email) ?? usuarios[0]; logado = true; return eu; }
+async function quemSou() { await espera(90); return { ...eu, account_id: 1, pubsub_token: 'previa', accounts: [{ id: 1, role: eu.role }] }; }
+async function sair() { logado = false; }
+function ouvir(_, evento, estado) { const o = { evento, estado }; ouvintes.add(o); setTimeout(() => estado(true), 100); return () => ouvintes.delete(o); }
+
+/* Controles da prévia, no rodapé */
+const $ = i => document.getElementById(i);
+const falas = ['Olá, ainda tem vela de ignição da Biz?', 'Pode me passar o preço da bateria 5 amperes?', 'Quando sai a próxima entrega?', 'Alguém pode me atender?'];
+let k = 0;
+$('pv-msg').onclick = () => { chegarMensagem(conversas[[9, 5, 8, 1][k % 4]], falas[k % 4]); k++; };
+$('pv-colega').onclick = () => {
+  const cv = conversas.find(c => c.status === 'open' && c.ag === null); if (!cv) return;
+  const col = usuarios.find(u => u.id !== eu.id && u.role === 'agent'); cv.ag = col.id; fato(cv, `${col.name} assumiu a conversa`);
+  setTimeout(() => { const m = mensagem(cv, 1, `**${col.name}:**\nOlá! Já vou verificar para você.`, { sender: pessoa(col) }); nova(cv, m); entregar(cv, m); }, 1500);
+};
+$('pv-queda').onclick = () => { caiu = !caiu; $('pv-queda').textContent = caiu ? 'Religar servidor' : 'Derrubar servidor'; ouvintes.forEach(o => o.estado(!caiu)); };
+$('pv-quem').innerHTML = usuarios.map(u => `<option value="${u.email}">${u.name}</option>`).join('');
+$('pv-quem').onchange = () => { perder(); $('e-mail').value = $('pv-quem').value; $('e-senha').value = 'previa'; $('entrar').querySelector('form').requestSubmit(); };
+// Ao sair, a prévia já deixa o login preenchido: nenhuma senha é pedida.
+new MutationObserver(() => { if (!$('entrar').hidden && !$('e-mail').value) { $('e-mail').value = eu.email; $('e-senha').value = 'previa'; } }).observe($('entrar'), { attributes: true });
+$('e-mail').readOnly = $('e-senha').readOnly = true;
+document.addEventListener('click', e => { if (e.target.closest?.('a[href^="/app"]')) { e.preventDefault(); $('aviso').textContent = 'Na prévia não há administração do servidor'; $('aviso').hidden = false; setTimeout(() => { $('aviso').hidden = true; }, 3000); } }, true);
+// O microfone é bloqueado em páginas publicadas: a prévia grava um som de teste.
+Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: async () => {
+  const c = new AudioContext(), o = c.createOscillator(), g = c.createGain(), d = c.createMediaStreamDestination();
+  o.frequency.value = 330; g.gain.value = 0.15; o.connect(g).connect(d); o.start(); await c.resume(); return d.stream;
+} } });
+
+return { Falha, chegarMensagem, api, usarConta, aoPerderSessao, temSessao, esquecer, entrar, quemSou, sair, ouvir };
+})();
+const mod_app = (() => {
+const { api, entrar, quemSou, sair, ouvir, usarConta, aoPerderSessao, temSessao } = mod_api;
+const { esc, proteger, assinar, nomeDaAssinatura, resumo, formatar } = mod_texto;
+const { paraOgg } = mod_ogg;
+
+const $ = i => document.getElementById(i);
+const guardado = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) ?? v; } catch { return v; } };
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sem armazenamento, vale só até fechar */ } };
+const TELAS = ['conversas', 'painel', 'config'];
+const S = {
+  eu: null, ags: [], caixas: [], cs: new Map(), sel: null, msgs: [], antigas: false, contato: null, anexos: [],
+  tela: 'conversas', filtro: 'abertas', lim: 60, nota: false, rascunhos: {}, info: innerWidth > 1180,
+  limite: guardado('crm_limite', 30), som: guardado('crm_som', true), pagFim: 0, fimAcabou: false, achados: null, pronto: false,
+};
+let desligar = () => {};
+
+/* ---------- ajudantes ---------- */
+const cores = ['#1456d9', '#8a3ffc', '#b3420a', '#0b7285', '#a61e5b', '#4c5a14'];
+const av = (nome, id, foto) => `<span class="av" style="background:${cores[id % 6]}">${foto ? `<img src="${esc(foto)}" alt="">` : esc(nome.split(/\s+/).map(p => p[0]).slice(0, 2).join(''))}</span>`;
+const agente = id => S.ags.find(a => a.id === id)?.name ?? 'Outro atendente';
+const dur = t => { const m = Math.max(0, Math.floor((Date.now() - t) / 6e4)); return m < 1 ? 'agora' : m < 60 ? `${m} min` : m < 1440 ? `${Math.floor(m / 60)} h ${m % 60 ? `${m % 60} min` : ''}`.trim() : `${Math.floor(m / 1440)} d`; };
+const ha = t => { const d = dur(t); return d === 'agora' ? d : `há ${d}`; };
+const hora = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const hoje = t => new Date(t).toDateString() === new Date().toDateString();
+const dia = t => hoje(t) ? 'Hoje' : new Date(t).toLocaleDateString('pt-BR');
+const seg = n => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
+// Só mexe na página quando algo mudou, para não perder o foco nem interromper um áudio.
+const pintar = (el, html) => { if (el.pintado !== html) { el.pintado = html; el.innerHTML = html; } };
+let relogio;
+const avisar = t => { $('aviso').textContent = t; $('aviso').hidden = false; clearTimeout(relogio); relogio = setTimeout(() => { $('aviso').hidden = true; }, 3500); };
+const tentar = async f => { try { return await f(); } catch (e) { avisar(e.message); return undefined; } };
+
+/* ---------- conversas ---------- */
+const ler = j => {
+  const ult = j.last_non_activity_message ?? j.messages?.at(-1);
+  // Resposta dada pelo celular também encerra a espera, embora o Chatwoot não a conte.
+  const respondida = ult && ult.message_type !== 0 && !ult.private;
+  const p = j.meta?.sender ?? {}, a = j.meta?.assignee_type === 'AgentBot' ? null : j.meta?.assignee;
+  return {
+    id: j.id, contato: p.id, nome: p.name || p.phone_number || 'Sem nome', tel: p.phone_number || '', foto: p.thumbnail || '',
+    ag: a?.id ?? null, aberta: j.status !== 'resolved', novas: j.unread_count || 0, espera: respondida ? 0 : (j.waiting_since || 0) * 1000,
+    ult, t: (j.last_activity_at || j.created_at) * 1000, caixa: j.inbox_id,
+  };
+};
+// Conversas de grupo ficam fora do CRM.
+const por = j => { if (j?.id && j.meta && j.group_type !== 'group') S.cs.set(j.id, ler(j)); };
+const st = c => !c.aberta ? 'fim' : c.ag === null ? 'sem' : c.espera ? 'esp' : 'ok';
+const tarde = c => c.espera && Date.now() - c.espera >= S.limite * 6e4;
+const F = {
+  abertas: ['Abertas', c => c.aberta], sem: ['Sem atendimento', c => st(c) === 'sem'], minhas: ['Minhas', c => c.aberta && c.ag === S.eu.id],
+  esp: ['Aguardando resposta', c => st(c) === 'esp'], fim: ['Encerradas', c => !c.aberta],
+};
+const porEspera = (a, b) => (a.espera || 1e15) - (b.espera || 1e15);
+const rot = c => {
+  const s = st(c);
+  if (s === 'fim') return '<span class="tag">Encerrada</span>';
+  if (s === 'sem') return `<span class="tag sem">Sem atendimento${c.espera ? ` ${ha(c.espera)}` : ', já respondida'}</span>`;
+  return `<span class="tag ${s === 'esp' ? (tarde(c) ? 'sem' : 'esp') : ''}">${esc(agente(c.ag))}${s === 'esp' ? `, aguardando ${ha(c.espera)}` : ''}</span>`;
+};
+const TIPO = { image: 'Foto', audio: 'Áudio', video: 'Vídeo', file: 'Documento', location: 'Localização', contact: 'Contato' };
+const previa = m => {
+  if (!m) return '';
+  if (m.content_attributes?.deleted) return 'Mensagem apagada';
+  const texto = resumo(m.content);
+  return texto || TIPO[m.attachments?.[0]?.file_type] || '';
+};
+
+async function carregarAbertas() {
+  const vistas = new Set();
+  for (let p = 1; p <= 40; p++) {
+    const { data } = await api('GET', `conversations?status=open&assignee_type=all&page=${p}`);
+    data.payload.forEach(j => { por(j); vistas.add(j.id); });
+    if (p === 1) desenhar();
+    if (data.payload.length < 25) break;
+  }
+  for (const [id, c] of S.cs) if (c.aberta && !vistas.has(id)) buscarConversa(id);
+}
+async function carregarEncerradas() {
+  if (S.fimAcabou || S.carregandoFim) return;
+  S.carregandoFim = true;
+  await tentar(async () => {
+    const { data } = await api('GET', `conversations?status=resolved&assignee_type=all&page=${S.pagFim + 1}`);
+    S.pagFim++; data.payload.forEach(por); S.fimAcabou = data.payload.length < 25;
+  });
+  S.carregandoFim = false; desenhar();
+}
+async function buscarConversa(id) {
+  try { por(await api('GET', `conversations/${id}`)); } catch (e) { if (e.status === 404 || e.status === 403) S.cs.delete(id); }
+  desenhar();
+  return S.cs.get(id);
+}
+const fila = {};
+const atualizar = id => { clearTimeout(fila[id]); fila[id] = setTimeout(() => { delete fila[id]; buscarConversa(id); }, 200); };
+
+/* ---------- lista ---------- */
+function lista() {
+  const todas = [...S.cs.values()], q = $('busca').value.trim().toLowerCase(), so = q.replace(/\D/g, '');
+  pintar($('filtros'), Object.entries(F).map(([k, [r, f]]) => `<button data-f="${k}" aria-pressed="${!q && S.filtro === k}">${r}${k === 'fim' ? '' : ` ${todas.filter(f).length}`}</button>`).join(''));
+  const r = q ? todas.filter(c => c.nome.toLowerCase().includes(q) || (so.length > 2 && c.tel.includes(so)) || S.achados?.has(c.id)) : todas.filter(F[S.filtro][1]);
+  r.sort((a, b) => !q && (S.filtro === 'sem' || S.filtro === 'esp') ? porEspera(a, b) : b.t - a.t);
+  pintar($('lista'), r.slice(0, S.lim).map(c => {
+    const m = c.ult, nossa = m && m.message_type !== 0;
+    return `<button class="conv" data-c="${c.id}" aria-current="${c.id === S.sel}">${av(c.nome, c.contato ?? 0, c.foto)}<div><div class="lin"><b>${esc(c.nome)}</b><span class="hr">${hoje(c.t) ? hora(c.t) : dia(c.t)}</span></div><div class="lin"><span class="pv">${m?.private ? 'Nota: ' : nossa && !m.sender ? 'Celular: ' : ''}${esc(previa(m))}</span>${c.novas && c.aberta ? `<span class="n">${c.novas}</span>` : ''}</div>${rot(c)}</div></button>`;
+  }).join('') || `<p class="vazio">${S.pronto ? 'Nenhuma conversa aqui.' : 'Carregando…'}</p>`);
+  S.total = r.length;
+  const n = todas.filter(c => st(c) === 'sem' && c.espera).length;
+  document.title = n ? `(${n}) Nacional CRM` : 'Nacional CRM';
+}
+
+/* ---------- conversa aberta ---------- */
+const TEL = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>', X = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+function cabecalho() {
+  const c = S.cs.get(S.sel);
+  for (const i of ['cab', 'fio', 'form']) $(i).hidden = !c;
+  $('nenhuma').hidden = !!c;
+  if (!c) { S.sel = null; $('contato').hidden = true; $('conversas').classList.remove('info', 'aberta'); return; }
+  pintar($('cab'), `<button class="ic" id="volta" data-a="volta" aria-label="Voltar">${TEL}</button>${av(c.nome, c.contato ?? 0, c.foto)}<button class="q" data-a="info" aria-label="Dados do contato"><b>${esc(c.nome)}</b>${rot(c)}</button><div class="acoes">${c.aberta ? `${c.ag === S.eu.id ? '' : `<button class="${c.ag === null ? 'go' : ''}" data-a="assumir">Assumir</button>`}<button data-a="transferir">Transferir</button><button data-a="encerrar">Encerrar</button>` : '<button class="go" data-a="assumir">Reabrir</button>'}</div>`);
+}
+function modo() {
+  $('form').classList.toggle('nota', S.nota);
+  $('m-msg').setAttribute('aria-pressed', !S.nota); $('m-nota').setAttribute('aria-pressed', S.nota);
+  $('texto').placeholder = S.nota ? 'Só a equipe vê esta nota' : 'Digite uma mensagem';
+  $('dica').textContent = S.nota ? 'O cliente não recebe' : `Assinando como ${S.assinatura}`;
+  botoes();
+}
+const botoes = () => { const t = $('texto').value.trim(); $('mic').hidden = S.nota || !!t; $('env').hidden = !S.nota && !t; };
+const altura = () => { const t = $('texto'); t.style.height = '46px'; t.style.height = `${Math.max(46, Math.min(140, t.scrollHeight + 2))}px`; };
+
+const anexo = a => {
+  const u = esc(a.data_url), nome = esc(a.fallback_title || decodeURIComponent((a.data_url || '').split('/').pop().split('?')[0]) || 'Arquivo');
+  if (a.file_type === 'image') return `<a class="foto" href="${u}" target="_blank" rel="noopener"><img src="${esc(a.thumb_url || a.data_url)}" alt="Foto" loading="lazy"></a>`;
+  if (a.file_type === 'audio') return `<audio controls preload="none" src="${u}"></audio>`;
+  if (a.file_type === 'video') return `<video controls preload="none" src="${u}"></video>`;
+  if (a.file_type === 'location') return `<a href="https://www.google.com/maps?q=${+a.coordinates_lat},${+a.coordinates_long}" target="_blank" rel="noopener noreferrer">Localização: ${nome}</a>`;
+  if (a.file_type === 'contact') return `Contato: ${nome}`;
+  return `<a class="doc" href="${u}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5"/></svg>${nome}</a>`;
+};
+const ESTADO = { progress: 'Enviando', sent: '✓', delivered: '✓✓', read: '<span class="lida">✓✓</span>' };
+function balao(m) {
+  const t = m.created_at * 1000;
+  if (m.message_type === 2) return `<div class="ev">${esc(m.content)}, ${hora(t)}</div>`;
+  const cls = m.private ? 'n' : m.message_type === 0 ? 'c' : m.sender ? 'a' : 'p', apagada = m.content_attributes?.deleted;
+  const assinada = /^\*\*[^\n]+:\*\* *(\n|$)/.test(m.content || '');
+  const quem = cls === 'n' ? `<b>Nota interna de ${esc(m.sender?.name || 'atendente')}</b>` : cls === 'p' ? '<b>Celular</b>' : cls === 'a' && !assinada ? `<b>${esc(m.sender.name)}</b>` : '';
+  let corpo = apagada ? '<em>Mensagem apagada</em>' : m.content_attributes?.is_reaction ? `Reagiu com ${esc(m.content)}` : (m.attachments || []).map(anexo).join('') + formatar(m.content);
+  if (assinada && !apagada) corpo = corpo.replace(/<\/strong>\n/, '</strong><br>');
+  const falha = m.status === 'failed' ? `<span class="falha">Não enviada${m.local ? '' : ` <button data-re="${m.id}">Tentar de novo</button>`}</span>` : '';
+  return `<div class="m ${cls}">${quem}${corpo}${falha}<time>${hora(t)}${cls === 'a' ? ` ${ESTADO[m.status] ?? ''}` : ''}</time></div>`;
+}
+function fio(rolar) {
+  const el = $('fio'), noFim = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+  const partes = S.antigas ? [['mais', '<button class="mais" id="mais">Mensagens anteriores</button>']] : [];
+  let d = '';
+  for (const m of S.msgs) {
+    const x = dia(m.created_at * 1000);
+    if (x !== d) partes.push([`dia-${x}`, `<div class="ev">${x}</div>`]);
+    d = x; partes.push([String(m.id), balao(m)]);
+  }
+  // Reaproveita os balões que não mudaram.
+  const antes = new Map([...el.children].map(n => [n.dataset.k, n]));
+  el.replaceChildren(...partes.map(([k, html]) => {
+    const velho = antes.get(k);
+    if (velho?.pintado === html) return velho;
+    const t = document.createElement('template'); t.innerHTML = html;
+    const n = t.content.firstElementChild; n.dataset.k = k; n.pintado = html; return n;
+  }));
+  if (rolar || noFim) el.scrollTop = el.scrollHeight;
+}
+function porMsg(m) {
+  const i = S.msgs.findIndex(x => x.id === m.id || (m.echo_id && x.echo_id === m.echo_id));
+  if (i >= 0) S.msgs[i] = { ...m, echo_id: m.echo_id ?? S.msgs[i].echo_id }; else S.msgs.push(m);
+  S.msgs.sort((a, b) => a.created_at - b.created_at || (a.id > b.id ? 1 : -1));
+}
+const marcarLida = id => { const c = S.cs.get(id); if (c) c.novas = 0; api('POST', `conversations/${id}/update_last_seen`).catch(() => {}); };
+
+async function carregarMsgs(antes) {
+  const id = S.sel, r = await tentar(() => api('GET', `conversations/${id}/messages${antes ? `?before=${antes}` : ''}`));
+  if (!r || S.sel !== id) return;
+  const el = $('fio'), alt = el.scrollHeight;
+  if (!antes) S.msgs = S.msgs.filter(m => m.local);
+  r.payload.forEach(porMsg); S.antigas = r.payload.length >= 20;
+  fio(!antes);
+  if (antes) el.scrollTop = el.scrollHeight - alt;
+}
+async function abrir(id) {
+  if (S.sel !== id) { parar(false); if (S.sel) S.rascunhos[S.sel] = $('texto').value; S.msgs = []; S.antigas = false; S.contato = null; S.anexos = []; S.nota = false; $('texto').value = S.rascunhos[id] || ''; if (innerWidth <= 1180) S.info = false; }
+  S.sel = id; S.tela = 'conversas'; $('conversas').classList.add('aberta');
+  if (!S.cs.has(id)) await buscarConversa(id);
+  marcarLida(id); desenhar(); fio(true); modo(); altura();
+  await carregarMsgs();
+  if (S.info) carregarContato();
+}
+
+/* ---------- ações ---------- */
+// Confere no servidor antes de assumir, para dois atendentes não pegarem a mesma conversa.
+async function assumir(id, forcar) {
+  const antes = S.cs.get(id)?.ag ?? null, c = await buscarConversa(id);
+  if (!c) throw new Error('A conversa não está mais disponível');
+  if (!forcar && c.ag !== null && c.ag !== S.eu.id && c.ag !== antes) { avisar(`${agente(c.ag)} já assumiu esta conversa`); return false; }
+  if (!c.aberta) await api('POST', `conversations/${id}/toggle_status`, { status: 'open' });
+  await api('POST', `conversations/${id}/assignments`, { assignee_id: S.eu.id });
+  await buscarConversa(id);
+  return true;
+}
+async function enviar(texto, arquivo, voz) {
+  const id = S.sel, c = S.cs.get(id), nota = S.nota, echo = crypto.randomUUID();
+  const corpo = nota ? proteger(texto) : voz ? '' : [assinar(S.assinatura), proteger(texto)].filter(Boolean).join('\n');
+  const local = { id: `local-${echo}`, echo_id: echo, local: true, content: corpo || (arquivo ? 'Enviando áudio…' : ''), message_type: 1, private: nota, status: 'progress', created_at: Date.now() / 1000, sender: { name: S.eu.name } };
+  porMsg(local); fio(true);
+  try {
+    if (!nota && (!c.aberta || c.ag === null)) await assumir(id, false);
+    let dados = { content: corpo, private: nota, echo_id: echo };
+    if (arquivo) {
+      const f = new FormData();
+      Object.entries(dados).forEach(([k, v]) => f.append(k, v));
+      f.append('attachments[]', arquivo, arquivo.name);
+      if (voz) { f.append('is_voice_message', 'true'); f.append('is_recorded_audio', 'true'); }
+      dados = f;
+    }
+    const m = await api('POST', `conversations/${id}/messages`, dados);
+    if (S.sel === id) { S.msgs = S.msgs.filter(x => x.echo_id !== echo); porMsg({ ...m, echo_id: echo }); fio(true); }
+  } catch (e) {
+    avisar(`Mensagem não enviada: ${e.message}`);
+    if (S.sel === id) { S.msgs = S.msgs.filter(x => x.echo_id !== echo); fio(true); if (texto && !$('texto').value) { $('texto').value = texto; altura(); botoes(); } } else if (texto) S.rascunhos[id] ||= texto;
+  }
+}
+const encerrar = id => tentar(async () => {
+  await api('POST', `conversations/${id}/toggle_status`, { status: 'resolved' });
+  // Sem responsável, a conversa volta para "Sem atendimento" se o cliente escrever de novo.
+  await api('POST', `conversations/${id}/assignments`, { assignee_id: null });
+  await buscarConversa(id); avisar('Conversa encerrada');
+});
+
+/* ---------- gravação ---------- */
+let G = null;
+async function gravar() {
+  const id = S.sel;
+  let fluxo;
+  try { fluxo = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { return avisar('Libere o microfone no navegador para gravar'); }
+  if (S.sel !== id || G) return fluxo.getTracks().forEach(t => t.stop());
+  const mime = ['audio/ogg;codecs=opus', 'audio/webm;codecs=opus', 'audio/mp4'].find(t => MediaRecorder.isTypeSupported(t));
+  const rec = new MediaRecorder(fluxo, mime ? { mimeType: mime } : undefined), partes = [];
+  rec.ondataavailable = e => partes.push(e.data);
+  G = { rec, partes, fluxo, conversa: id, n: 0, h: setInterval(() => { $('g-t').textContent = seg(++G.n); }, 1000) };
+  rec.start(); $('g-t').textContent = '0:00'; document.querySelector('.esc').hidden = true; $('grav').hidden = false; $('g-env').focus();
+}
+function parar(manda) {
+  if (!G) return;
+  const g = G; G = null; clearInterval(g.h);
+  $('grav').hidden = true; document.querySelector('.esc').hidden = false;
+  g.rec.onstop = () => {
+    g.fluxo.getTracks().forEach(t => t.stop());
+    if (!manda) return;
+    tentar(async () => {
+      let som = new Blob(g.partes, { type: (g.rec.mimeType || 'audio/webm').split(';')[0] });
+      if (som.type === 'audio/webm') som = await paraOgg(som);
+      if (S.sel !== g.conversa) throw new Error('A conversa mudou; grave de novo');
+      const ext = som.type === 'audio/ogg' ? 'ogg' : 'm4a';
+      enviar('', new File([som], `audio-${Date.now()}.${ext}`, { type: som.type }), true);
+    });
+  };
+  g.rec.stop();
+}
+
+/* ---------- contato ---------- */
+async function carregarContato() {
+  const c = S.cs.get(S.sel); if (!c) return;
+  const id = S.sel, [p, a] = await Promise.all([tentar(() => api('GET', `contacts/${c.contato}`)), tentar(() => api('GET', `conversations/${id}/attachments`))]);
+  if (S.sel !== id) return;
+  S.contato = p?.payload ?? null; S.anexos = a?.payload ?? []; contato();
+}
+function contato() {
+  const c = S.cs.get(S.sel), ver = S.info && !!c;
+  $('contato').hidden = !ver; $('conversas').classList.toggle('info', ver);
+  if (!ver || document.activeElement?.id === 'obs') return;
+  const fotos = S.anexos.filter(a => a.file_type === 'image'), outros = S.anexos.filter(a => a.file_type !== 'image');
+  pintar($('contato'), `<header><h2>Contato</h2><button class="ic" data-a="info" aria-label="Fechar">${X}</button></header>${av(c.nome, c.contato ?? 0, c.foto)}<div class="c"><b>${esc(c.nome)}</b><br>${esc(c.tel)}</div>
+  <h3>Responsável</h3><div>${c.ag === null ? 'Sem responsável' : esc(agente(c.ag))}</div>
+  <h3>Observações da equipe</h3><textarea id="obs" aria-label="Observações da equipe" placeholder="Visível só para a equipe" ${S.contato ? '' : 'disabled'}>${esc(S.contato?.custom_attributes?.observacoes)}</textarea>
+  <h3>Mídias e documentos</h3>${fotos.length ? `<div class="galeria">${fotos.map(a => `<a href="${esc(a.data_url)}" target="_blank" rel="noopener"><img src="${esc(a.thumb_url || a.data_url)}" alt="Foto" loading="lazy"></a>`).join('')}</div>` : ''}${outros.map(anexo).join('')}${S.anexos.length ? '' : '<span class="pv">Nenhuma mídia nesta conversa.</span>'}`);
+}
+
+/* ---------- painel e configurações ---------- */
+function painel() {
+  const cs = [...S.cs.values()], L = k => cs.filter(c => st(c) === k).sort(porEspera), sem = L('sem'), esp = L('esp'), ok = L('ok');
+  const li = (r, cl, vz) => r.map(c => `<div class="li"><button class="abre" data-abre="${c.id}"><b>${esc(c.nome)}</b>${c.ag === null ? esc(previa(c.ult)) : `Com ${esc(agente(c.ag))}`}</button><span class="t ${c.espera ? (tarde(c) ? 'sem' : cl) : ''}">${c.espera ? dur(c.espera) : 'Respondida'}</span>${c.ag === null ? `<button data-pega="${c.id}">Assumir</button>` : ''}</div>`).join('') || `<p class="vazio">${vz}</p>`;
+  pintar($('painel'), `<h1>Painel</h1><div class="nums"><div class="sem"><strong>${sem.length}</strong><span>Sem atendimento</span></div><div class="esp"><strong>${esp.length}</strong><span>Aguardando resposta</span></div><div><strong>${ok.length}</strong><span>Respondidas</span></div></div>
+  <div class="duas"><section><h2>Sem atendimento</h2>${li(sem, 'sem', 'Todos os clientes têm um atendente.')}</section><section><h2>Aguardando resposta</h2>${li(esp, 'esp', 'Ninguém está esperando resposta.')}</section></div>
+  <section><h2>Quem atende quem</h2>${S.ags.map(g => { const r = cs.filter(c => c.aberta && c.ag === g.id).sort(porEspera); return `<div class="at"><div class="w">${av(g.name, g.id)}<div><b>${esc(g.name)}</b><span>${r.length === 1 ? '1 conversa' : `${r.length} conversas`}</span></div></div><div class="chips">${r.map(c => `<button data-abre="${c.id}" class="${st(c)}">${esc(c.nome)}${c.espera ? `, ${dur(c.espera)}` : ''}</button>`).join('') || '<span class="tag">Livre</span>'}</div></div>`; }).join('')}</section>`);
+}
+const LIG = { open: 'Conectado', connecting: 'Conectando', close: 'Desconectado' };
+function config() {
+  const adm = S.eu.papel === 'administrator';
+  $('config').innerHTML = `<h1>Configurações</h1><section>${S.caixas.map(b => `<div class="op"><b>${esc(b.name)}</b><span>${esc(b.phone_number || 'Sem número')}${b.provider_connection ? `, ${LIG[b.provider_connection.connection] ?? 'Desconectado'}` : ''}</span>${adm ? `<a href="/app/accounts/${S.eu.conta}/settings/inboxes/${b.id}" target="_blank" rel="noopener">Gerenciar conexão</a>` : '<span></span>'}</div>`).join('') || '<p class="vazio">Nenhum número conectado.</p>'}
+  <label class="op"><b>Alerta de espera</b><span>Minutos até o cliente aparecer em vermelho</span><input type="number" id="limite" min="1" max="600" value="${S.limite}"></label>
+  <label class="op"><b>Som de nova mensagem</b><span>Vale só neste computador</span><input type="checkbox" id="som" ${S.som ? 'checked' : ''}></label></section>
+  <section><h2>Atendentes</h2>${S.ags.map(g => `<div class="li">${av(g.name, g.id)}<div class="abre"><b>${esc(g.name)}</b>${g.role === 'administrator' ? 'Administrador' : 'Atendente'}</div></div>`).join('')}${adm ? `<p><a href="/app/accounts/${S.eu.conta}/settings/agents/list" target="_blank" rel="noopener">Gerenciar atendentes</a></p>` : ''}</section>`;
+}
+const carregarCaixas = async () => { S.caixas = (await api('GET', 'inboxes')).payload; };
+
+// Agrupa vários eventos num desenho só. Funciona também com a aba em segundo plano.
+let quadro;
+function desenhar() { quadro ??= setTimeout(() => { quadro = null; desenharJa(); }, 16); }
+function desenharJa() {
+  if (!S.eu) return;
+  for (const v of TELAS) $(v).hidden = v !== S.tela;
+  document.querySelectorAll('[data-tela]').forEach(b => b.setAttribute('aria-current', b.dataset.tela === S.tela));
+  pintar($('perfil'), av(S.eu.name, S.eu.id)); $('perfil').title = `Usuário do CRM: ${S.eu.name}`; $('perfil').setAttribute('aria-label', $('perfil').title);
+  if (S.tela === 'painel') painel();
+  else if (S.tela === 'conversas') { lista(); cabecalho(); contato(); }
+}
+
+/* ---------- tempo real ---------- */
+let audio;
+function tocar() {
+  if (!S.som) return;
+  try {
+    audio ??= new AudioContext();
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+    o.frequency.value = 740; g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.35);
+  } catch { /* o navegador só libera som depois do primeiro clique */ }
+}
+function evento(nome, d) {
+  if (nome.startsWith('message.')) {
+    const id = d.conversation_id;
+    if (id === S.sel) {
+      porMsg(d); fio(d.message_type === 1);
+      if (nome === 'message.created' && d.message_type === 0 && document.hasFocus() && S.tela === 'conversas') marcarLida(id);
+      if (nome === 'message.created' && d.attachments?.length && S.info) carregarContato();
+    }
+    atualizar(id);
+    const c = S.cs.get(id);
+    if (nome === 'message.created' && d.message_type === 0 && (id !== S.sel || !document.hasFocus()) && (!c || c.ag === null || c.ag === S.eu.id)) tocar();
+  } else if (nome === 'assignee.changed' || nome.startsWith('conversation.')) {
+    if (/typing|recording|pinned|mentioned/.test(nome)) return;
+    if (d.id) atualizar(d.id);
+  } else if (nome === 'contact.updated') {
+    for (const c of S.cs.values()) if (c.contato === d.id) { c.nome = d.name || c.nome; c.tel = d.phone_number || c.tel; c.foto = d.thumbnail || c.foto; }
+    desenhar();
+  }
+}
+let jaConectou = false;
+async function estado(ligado) {
+  $('rede').hidden = ligado;
+  if (!ligado) return;
+  // Depois de uma queda, busca de novo o que pode ter chegado enquanto estava fora.
+  if (jaConectou) { await tentar(carregarAbertas); if (S.sel) carregarMsgs(); }
+  jaConectou = true;
+}
+
+/* ---------- início ---------- */
+async function iniciar() {
+  let u;
+  try { u = await quemSou(); } catch (e) { if (e.status !== 401) { $('rede').hidden = false; setTimeout(iniciar, 5000); } else mostrarLogin(); return; }
+  const cta = u.accounts?.find(a => a.id === u.account_id) ?? u.accounts?.[0];
+  if (!cta) { mostrarLogin('Este usuário não está ligado a nenhuma conta'); return; }
+  usarConta(cta.id);
+  S.eu = { id: u.id, name: u.display_name || u.name, papel: cta.role, conta: cta.id };
+  S.assinatura = nomeDaAssinatura(u.message_signature) || S.eu.name;
+  $('entrar').hidden = true; $('rede').hidden = true;
+  desligar(); jaConectou = false;
+  await tentar(async () => { S.ags = await api('GET', 'agents'); await carregarCaixas(); });
+  desligar = ouvir({ token: u.pubsub_token, usuario: u.id }, evento, estado);
+  await tentar(carregarAbertas);
+  S.pronto = true; desenhar();
+  if (!u.message_signature) abrirPerfil();
+}
+function mostrarLogin(erro = '') { desligar(); S.eu = null; S.cs.clear(); Object.assign(S, { sel: null, pronto: false, pagFim: 0, fimAcabou: false, filtro: 'abertas', tela: 'conversas', rascunhos: {}, msgs: [], contato: null, anexos: [] }); $('texto').value = ''; $('busca').value = ''; $('entrar').hidden = false; $('e-erro').textContent = erro; $('e-mail').focus(); }
+aoPerderSessao(() => mostrarLogin('Sua sessão terminou. Entre de novo.'));
+
+const mostrarPrevia = () => { $('previa').innerHTML = `<b>${esc($('ass').value || 'Nome')}:</b>Bom dia! A peça já está disponível.`; };
+function abrirPerfil() { $('p-quem').textContent = S.eu.name; $('ass').value = S.assinatura; mostrarPrevia(); $('d-perfil').returnValue = ''; $('d-perfil').showModal(); }
+
+/* ---------- cliques ---------- */
+$('entrar').querySelector('form').onsubmit = async e => {
+  e.preventDefault(); $('e-ok').disabled = true; $('e-erro').textContent = '';
+  try { await entrar($('e-mail').value.trim(), $('e-senha').value); $('e-senha').value = ''; await iniciar(); } catch (x) { $('e-erro').textContent = x.status === 401 ? 'E-mail ou senha incorretos.' : x.message; }
+  $('e-ok').disabled = false;
+};
+$('rail').onclick = async e => {
+  const t = e.target.closest('[data-tela]')?.dataset.tela; if (!t) return;
+  S.tela = t; $('conversas').classList.remove('aberta'); desenhar();
+  if (t === 'config') { config(); await tentar(carregarCaixas); if (S.tela === 'config') config(); }
+};
+$('perfil').onclick = abrirPerfil; $('ass').oninput = mostrarPrevia;
+$('d-perfil').onclose = async () => {
+  const r = $('d-perfil').returnValue;
+  if (r === 'sair') { desligar(); await sair(); mostrarLogin(); }
+  if (r !== 'ok') return;
+  const n = $('ass').value.trim().replace(/[*:\s]+$/, '').replace(/^\*+/, '') || S.eu.name;
+  await tentar(async () => { await api('PUT', '/api/v1/profile', { profile: { message_signature: assinar(n), ui_settings: undefined } }); S.assinatura = n; modo(); avisar('Assinatura salva'); });
+};
+let buscaT;
+$('busca').oninput = () => {
+  S.achados = null; S.lim = 60; lista(); clearTimeout(buscaT);
+  const q = $('busca').value.trim(); if (q.length < 3) return;
+  buscaT = setTimeout(() => tentar(async () => {
+    const [a, b] = await Promise.all([api('GET', `conversations?status=all&q=${encodeURIComponent(q)}`), api('GET', `search/conversations?q=${encodeURIComponent(q)}`)]);
+    if ($('busca').value.trim() !== q) return;
+    a.data.payload.forEach(por); const ids = b.payload.conversations.map(c => c.id);
+    await Promise.all(ids.filter(i => !S.cs.has(i)).slice(0, 15).map(buscarConversa));
+    S.achados = new Set([...a.data.payload.map(c => c.id), ...ids]); lista();
+  }), 350);
+};
+$('filtros').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; S.filtro = b.dataset.f; S.lim = 60; $('busca').value = ''; $('lista').scrollTop = 0; lista(); if (S.filtro === 'fim' && !S.pagFim) carregarEncerradas(); };
+$('lista').onscroll = () => { const l = $('lista'); if (l.scrollHeight - l.scrollTop - l.clientHeight > 300) return; if (S.lim < S.total) { S.lim += 60; lista(); } else if (S.filtro === 'fim' && !$('busca').value) carregarEncerradas(); };
+$('lista').onclick = e => { const b = e.target.closest('[data-c]'); if (b) abrir(+b.dataset.c); };
+$('painel').onclick = async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.abre) abrir(+b.dataset.abre);
+  if (b.dataset.pega) { b.disabled = true; if (await tentar(() => assumir(+b.dataset.pega))) avisar('Conversa assumida'); desenhar(); }
+};
+$('cab').onclick = e => {
+  const a = e.target.closest('[data-a]')?.dataset.a, id = S.sel, c = S.cs.get(id);
+  if (a === 'volta') $('conversas').classList.remove('aberta');
+  if (a === 'info') { S.info = !S.info; contato(); if (S.info) carregarContato(); }
+  if (a === 'assumir') tentar(() => assumir(id, c.ag !== null));
+  if (a === 'encerrar') encerrar(id);
+  if (a === 'transferir') { $('para').innerHTML = S.ags.filter(g => g.id !== c.ag).map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join(''); $('recado').value = ''; $('d-transf').dataset.c = id; $('d-transf').returnValue = ''; $('d-transf').showModal(); }
+};
+$('d-transf').onclose = () => {
+  if ($('d-transf').returnValue !== 'ok') return;
+  const id = +$('d-transf').dataset.c, para = +$('para').value, r = $('recado').value.trim();
+  tentar(async () => {
+    if (r) await api('POST', `conversations/${id}/messages`, { content: proteger(r), private: true });
+    await api('POST', `conversations/${id}/assignments`, { assignee_id: para });
+    await buscarConversa(id); avisar(`Transferida para ${agente(para)}`);
+  });
+};
+$('fio').onclick = e => {
+  if (e.target.id === 'mais') { e.target.disabled = true; carregarMsgs(S.msgs.find(m => !m.local)?.id); }
+  const re = e.target.dataset.re; if (re) { e.target.disabled = true; tentar(() => api('POST', `conversations/${S.sel}/messages/${re}/retry`)); }
+};
+$('contato').onclick = e => { if (e.target.closest('[data-a]')) { S.info = false; contato(); } };
+$('contato').addEventListener('change', e => {
+  if (e.target.id !== 'obs' || !S.contato) return;
+  const p = S.contato, v = e.target.value; p.custom_attributes = { ...p.custom_attributes, observacoes: v };
+  tentar(async () => { await api('PUT', `contacts/${p.id}`, { custom_attributes: { observacoes: v } }); avisar('Observação salva'); });
+});
+$('config').onchange = e => {
+  if (e.target.id === 'limite') { S.limite = Math.min(600, Math.max(1, Math.round(+e.target.value) || 30)); e.target.value = S.limite; guardar('crm_limite', S.limite); }
+  if (e.target.id === 'som') { S.som = e.target.checked; guardar('crm_som', S.som); tocar(); }
+};
+$('m-msg').onclick = () => { S.nota = false; modo(); }; $('m-nota').onclick = () => { S.nota = true; parar(false); modo(); };
+$('texto').oninput = () => { altura(); botoes(); };
+$('texto').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('form').requestSubmit(); } };
+$('form').onsubmit = e => { e.preventDefault(); if (G) return; const x = $('texto').value.trim(); if (!x) return; $('texto').value = ''; altura(); botoes(); enviar(x); $('texto').focus(); };
+$('anexo').onclick = () => $('arq').click();
+$('arq').onchange = () => { const f = $('arq').files[0]; $('arq').value = ''; if (!f) return; if (f.size > 40 * 1048576) return avisar('O arquivo passa de 40 MB'); const x = $('texto').value.trim(); $('texto').value = ''; altura(); botoes(); enviar(x, f); };
+$('mic').onclick = gravar; $('g-fora').onclick = () => parar(false); $('g-env').onclick = () => parar(true);
+// O servidor pode anunciar a foto antes de terminar de gravá-la; tenta de novo por alguns segundos.
+document.addEventListener('error', e => {
+  const i = e.target, n = +(i.dataset?.n || 0);
+  if (i.tagName !== 'IMG' || n >= 5) return;
+  i.dataset.n = n + 1;
+  setTimeout(() => { const u = i.src; i.removeAttribute('src'); i.src = u; }, 500 * (n + 1));
+}, true);
+addEventListener('focus', () => { if (S.sel && S.cs.get(S.sel)?.novas) { marcarLida(S.sel); desenhar(); } });
+matchMedia('(max-width:1180px)').onchange = e => { if (e.matches && S.info) { S.info = false; contato(); } };
+setInterval(() => { if (S.eu && S.tela !== 'config') desenhar(); }, 30000);
+
+if (temSessao()) iniciar(); else mostrarLogin();
+
+return {  };
+})();
+</script>
+</body></html>

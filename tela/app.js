@@ -4,6 +4,7 @@ import { paraOgg } from './ogg.js';
 
 const $ = i => document.getElementById(i);
 const guardado = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) ?? v; } catch { return v; } };
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sem armazenamento, vale só até fechar */ } };
 const TELAS = ['conversas', 'painel', 'config'];
 const S = {
   eu: null, ags: [], caixas: [], cs: new Map(), sel: null, msgs: [], antigas: false, contato: null, anexos: [],
@@ -364,7 +365,7 @@ async function iniciar() {
   S.pronto = true; desenhar();
   if (!u.message_signature) abrirPerfil();
 }
-function mostrarLogin(erro = '') { desligar(); S.eu = null; S.cs.clear(); S.sel = null; S.pronto = false; $('entrar').hidden = false; $('e-erro').textContent = erro; $('e-mail').focus(); }
+function mostrarLogin(erro = '') { desligar(); S.eu = null; S.cs.clear(); Object.assign(S, { sel: null, pronto: false, pagFim: 0, fimAcabou: false, filtro: 'abertas', tela: 'conversas', rascunhos: {}, msgs: [], contato: null, anexos: [] }); $('texto').value = ''; $('busca').value = ''; $('entrar').hidden = false; $('e-erro').textContent = erro; $('e-mail').focus(); }
 aoPerderSessao(() => mostrarLogin('Sua sessão terminou. Entre de novo.'));
 
 const mostrarPrevia = () => { $('previa').innerHTML = `<b>${esc($('ass').value || 'Nome')}:</b>Bom dia! A peça já está disponível.`; };
@@ -437,8 +438,8 @@ $('contato').addEventListener('change', e => {
   tentar(async () => { await api('PUT', `contacts/${p.id}`, { custom_attributes: { observacoes: v } }); avisar('Observação salva'); });
 });
 $('config').onchange = e => {
-  if (e.target.id === 'limite') { S.limite = Math.min(600, Math.max(1, Math.round(+e.target.value) || 30)); e.target.value = S.limite; localStorage.setItem('crm_limite', S.limite); }
-  if (e.target.id === 'som') { S.som = e.target.checked; localStorage.setItem('crm_som', S.som); tocar(); }
+  if (e.target.id === 'limite') { S.limite = Math.min(600, Math.max(1, Math.round(+e.target.value) || 30)); e.target.value = S.limite; guardar('crm_limite', S.limite); }
+  if (e.target.id === 'som') { S.som = e.target.checked; guardar('crm_som', S.som); tocar(); }
 };
 $('m-msg').onclick = () => { S.nota = false; modo(); }; $('m-nota').onclick = () => { S.nota = true; parar(false); modo(); };
 $('texto').oninput = () => { altura(); botoes(); };

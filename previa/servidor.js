@@ -1,0 +1,143 @@
+// Servidor de mentira da prévia: responde como o Chatwoot, só na memória da página.
+// Tem as mesmas funções de tela/api.js, para a prévia usar o código real da tela.
+const espera = ms => new Promise(r => setTimeout(r, ms));
+const agora = () => Date.now() / 1000;
+const copia = x => structuredClone(x);
+export class Falha extends Error { constructor(status, msg) { super(msg); this.status = status; } }
+
+const desenho = d => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" width="640" height="480">${d}</svg>`)}`;
+const FOTOS = [
+  desenho('<rect width="160" height="120" fill="#c9d3dc"/><circle cx="58" cy="62" r="36" fill="#59636e"/><circle cx="58" cy="62" r="29" fill="#c9d3dc"/><circle cx="58" cy="62" r="12" fill="#59636e"/><path d="M58 28v68M24 62h68" stroke="#59636e" stroke-width="6"/><circle cx="122" cy="62" r="17" fill="#59636e"/><circle cx="122" cy="62" r="6" fill="#c9d3dc"/><path d="M58 24 122 43M58 100l64-19" stroke="#2b3138" stroke-width="5" stroke-dasharray="6 3"/>'),
+  desenho('<rect width="160" height="120" fill="#e3d8c8"/><path d="M34 34q46-18 92 0l-6 32q-40-12-80 0z" fill="#3b3f45"/><path d="M42 40q38-13 76 0l-3 17q-35-9-70 0z" fill="#8a5a3c"/><path d="M34 78q46-18 92 0l-6 24q-40-12-80 0z" fill="#3b3f45"/>'),
+];
+
+const usuarios = [['Gustavo', 'administrator'], ['Ana', 'agent'], ['Bruno', 'agent'], ['Carla', 'agent'], ['Diego', 'agent'], ['Elisa', 'agent']]
+  .map(([name, role], i) => ({ id: i + 1, name, role, email: `${name.toLowerCase()}@exemplo.com`, message_signature: `**${name}:**` }));
+const contatos = [], conversas = [], ouvintes = new Set();
+let seq = 1, eu = usuarios[0], caiu = false, logado = true, perder = () => {};
+const pessoa = u => ({ id: u.id, name: u.name, type: 'user' });
+
+function mensagem(cv, tipo, content, extra = {}) {
+  const m = { id: seq++, content, message_type: tipo, private: false, status: 'sent', created_at: agora(), conversation_id: cv.id, content_attributes: {}, attachments: [], ...extra };
+  cv.msgs.push(m); cv.last_activity_at = m.created_at;
+  if (tipo === 0) { cv.unread_count++; cv.waiting_since ||= m.created_at; }
+  if (tipo === 1 && !m.private) { cv.waiting_since = 0; }
+  return m;
+}
+const anexo = (file_type, data_url, titulo) => ({ id: seq++, file_type, data_url, thumb_url: file_type === 'image' ? data_url : '', fallback_title: titulo });
+
+(function semear() {
+  const h = min => ({ created_at: agora() - min * 60 }), G = 0, A = 1, B = 2, C = 3, D = 4;
+  const de = (i, min, texto, x) => [1, `**${usuarios[i].name}:**\n${texto}`, { ...h(min), sender: pessoa(usuarios[i]), status: 'read', ...x }];
+  const cl = (min, t, x) => [0, t, { ...h(min), ...x }], cel = (min, t) => [1, t, { ...h(min), status: 'read' }], ev = (min, t) => [2, t, h(min)];
+  const lista = [
+    ['Oficina Dois Irmãos', '+557455501182', G, [cl(24, 'Bom dia, tem kit relação da Titan 160?'), ev(22, 'Gustavo assumiu a conversa'), de(G, 21, 'Bom dia! Temos sim, a pronta entrega. Quer quantos?'), de(G, 20, 'Este é o modelo', { attachments: [anexo('image', FOTOS[0])] }), cl(6, 'Quero 4. Consegue mandar hoje?')]],
+    ['Moto Peças Sertão', '+557455503470', null, [cl(19, 'Boa tarde'), cl(18, 'Preciso de 10 pastilhas de freio da Bros 160, qual o valor?'), cl(17, 'Igual a esta', { attachments: [anexo('image', FOTOS[1])] })]],
+    ['Josué Mecânica', '+557755502215', null, [cl(47, 'Meu pedido já saiu para entrega?')]],
+    ['Casa do Motociclista', '+557155509034', A, [cl(65, 'Vocês têm pneu traseiro 90/90-18?'), ev(63, 'Ana assumiu a conversa'), de(A, 62, 'Temos de duas marcas. Vou te mandar os valores.'), cl(33, 'Ok, fico aguardando')]],
+    ['Marlene Araújo', '+557455506621', B, [cl(90, 'O retrovisor veio com o lado trocado'), ev(88, 'Bruno assumiu a conversa'), [1, 'Conferir com a expedição antes de prometer a troca.', { ...h(87), private: true, sender: pessoa(usuarios[B]) }], de(B, 80, 'Peço desculpas pelo erro. A troca segue na próxima entrega.'), cl(78, 'Certo, obrigada!'), de(B, 77, 'Por nada!')]],
+    ['Auto Moto Barreiras', '+557755504408', null, [cl(130, 'Vocês abrem no sábado?'), cel(121, 'Abrimos sim, até o meio-dia.')]],
+    ['Centro das Motos', '+557555507719', C, [cl(150, 'Segue o pedido da semana'), ev(149, 'Carla assumiu a conversa'), de(C, 140, 'Recebido! Já estou separando.')]],
+    ['Raimundo Peças', '+557455505093', C, [cl(58, 'Tem carburador da Fan 125?'), ev(55, 'Carla assumiu a conversa'), de(C, 54, 'Vou verificar no estoque.'), cl(12, 'Conseguiu ver?')]],
+    ['Oficina do Tião', '+558755501346', D, [cl(200, 'Boleto venceu ontem, pode mandar outro?'), ev(198, 'Diego assumiu a conversa'), de(D, 190, 'Claro, envio agora mesmo.')]],
+    ['Vitória Motos', '+557555508850', null, [cl(300, 'Obrigado, chegou tudo certo'), de(5, 296, 'Que bom! Conte com a gente.'), ev(295, 'Elisa encerrou a conversa')], 'resolved'],
+  ];
+  lista.forEach(([name, phone_number, ag, msgs, status = 'open'], i) => {
+    contatos.push({ id: i + 1, name, phone_number, thumbnail: '', custom_attributes: i ? {} : { observacoes: 'Prefere receber na parte da manhã.' } });
+    const cv = { id: i + 1, contato: i + 1, ag: ag === null ? null : usuarios[ag].id, status, msgs: [], unread_count: 0, waiting_since: 0, created_at: msgs[0][2].created_at };
+    conversas.push(cv); msgs.forEach(m => mensagem(cv, ...m));
+    if (ag !== null || status === 'resolved' || cv.msgs.at(-1).message_type === 1) cv.unread_count = ag === 3 && cv.waiting_since ? 1 : 0;
+  });
+})();
+
+const ficha = cv => {
+  const c = contatos[cv.contato - 1], a = usuarios.find(u => u.id === cv.ag);
+  return copia({
+    id: cv.id, inbox_id: 1, status: cv.status, group_type: 'individual', unread_count: cv.unread_count, waiting_since: cv.waiting_since, created_at: cv.created_at,
+    last_activity_at: cv.last_activity_at, last_non_activity_message: cv.msgs.findLast(m => m.message_type !== 2), messages: [cv.msgs.at(-1)],
+    meta: { sender: c, assignee: a ? pessoa(a) : null, assignee_type: a ? 'User' : null },
+  });
+};
+const emitir = (nome, d) => { if (!caiu) setTimeout(() => ouvintes.forEach(o => o.evento(nome, copia(d))), 60); };
+const mudou = cv => emitir('conversation.updated', ficha(cv));
+const nova = (cv, m) => { emitir('message.created', m); mudou(cv); };
+const fato = (cv, t) => nova(cv, mensagem(cv, 2, t));
+const entregar = (cv, m) => ['delivered', 'read'].forEach((s, i) => setTimeout(() => { m.status = s; emitir('message.updated', m); }, 900 + i * 1200));
+
+export function chegarMensagem(cv, texto) {
+  if (cv.status === 'resolved') { cv.status = 'open'; cv.unread_count = 0; fato(cv, 'Conversa reaberta pelo cliente'); }
+  nova(cv, mensagem(cv, 0, texto));
+}
+const respondidas = new Set();
+function clienteResponde(cv) {
+  if (respondidas.has(cv.id)) return;
+  respondidas.add(cv.id);
+  setTimeout(() => { if (cv.status === 'open') chegarMensagem(cv, 'Certo, obrigado!'); }, 6000);
+}
+
+export async function api(metodo, rota, corpo) {
+  await espera(90);
+  if (caiu) throw new Falha(0, 'Sem conexão com o servidor');
+  const u = new URL(rota, 'https://previa/'), q = u.searchParams, p = u.pathname.slice(1).split('/'), id = +p[1];
+  if (p[0] === 'agents') return copia(usuarios);
+  if (p[0] === 'inboxes') return { payload: [{ id: 1, name: 'WhatsApp da empresa', phone_number: '+55 74 5550-0100', provider_connection: { connection: 'open' } }] };
+  if (rota === '/api/v1/profile') { eu.message_signature = corpo.profile.message_signature; return {}; }
+  if (p[0] === 'contacts') { const c = contatos[id - 1]; if (metodo === 'PUT') Object.assign(c.custom_attributes, corpo.custom_attributes); return { payload: copia(c) }; }
+  const acha = t => cv => cv.msgs.some(m => (m.content || '').toLowerCase().includes(t)) || contatos[cv.contato - 1].name.toLowerCase().includes(t);
+  if (p[0] === 'search') return { payload: { conversations: conversas.filter(acha(q.get('q').toLowerCase())).map(c => ({ id: c.id })) } };
+  if (p[0] !== 'conversations') throw new Falha(404, 'Não disponível na prévia');
+  if (!id) {
+    const r = conversas.filter(q.get('q') ? acha(q.get('q').toLowerCase()) : c => c.status === q.get('status')).sort((a, b) => b.last_activity_at - a.last_activity_at);
+    const n = 25 * ((+q.get('page') || 1) - 1);
+    return { data: { payload: r.slice(n, n + 25).map(ficha) } };
+  }
+  const cv = conversas[id - 1];
+  if (!cv) throw new Falha(404, 'Conversa não encontrada');
+  if (!p[2]) return ficha(cv);
+  if (p[2] === 'attachments') return { payload: copia(cv.msgs.flatMap(m => m.attachments).reverse()) };
+  if (p[2] === 'update_last_seen') { cv.unread_count = 0; mudou(cv); return {}; }
+  if (p[2] === 'toggle_status') { cv.status = corpo.status; fato(cv, `${eu.name} ${corpo.status === 'open' ? 'reabriu' : 'encerrou'} a conversa`); return {}; }
+  if (p[2] === 'assignments') {
+    const a = usuarios.find(x => x.id === corpo.assignee_id); cv.ag = a?.id ?? null;
+    if (a) fato(cv, a.id === eu.id ? `${eu.name} assumiu a conversa` : `${eu.name} transferiu a conversa para ${a.name}`); else mudou(cv);
+    return {};
+  }
+  if (metodo === 'GET') { const a = +q.get('before') || Infinity; return { payload: copia(cv.msgs.filter(m => m.id < a).slice(-20)) }; }
+  const form = corpo instanceof FormData, le = k => form ? corpo.get(k) : corpo[k], arq = form && corpo.get('attachments[]');
+  const nota = le('private') === true || le('private') === 'true';
+  const m = mensagem(cv, 1, le('content'), { private: nota, echo_id: le('echo_id'), sender: pessoa(eu), attachments: arq ? [anexo(/^(image|audio|video)\//.exec(arq.type)?.[1] ?? 'file', URL.createObjectURL(arq), arq.name)] : [] });
+  nova(cv, m); if (!nota) { entregar(cv, m); clienteResponde(cv); }
+  return copia(m);
+}
+
+export const usarConta = () => {};
+export const aoPerderSessao = f => { perder = f; };
+export const temSessao = () => logado;
+export const esquecer = () => { logado = false; };
+export async function entrar(email) { await espera(150); eu = usuarios.find(u => u.email === email) ?? usuarios[0]; logado = true; return eu; }
+export async function quemSou() { await espera(90); return { ...eu, account_id: 1, pubsub_token: 'previa', accounts: [{ id: 1, role: eu.role }] }; }
+export async function sair() { logado = false; }
+export function ouvir(_, evento, estado) { const o = { evento, estado }; ouvintes.add(o); setTimeout(() => estado(true), 100); return () => ouvintes.delete(o); }
+
+/* Controles da prévia, no rodapé */
+const $ = i => document.getElementById(i);
+const falas = ['Olá, ainda tem vela de ignição da Biz?', 'Pode me passar o preço da bateria 5 amperes?', 'Quando sai a próxima entrega?', 'Alguém pode me atender?'];
+let k = 0;
+$('pv-msg').onclick = () => { chegarMensagem(conversas[[9, 5, 8, 1][k % 4]], falas[k % 4]); k++; };
+$('pv-colega').onclick = () => {
+  const cv = conversas.find(c => c.status === 'open' && c.ag === null); if (!cv) return;
+  const col = usuarios.find(u => u.id !== eu.id && u.role === 'agent'); cv.ag = col.id; fato(cv, `${col.name} assumiu a conversa`);
+  setTimeout(() => { const m = mensagem(cv, 1, `**${col.name}:**\nOlá! Já vou verificar para você.`, { sender: pessoa(col) }); nova(cv, m); entregar(cv, m); }, 1500);
+};
+$('pv-queda').onclick = () => { caiu = !caiu; $('pv-queda').textContent = caiu ? 'Religar servidor' : 'Derrubar servidor'; ouvintes.forEach(o => o.estado(!caiu)); };
+$('pv-quem').innerHTML = usuarios.map(u => `<option value="${u.email}">${u.name}</option>`).join('');
+$('pv-quem').onchange = () => { perder(); $('e-mail').value = $('pv-quem').value; $('e-senha').value = 'previa'; $('entrar').querySelector('form').requestSubmit(); };
+// Ao sair, a prévia já deixa o login preenchido: nenhuma senha é pedida.
+new MutationObserver(() => { if (!$('entrar').hidden && !$('e-mail').value) { $('e-mail').value = eu.email; $('e-senha').value = 'previa'; } }).observe($('entrar'), { attributes: true });
+$('e-mail').readOnly = $('e-senha').readOnly = true;
+document.addEventListener('click', e => { if (e.target.closest?.('a[href^="/app"]')) { e.preventDefault(); $('aviso').textContent = 'Na prévia não há administração do servidor'; $('aviso').hidden = false; setTimeout(() => { $('aviso').hidden = true; }, 3000); } }, true);
+// O microfone é bloqueado em páginas publicadas: a prévia grava um som de teste.
+Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: async () => {
+  const c = new AudioContext(), o = c.createOscillator(), g = c.createGain(), d = c.createMediaStreamDestination();
+  o.frequency.value = 330; g.gain.value = 0.15; o.connect(g).connect(d); o.start(); await c.resume(); return d.stream;
+} } });
