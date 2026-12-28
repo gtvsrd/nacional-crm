@@ -14,6 +14,7 @@
 | Assinatura em negrito, com dois pontos e quebra de linha | O próprio atendente escreve o nome |
 | Assinatura **Celular** | Identifica, dentro do CRM, o que foi enviado pelo aparelho |
 | Áudios e ligações pelo navegador | Pedido durante a revisão. O celular da empresa fica como reserva |
+| Fontes do próprio computador | Nada para baixar; no Windows, a tela usa Segoe UI |
 | Barra lateral só com ícones | Pedido durante a revisão do protótipo |
 | Barra lateral, painel do contato e etiquetas | Pedidos durante a revisão do protótipo |
 

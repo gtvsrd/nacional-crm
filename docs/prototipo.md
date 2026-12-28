@@ -1,6 +1,6 @@
 # Protótipo
 
-O arquivo [`prototipo/index.html`](../prototipo/index.html) abre direto no navegador, sem instalação. A fonte é carregada da internet; sem conexão, o navegador usa uma fonte padrão.
+O arquivo [`prototipo/index.html`](../prototipo/index.html) abre direto no navegador, sem instalação. Usa as fontes do próprio computador (Segoe UI no Windows) e funciona sem internet.
 
 ## O que dá para testar
 
