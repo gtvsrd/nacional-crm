@@ -42,6 +42,7 @@ Abra [`prototipo/index.html`](prototipo/index.html) no navegador. Ele usa client
 README.md
 docs/         documentação do projeto
 tela/         tela do CRM, ligada ao servidor
+conector/     leitura das etiquetas do WhatsApp
 instalacao/   arquivos para instalar, fazer backup e restaurar
 previa/       tela real com servidor simulado, para testar no navegador
 prototipo/    tela navegável com dados fictícios

@@ -27,6 +27,17 @@ flowchart LR
 
 A tela do CRM é separada e conversa com o Chatwoot pela API dele, sem alterar o código da base. Isso facilita atualizar.
 
+## Etiquetas
+
+O conector original ignora as etiquetas. A pasta [`conector/`](../conector/) acrescenta essa leitura:
+
+1. `aplicar.sh` inclui o nosso código no conector, durante a montagem da imagem. Se o conector mudar e o código não encaixar, a montagem para com um aviso.
+2. O conector grava as etiquetas e as marcações em duas tabelas, no mesmo banco do Chatwoot.
+3. `nacional_crm.rb`, dentro do Sidekiq, confere mudanças a cada 4 segundos e as leva para as conversas.
+4. A tela recebe a mudança em tempo real.
+
+Ao trocar a versão do Chatwoot, atualize também `CONECTOR_VERSAO` no `.env`.
+
 ## Servidor
 
 - **Máquina:** computador dedicado, com 4 núcleos, 8 GB de RAM e SSD. O mínimo indicado pelo Chatwoot é 4 GB.

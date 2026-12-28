@@ -3,7 +3,13 @@
 name: nacional-crm
 
 x-chatwoot: &chatwoot
-  image: ghcr.io/fazer-ai/chatwoot:${CHATWOOT_TAG:?defina CHATWOOT_TAG no .env}
+  image: nacional-crm:${CHATWOOT_TAG:?defina CHATWOOT_TAG no .env}
+  build:
+    context: ..
+    dockerfile: instalacao/Dockerfile
+    args:
+      CHATWOOT_TAG: ${CHATWOOT_TAG}
+      CONECTOR_VERSAO: ${CONECTOR_VERSAO:?defina CONECTOR_VERSAO no .env}
   restart: always
   volumes:
     - storage:/app/storage

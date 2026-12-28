@@ -7,7 +7,7 @@ const modulo = (nome, f) => {
   return `const mod_${nome} = (() => {\n${corpo}\nreturn { ${nomes.join(', ')} };\n})();\n`;
 };
 const js = modulo('texto', 'tela/texto.js') + modulo('ogg', 'tela/ogg.js') + modulo('api', 'previa/servidor.js') + modulo('app', 'tela/app.js');
-const rodape = `<div class="rod">Prévia com dados fictícios. Nada é enviado. <label>Usar como <select id="pv-quem"></select></label><button id="pv-msg">Simular mensagem</button><button id="pv-colega">Colega assume</button><button id="pv-queda">Derrubar servidor</button></div>\n</div>\n\n<dialog id="d-perfil">`;
+const rodape = `<div class="rod">Prévia com dados fictícios. Nada é enviado. <label>Usar como <select id="pv-quem"></select></label><button id="pv-msg">Simular mensagem</button><button id="pv-colega">Colega assume</button><button id="pv-et">Etiquetar no celular</button><button id="pv-queda">Derrubar servidor</button></div>\n</div>\n\n<dialog id="d-perfil">`;
 const css = `${ler('tela/app.css')}\n.rod{font-size:13px;color:var(--mute);text-align:center;padding:4px 12px;border-top:1px solid var(--line);flex:none}.rod button,.rod select{min-height:28px;font-size:13px;padding:0 10px;margin:2px 3px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}`;
 let h = ler('tela/index.html')
   .replace('<title>Nacional CRM</title>', '<title>Prévia do Nacional CRM</title>\n<meta name="claude:search" content="Prévia do Nacional CRM para testar no navegador, com servidor simulado e dados fictícios. Lista de conversas, conversa ao vivo, contato, painel de quem atende quem e configurações. Permite assumir, transferir, encerrar, responder com assinatura, gravar áudio e simular mensagens.">')

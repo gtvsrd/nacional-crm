@@ -19,7 +19,7 @@ cd nacional-crm/instalacao
 sudo ./instalar.sh
 ```
 
-O script instala o Docker, cria as senhas, baixa o sistema e agenda o backup diário às 21h. Se ele não achar o IP certo, informe: `sudo ./instalar.sh 192.168.0.10`.
+O script instala o Docker, cria as senhas, baixa e monta o sistema e agenda o backup diário às 21h. Se ele não achar o IP certo, informe: `sudo ./instalar.sh 192.168.0.10`.
 
 **Copie o arquivo `instalacao/.env` para um local seguro.** Ele guarda as chaves do sistema e não vai para o GitHub.
 
@@ -37,7 +37,7 @@ Sem o certificado, o navegador mostra um aviso e pode bloquear o microfone e as 
 
 1. Abra `https://IP-DO-SERVIDOR/installation/onboarding` logo após instalar e crie a conta do administrador. Até isso ser feito, qualquer pessoa na rede pode criá-la.
 2. A administração do Chatwoot fica em `https://IP-DO-SERVIDOR/app`. Só o administrador precisa dela.
-3. Em **Configurações > Agentes**, cadastre os atendentes. O convite vai por e-mail, que ainda não está configurado. Veja [Pendências](#pendências).
+3. No terminal do servidor, cadastre cada atendente com `sudo ./atendente.sh`. O script mostra uma senha provisória, que a pessoa troca clicando no usuário do CRM. O mesmo comando serve para quem esquecer a senha.
 
 ## 5. Conectar o WhatsApp
 
@@ -46,8 +46,10 @@ Na administração do Chatwoot, com o **chip secundário** e o WhatsApp Business
 1. Vá a **Configurações > Caixas de Entrada > Adicionar > WhatsApp > WhatsApp (Nativo)**.
 2. Informe o nome e o número e escolha os atendentes.
 3. Clique em **Conectar** e leia o QR Code em **Aparelhos conectados**, no celular.
-4. Nas configurações da caixa, **desligue a atribuição automática**. Ela vem ligada e distribui as conversas sozinha.
-5. Em **Roteamento de Conversa**, escolha **Reabrir a mesma conversa**, para manter o histórico do cliente num lugar só.
+
+O CRM ajusta o resto sozinho em alguns segundos: desliga a distribuição automática, mantém o histórico do cliente numa conversa só e dá acesso a todos os atendentes.
+
+As etiquetas já existentes no WhatsApp Business chegam no primeiro pareamento. Se um número for conectado sem elas, desconecte e leia o QR Code de novo.
 
 ## 6. Usar o CRM
 
@@ -74,11 +76,13 @@ Em 28/12/2026, com a versão `v4.21.0-fazer-ai.169`, num ambiente de teste, com 
 - [x] Assinatura e texto idênticos ao digitado, já no formato do WhatsApp
 - [x] Envio de foto e de áudio gravado, em Opus/Ogg
 - [x] Notas internas, observações do contato e painel
+- [x] Etiquetas: marcar, desmarcar, renomear, apagar e conversa nova, com os dados do celular simulados
+- [x] Cadastro de atendente e troca de senha
+- [ ] Etiquetas vindas de um WhatsApp Business real
 - [ ] Leitura do QR Code e troca de mensagens reais: o ambiente de teste não alcança o WhatsApp
 - [ ] Instalação do Docker pelo script num Ubuntu limpo
 - [ ] Instalação do certificado no Windows
 
 ## Pendências
 
-- Envio de e-mail, para os convites e a recuperação de senha dos atendentes.
 - Nome e logo da Nacional Motos.

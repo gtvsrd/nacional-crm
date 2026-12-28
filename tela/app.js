@@ -9,7 +9,7 @@ const TELAS = ['conversas', 'painel', 'config'];
 const S = {
   eu: null, ags: [], caixas: [], cs: new Map(), sel: null, msgs: [], antigas: false, contato: null, anexos: [],
   tela: 'conversas', filtro: 'abertas', lim: 60, nota: false, rascunhos: {}, info: innerWidth > 1180,
-  limite: guardado('crm_limite', 30), som: guardado('crm_som', true), pagFim: 0, fimAcabou: false, achados: null, pronto: false,
+  ets: [], et: '', limite: guardado('crm_limite', 30), som: guardado('crm_som', true), pagFim: 0, fimAcabou: false, achados: null, pronto: false,
 };
 let desligar = () => {};
 
@@ -38,7 +38,7 @@ const ler = j => {
   return {
     id: j.id, contato: p.id, nome: p.name || p.phone_number || 'Sem nome', tel: p.phone_number || '', foto: p.thumbnail || '',
     ag: a?.id ?? null, aberta: j.status !== 'resolved', novas: j.unread_count || 0, espera: respondida ? 0 : (j.waiting_since || 0) * 1000,
-    ult, t: (j.last_activity_at || j.created_at) * 1000, caixa: j.inbox_id,
+    ult, t: (j.last_activity_at || j.created_at) * 1000, caixa: j.inbox_id, et: j.labels || [],
   };
 };
 // Conversas de grupo ficam fora do CRM.
@@ -49,6 +49,11 @@ const F = {
   abertas: ['Abertas', c => c.aberta], sem: ['Sem atendimento', c => st(c) === 'sem'], minhas: ['Minhas', c => c.aberta && c.ag === S.eu.id],
   esp: ['Aguardando resposta', c => st(c) === 'esp'], fim: ['Encerradas', c => !c.aberta],
 };
+// Etiquetas do WhatsApp: marcadas no celular, só exibidas aqui.
+const corEt = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#99b6c1';
+const etiqueta = t => { const e = S.ets.find(x => x.title === t); return `<span class="et" style="--c:${corEt(e?.color)}">${esc(e?.description || t)}</span>`; };
+const etiquetas = c => c.et.length ? `<span class="ets">${c.et.map(etiqueta).join('')}</span>` : '';
+async function carregarEtiquetas() { S.ets = (await api('GET', 'labels')).payload; desenhar(); }
 const porEspera = (a, b) => (a.espera || 1e15) - (b.espera || 1e15);
 const rot = c => {
   const s = st(c);
@@ -85,7 +90,7 @@ async function carregarEncerradas() {
   S.carregandoFim = false; desenhar();
 }
 async function buscarConversa(id) {
-  try { por(await api('GET', `conversations/${id}`)); } catch (e) { if (e.status === 404 || e.status === 403) S.cs.delete(id); }
+  try { por(await api('GET', `conversations/${id}`)); if (S.cs.get(id)?.et.some(t => !S.ets.some(e => e.title === t))) carregarEtiquetas().catch(() => {}); } catch (e) { if (e.status === 404 || e.status === 403) S.cs.delete(id); }
   desenhar();
   return S.cs.get(id);
 }
@@ -96,11 +101,14 @@ const atualizar = id => { clearTimeout(fila[id]); fila[id] = setTimeout(() => { 
 function lista() {
   const todas = [...S.cs.values()], q = $('busca').value.trim().toLowerCase(), so = q.replace(/\D/g, '');
   pintar($('filtros'), Object.entries(F).map(([k, [r, f]]) => `<button data-f="${k}" aria-pressed="${!q && S.filtro === k}">${r}${k === 'fim' ? '' : ` ${todas.filter(f).length}`}</button>`).join(''));
-  const r = q ? todas.filter(c => c.nome.toLowerCase().includes(q) || (so.length > 2 && c.tel.includes(so)) || S.achados?.has(c.id)) : todas.filter(F[S.filtro][1]);
+  const r = q ? todas.filter(c => c.nome.toLowerCase().includes(q) || (so.length > 2 && c.tel.includes(so)) || S.achados?.has(c.id)) : todas.filter(c => F[S.filtro][1](c) && (!S.et || c.et.includes(S.et)));
+  if (S.et && !S.ets.some(e => e.title === S.et)) S.et = '';
+  $('f-et').hidden = !S.ets.length;
+  if (document.activeElement !== $('f-et')) { pintar($('f-et'), `<option value="">Todas as etiquetas</option>${S.ets.map(e => `<option value="${esc(e.title)}">${esc(e.description || e.title)}, ${todas.filter(c => c.aberta && c.et.includes(e.title)).length}</option>`).join('')}`); $('f-et').value = S.et; }
   r.sort((a, b) => !q && (S.filtro === 'sem' || S.filtro === 'esp') ? porEspera(a, b) : b.t - a.t);
   pintar($('lista'), r.slice(0, S.lim).map(c => {
     const m = c.ult, nossa = m && m.message_type !== 0;
-    return `<button class="conv" data-c="${c.id}" aria-current="${c.id === S.sel}">${av(c.nome, c.contato ?? 0, c.foto)}<div><div class="lin"><b>${esc(c.nome)}</b><span class="hr">${hoje(c.t) ? hora(c.t) : dia(c.t)}</span></div><div class="lin"><span class="pv">${m?.private ? 'Nota: ' : nossa && !m.sender ? 'Celular: ' : ''}${esc(previa(m))}</span>${c.novas && c.aberta ? `<span class="n">${c.novas}</span>` : ''}</div>${rot(c)}</div></button>`;
+    return `<button class="conv" data-c="${c.id}" aria-current="${c.id === S.sel}">${av(c.nome, c.contato ?? 0, c.foto)}<div><div class="lin"><b>${esc(c.nome)}</b><span class="hr">${hoje(c.t) ? hora(c.t) : dia(c.t)}</span></div><div class="lin"><span class="pv">${m?.private ? 'Nota: ' : nossa && !m.sender ? 'Celular: ' : ''}${esc(previa(m))}</span>${c.novas && c.aberta ? `<span class="n">${c.novas}</span>` : ''}</div>${rot(c)}${etiquetas(c)}</div></button>`;
   }).join('') || `<p class="vazio">${S.pronto ? 'Nenhuma conversa aqui.' : 'Carregando…'}</p>`);
   S.total = r.length;
   const n = todas.filter(c => st(c) === 'sem' && c.espera).length;
@@ -114,7 +122,7 @@ function cabecalho() {
   for (const i of ['cab', 'fio', 'form']) $(i).hidden = !c;
   $('nenhuma').hidden = !!c;
   if (!c) { S.sel = null; $('contato').hidden = true; $('conversas').classList.remove('info', 'aberta'); return; }
-  pintar($('cab'), `<button class="ic" id="volta" data-a="volta" aria-label="Voltar">${TEL}</button>${av(c.nome, c.contato ?? 0, c.foto)}<button class="q" data-a="info" aria-label="Dados do contato"><b>${esc(c.nome)}</b>${rot(c)}</button><div class="acoes">${c.aberta ? `${c.ag === S.eu.id ? '' : `<button class="${c.ag === null ? 'go' : ''}" data-a="assumir">Assumir</button>`}<button data-a="transferir">Transferir</button><button data-a="encerrar">Encerrar</button>` : '<button class="go" data-a="assumir">Reabrir</button>'}</div>`);
+  pintar($('cab'), `<button class="ic" id="volta" data-a="volta" aria-label="Voltar">${TEL}</button>${av(c.nome, c.contato ?? 0, c.foto)}<button class="q" data-a="info" aria-label="Dados do contato"><b>${esc(c.nome)}</b>${rot(c)}${etiquetas(c)}</button><div class="acoes">${c.aberta ? `${c.ag === S.eu.id ? '' : `<button class="${c.ag === null ? 'go' : ''}" data-a="assumir">Assumir</button>`}<button data-a="transferir">Transferir</button><button data-a="encerrar">Encerrar</button>` : '<button class="go" data-a="assumir">Reabrir</button>'}</div>`);
 }
 function modo() {
   $('form').classList.toggle('nota', S.nota);
@@ -276,6 +284,7 @@ function contato() {
   const fotos = S.anexos.filter(a => a.file_type === 'image'), outros = S.anexos.filter(a => a.file_type !== 'image');
   pintar($('contato'), `<header><h2>Contato</h2><button class="ic" data-a="info" aria-label="Fechar">${X}</button></header>${av(c.nome, c.contato ?? 0, c.foto)}<div class="c"><b>${esc(c.nome)}</b><br>${esc(c.tel)}</div>
   <h3>Responsável</h3><div>${c.ag === null ? 'Sem responsável' : esc(agente(c.ag))}</div>
+  <h3>Etiquetas do WhatsApp</h3>${etiquetas(c) || '<span class="pv">Nenhuma etiqueta.</span>'}
   <h3>Observações da equipe</h3><textarea id="obs" aria-label="Observações da equipe" placeholder="Visível só para a equipe" ${S.contato ? '' : 'disabled'}>${esc(S.contato?.custom_attributes?.observacoes)}</textarea>
   <h3>Mídias e documentos</h3>${fotos.length ? `<div class="galeria">${fotos.map(a => `<a href="${esc(a.data_url)}" target="_blank" rel="noopener"><img src="${esc(a.thumb_url || a.data_url)}" alt="Foto" loading="lazy"></a>`).join('')}</div>` : ''}${outros.map(anexo).join('')}${S.anexos.length ? '' : '<span class="pv">Nenhuma mídia nesta conversa.</span>'}`);
 }
@@ -294,6 +303,7 @@ function config() {
   $('config').innerHTML = `<h1>Configurações</h1><section>${S.caixas.map(b => `<div class="op"><b>${esc(b.name)}</b><span>${esc(b.phone_number || 'Sem número')}${b.provider_connection ? `, ${LIG[b.provider_connection.connection] ?? 'Desconectado'}` : ''}</span>${adm ? `<a href="/app/accounts/${S.eu.conta}/settings/inboxes/${b.id}" target="_blank" rel="noopener">Gerenciar conexão</a>` : '<span></span>'}</div>`).join('') || '<p class="vazio">Nenhum número conectado.</p>'}
   <label class="op"><b>Alerta de espera</b><span>Minutos até o cliente aparecer em vermelho</span><input type="number" id="limite" min="1" max="600" value="${S.limite}"></label>
   <label class="op"><b>Som de nova mensagem</b><span>Vale só neste computador</span><input type="checkbox" id="som" ${S.som ? 'checked' : ''}></label></section>
+  ${S.ets.length ? `<section><h2>Etiquetas do WhatsApp</h2>${S.ets.map(e => { const n = [...S.cs.values()].filter(c => c.aberta && c.et.includes(e.title)).length; return `<div class="li"><div class="abre">${etiqueta(e.title)}</div><span class="hr">${n === 1 ? '1 conversa aberta' : `${n} conversas abertas`}</span></div>`; }).join('')}</section>` : ''}
   <section><h2>Atendentes</h2>${S.ags.map(g => `<div class="li">${av(g.name, g.id)}<div class="abre"><b>${esc(g.name)}</b>${g.role === 'administrator' ? 'Administrador' : 'Atendente'}</div></div>`).join('')}${adm ? `<p><a href="/app/accounts/${S.eu.conta}/settings/agents/list" target="_blank" rel="noopener">Gerenciar atendentes</a></p>` : ''}</section>`;
 }
 const carregarCaixas = async () => { S.caixas = (await api('GET', 'inboxes')).payload; };
@@ -345,7 +355,7 @@ async function estado(ligado) {
   $('rede').hidden = ligado;
   if (!ligado) return;
   // Depois de uma queda, busca de novo o que pode ter chegado enquanto estava fora.
-  if (jaConectou) { await tentar(carregarAbertas); if (S.sel) carregarMsgs(); }
+  if (jaConectou) { await tentar(carregarEtiquetas); await tentar(carregarAbertas); if (S.sel) carregarMsgs(); }
   jaConectou = true;
 }
 
@@ -360,13 +370,13 @@ async function iniciar() {
   S.assinatura = nomeDaAssinatura(u.message_signature) || S.eu.name;
   $('entrar').hidden = true; $('rede').hidden = true;
   desligar(); jaConectou = false;
-  await tentar(async () => { S.ags = await api('GET', 'agents'); await carregarCaixas(); });
+  await tentar(async () => { S.ags = await api('GET', 'agents'); await carregarCaixas(); await carregarEtiquetas(); });
   desligar = ouvir({ token: u.pubsub_token, usuario: u.id }, evento, estado);
   await tentar(carregarAbertas);
   S.pronto = true; desenhar();
   if (!u.message_signature) abrirPerfil();
 }
-function mostrarLogin(erro = '') { desligar(); S.eu = null; S.cs.clear(); Object.assign(S, { sel: null, pronto: false, pagFim: 0, fimAcabou: false, filtro: 'abertas', tela: 'conversas', rascunhos: {}, msgs: [], contato: null, anexos: [] }); $('texto').value = ''; $('busca').value = ''; $('entrar').hidden = false; $('e-erro').textContent = erro; $('e-mail').focus(); }
+function mostrarLogin(erro = '') { desligar(); S.eu = null; S.cs.clear(); Object.assign(S, { sel: null, pronto: false, pagFim: 0, fimAcabou: false, filtro: 'abertas', tela: 'conversas', rascunhos: {}, msgs: [], contato: null, anexos: [], ets: [], et: '' }); $('texto').value = ''; $('busca').value = ''; $('entrar').hidden = false; $('e-erro').textContent = erro; $('e-mail').focus(); }
 aoPerderSessao(() => mostrarLogin('Sua sessão terminou. Entre de novo.'));
 
 const mostrarPrevia = () => { $('previa').innerHTML = `<b>${esc($('ass').value || 'Nome')}:</b>Bom dia! A peça já está disponível.`; };
@@ -381,16 +391,28 @@ $('entrar').querySelector('form').onsubmit = async e => {
 $('rail').onclick = async e => {
   const t = e.target.closest('[data-tela]')?.dataset.tela; if (!t) return;
   S.tela = t; $('conversas').classList.remove('aberta'); desenhar();
-  if (t === 'config') { config(); await tentar(carregarCaixas); if (S.tela === 'config') config(); }
+  if (t === 'config') { config(); await tentar(async () => { await carregarCaixas(); await carregarEtiquetas(); }); if (S.tela === 'config') config(); }
 };
 $('perfil').onclick = abrirPerfil; $('ass').oninput = mostrarPrevia;
 $('d-perfil').onclose = async () => {
   const r = $('d-perfil').returnValue;
   if (r === 'sair') { desligar(); await sair(); mostrarLogin(); }
+  if (r === 'senha') { $('d-senha').querySelector('form').reset(); $('s-erro').textContent = ''; $('d-senha').showModal(); }
   if (r !== 'ok') return;
   const n = $('ass').value.trim().replace(/[*:\s]+$/, '').replace(/^\*+/, '') || S.eu.name;
   await tentar(async () => { await api('PUT', '/api/v1/profile', { profile: { message_signature: assinar(n), ui_settings: undefined } }); S.assinatura = n; modo(); avisar('Assinatura salva'); });
 };
+$('s-x').onclick = () => $('d-senha').close();
+$('d-senha').querySelector('form').onsubmit = async e => {
+  e.preventDefault();
+  const nova = $('s-nova').value;
+  if (nova !== $('s-de-novo').value) { $('s-erro').textContent = 'As duas senhas novas não são iguais.'; return; }
+  try {
+    await api('PUT', '/api/v1/profile', { profile: { current_password: $('s-atual').value, password: nova, password_confirmation: nova } });
+    $('d-senha').querySelector('form').reset(); $('d-senha').close(); avisar('Senha trocada');
+  } catch (x) { $('s-erro').textContent = /current password/i.test(x.message) ? 'A senha atual está incorreta.' : /password/i.test(x.message) ? 'Use pelo menos 8 caracteres, com maiúscula, minúscula, número e símbolo.' : x.message; }
+};
+$('f-et').onchange = () => { S.et = $('f-et').value; S.lim = 60; $('f-et').blur(); lista(); };
 let buscaT;
 $('busca').oninput = () => {
   S.achados = null; S.lim = 60; lista(); clearTimeout(buscaT);

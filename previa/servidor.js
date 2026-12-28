@@ -13,6 +13,8 @@ const FOTOS = [
 
 const usuarios = [['Gustavo', 'administrator'], ['Ana', 'agent'], ['Bruno', 'agent'], ['Carla', 'agent'], ['Diego', 'agent'], ['Elisa', 'agent']]
   .map(([name, role], i) => ({ id: i + 1, name, role, email: `${name.toLowerCase()}@exemplo.com`, message_signature: `**${name}:**` }));
+const ETS = [['novo-cliente', 'Novo cliente', '#64c4ff'], ['novo-pedido', 'Novo pedido', '#ffd429'], ['pagamento-pendente', 'Pagamento pendente', '#ff9dff'], ['pago', 'Pago', '#6d7cce'], ['pedido-finalizado', 'Pedido finalizado', '#55ccb3']].map(([title, description, color], id) => ({ id: id + 1, title, description, color }));
+const DE = [['novo-pedido'], ['novo-cliente'], [], ['novo-pedido'], ['pedido-finalizado'], [], ['novo-pedido', 'pagamento-pendente'], [], ['pagamento-pendente'], ['pago']];
 const contatos = [], conversas = [], ouvintes = new Set();
 let seq = 1, eu = usuarios[0], caiu = false, logado = true, perder = () => {};
 const pessoa = u => ({ id: u.id, name: u.name, type: 'user' });
@@ -44,7 +46,7 @@ const anexo = (file_type, data_url, titulo) => ({ id: seq++, file_type, data_url
   ];
   lista.forEach(([name, phone_number, ag, msgs, status = 'open'], i) => {
     contatos.push({ id: i + 1, name, phone_number, thumbnail: '', custom_attributes: i ? {} : { observacoes: 'Prefere receber na parte da manhã.' } });
-    const cv = { id: i + 1, contato: i + 1, ag: ag === null ? null : usuarios[ag].id, status, msgs: [], unread_count: 0, waiting_since: 0, created_at: msgs[0][2].created_at };
+    const cv = { id: i + 1, contato: i + 1, ag: ag === null ? null : usuarios[ag].id, status, et: DE[i], msgs: [], unread_count: 0, waiting_since: 0, created_at: msgs[0][2].created_at };
     conversas.push(cv); msgs.forEach(m => mensagem(cv, ...m));
     if (ag !== null || status === 'resolved' || cv.msgs.at(-1).message_type === 1) cv.unread_count = ag === 3 && cv.waiting_since ? 1 : 0;
   });
@@ -53,7 +55,7 @@ const anexo = (file_type, data_url, titulo) => ({ id: seq++, file_type, data_url
 const ficha = cv => {
   const c = contatos[cv.contato - 1], a = usuarios.find(u => u.id === cv.ag);
   return copia({
-    id: cv.id, inbox_id: 1, status: cv.status, group_type: 'individual', unread_count: cv.unread_count, waiting_since: cv.waiting_since, created_at: cv.created_at,
+    id: cv.id, inbox_id: 1, status: cv.status, group_type: 'individual', labels: cv.et, unread_count: cv.unread_count, waiting_since: cv.waiting_since, created_at: cv.created_at,
     last_activity_at: cv.last_activity_at, last_non_activity_message: cv.msgs.findLast(m => m.message_type !== 2), messages: [cv.msgs.at(-1)],
     meta: { sender: c, assignee: a ? pessoa(a) : null, assignee_type: a ? 'User' : null },
   });
@@ -80,8 +82,9 @@ export async function api(metodo, rota, corpo) {
   if (caiu) throw new Falha(0, 'Sem conexão com o servidor');
   const u = new URL(rota, 'https://previa/'), q = u.searchParams, p = u.pathname.slice(1).split('/'), id = +p[1];
   if (p[0] === 'agents') return copia(usuarios);
+  if (p[0] === 'labels') return { payload: copia(ETS) };
   if (p[0] === 'inboxes') return { payload: [{ id: 1, name: 'WhatsApp da empresa', phone_number: '+55 74 5550-0100', provider_connection: { connection: 'open' } }] };
-  if (rota === '/api/v1/profile') { eu.message_signature = corpo.profile.message_signature; return {}; }
+  if (rota === '/api/v1/profile') { if (corpo.profile.message_signature) eu.message_signature = corpo.profile.message_signature; return {}; }
   if (p[0] === 'contacts') { const c = contatos[id - 1]; if (metodo === 'PUT') Object.assign(c.custom_attributes, corpo.custom_attributes); return { payload: copia(c) }; }
   const acha = t => cv => cv.msgs.some(m => (m.content || '').toLowerCase().includes(t)) || contatos[cv.contato - 1].name.toLowerCase().includes(t);
   if (p[0] === 'search') return { payload: { conversations: conversas.filter(acha(q.get('q').toLowerCase())).map(c => ({ id: c.id })) } };
@@ -129,6 +132,8 @@ $('pv-colega').onclick = () => {
   const col = usuarios.find(u => u.id !== eu.id && u.role === 'agent'); cv.ag = col.id; fato(cv, `${col.name} assumiu a conversa`);
   setTimeout(() => { const m = mensagem(cv, 1, `**${col.name}:**\nOlá! Já vou verificar para você.`, { sender: pessoa(col) }); nova(cv, m); entregar(cv, m); }, 1500);
 };
+// Como se alguém marcasse no celular: a etiqueta aparece sozinha na tela.
+$('pv-et').onclick = () => { const cv = conversas.find(c => c.status === 'open' && !c.et.length) ?? conversas[0]; cv.et = cv.et.length ? [] : ['novo-cliente']; mudou(cv); };
 $('pv-queda').onclick = () => { caiu = !caiu; $('pv-queda').textContent = caiu ? 'Religar servidor' : 'Derrubar servidor'; ouvintes.forEach(o => o.estado(!caiu)); };
 $('pv-quem').innerHTML = usuarios.map(u => `<option value="${u.email}">${u.name}</option>`).join('');
 $('pv-quem').onchange = () => { perder(); $('e-mail').value = $('pv-quem').value; $('e-senha').value = 'previa'; $('entrar').querySelector('form').requestSubmit(); };

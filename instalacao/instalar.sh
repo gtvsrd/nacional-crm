@@ -30,8 +30,12 @@ fi
 ip=$(sed -n 's/^CRM_IP=//p' .env)
 
 echo "Baixando e iniciando o sistema. A primeira vez leva vários minutos..."
-docker compose pull -q
+docker compose pull -q --ignore-buildable
+docker compose build -q rails
 docker compose up -d --wait --wait-timeout 900
+
+# Limpa o que sobrou da montagem.
+docker builder prune -f >/dev/null
 
 cat > /etc/cron.d/nacional-crm-backup <<CRON
 # Backup diário do Nacional CRM, às 21h

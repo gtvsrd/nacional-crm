@@ -15,10 +15,11 @@ tar -C "$tmp" -xzf "$arq" banco.dump anexos.tar env
 docker compose exec -T postgres pg_restore -l < "$tmp/banco.dump" > /dev/null
 
 # As chaves precisam ser as do backup. A versão também, para o banco combinar com o programa. IP e senhas dos serviços ficam os desta máquina.
-for v in SECRET_KEY_BASE ENC_PRIMARY ENC_DETERMINISTIC ENC_SALT CHATWOOT_TAG; do
-  val=$(sed -n "s/^$v=//p" "$tmp/env"); sed -i "s|^$v=.*|$v=$val|" .env
+for v in SECRET_KEY_BASE ENC_PRIMARY ENC_DETERMINISTIC ENC_SALT CHATWOOT_TAG CONECTOR_VERSAO; do
+  val=$(sed -n "s/^$v=//p" "$tmp/env"); [ -n "$val" ] || continue; sed -i "s|^$v=.*|$v=$val|" .env
 done
 
+docker compose build -q rails
 docker compose stop rails sidekiq
 docker compose exec -T postgres dropdb -U chatwoot --force --if-exists chatwoot_production
 docker compose exec -T postgres createdb -U chatwoot chatwoot_production

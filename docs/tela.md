@@ -10,6 +10,8 @@ A tela em [`tela/`](../tela/) é a definitiva, com o visual aprovado no [protót
 - Assumir, transferir com recado, encerrar e reabrir. Responder a uma conversa sem responsável a atribui a quem respondeu.
 - Dados do contato, observações da equipe e mídias da conversa.
 - Painel de quem atende quem.
+- Etiquetas do WhatsApp na lista, na conversa e no contato, com filtro. São marcadas no celular.
+- Troca de senha pelo próprio atendente.
 - Configurações: estado da conexão, alerta de espera, som e atendentes.
 - Mensagens enviadas pelo aparelho aparecem como **Celular**.
 
@@ -17,7 +19,6 @@ A tela em [`tela/`](../tela/) é a definitiva, com o visual aprovado no [protót
 
 | Função | Situação |
 | --- | --- |
-| Etiquetas do WhatsApp | O conector não as lê; é preciso desenvolver |
 | Ligações | Dependem de licença paga ou de desenvolvimento próprio |
 | Mídias de todas as conversas | O Chatwoot não tem essa consulta pronta; por enquanto, só por conversa |
 

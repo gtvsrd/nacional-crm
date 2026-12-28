@@ -21,7 +21,7 @@ Feita em 28/12/2026, por leitura de documentação e páginas dos projetos. Nada
 | Mídias | [O conector baixa os arquivos recebidos](https://github.com/fazer-ai/whatsapp-connector) |
 | Ligações | [Disponíveis na conexão por QR Code desde a versão 4.18.0-fazer-ai.130](https://github.com/fazer-ai/chatwoot/releases/tag/v4.18.0-fazer-ai.130). **Correção:** o servidor da edição gratuita não traz esse código; é preciso licença paga do Chatwoot Enterprise. [Requisitos no conector](https://github.com/fazer-ai/whatsapp-connector/pull/408) |
 | Áudios | [Enviados como nota de voz](https://github.com/fazer-ai/chatwoot) |
-| Etiquetas do WhatsApp | O protocolo do conector não prevê etiquetas (verificado em 28/12/2026). Será preciso desenvolver a leitura. A biblioteca usada pelo conector, whatsmeow, tem identificadores para elas, o que sugere ser possível |
+| Etiquetas do WhatsApp | O protocolo do conector não prevê etiquetas (verificado em 28/12/2026). A leitura foi desenvolvida neste projeto; falta testar com um celular real. A biblioteca usada pelo conector, whatsmeow, tem identificadores para elas, o que sugere ser possível |
 
 Alternativa para as etiquetas: segundo a [pesquisa de outro projeto](https://github.com/autonom-ia2/chat/issues/1823), o WAHA lista, cria e edita etiquetas e avisa quando elas mudam numa conversa.
 

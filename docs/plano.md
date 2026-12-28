@@ -16,7 +16,7 @@ O piloto da etapa 2 já usa a nossa tela.
 
 ## Testes da instalação e do piloto
 
-- [ ] Etiquetas marcadas no celular aparecem no CRM. **Testar primeiro**, porque o resultado pode mudar a escolha do conector
+- [ ] Etiquetas marcadas no celular aparecem no CRM. A leitura está pronta e testada com dados simulados; falta o celular real
 - [ ] Mensagens enviadas pelo celular aparecem no CRM com a assinatura Celular
 - [ ] A assinatura chega ao cliente em negrito, com dois pontos, na linha acima da mensagem
 - [ ] Responder uma conversa sem responsável já a atribui a quem respondeu
