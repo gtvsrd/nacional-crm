@@ -1,0 +1,24 @@
+{
+	# Navegadores não informam o nome do site quando o endereço é um IP.
+	default_sni {$CRM_IP}
+	skip_install_trust
+}
+
+https://{$CRM_IP} {
+	tls internal
+	encode gzip
+	reverse_proxy rails:3000
+}
+
+http://{$CRM_IP} {
+	# Certificado público, para instalar nos computadores dos atendentes.
+	handle /certificado.crt {
+		root * /data/caddy/pki/authorities/local
+		rewrite * /root.crt
+		header Content-Disposition "attachment; filename=nacional-crm.crt"
+		file_server
+	}
+	handle {
+		redir https://{$CRM_IP}{uri}
+	}
+}

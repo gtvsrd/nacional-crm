@@ -36,6 +36,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 <style>
 #conversas{flex:1;display:grid;grid-template-columns:minmax(250px,34%) minmax(0,1fr);min-height:0;position:relative}
 #conversas.info{grid-template-columns:minmax(250px,28%) minmax(0,1fr) 310px}
+#conversas.lig .left>:not(#ligacoes),#conversas:not(.lig) #ligacoes{display:none}#ligacoes{overflow-y:auto;flex:1}#ligacoes h1{font-size:22px;margin:0;padding:14px 12px 8px}#ligacoes .barra{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0;padding:2px 12px 10px}#ligacoes .barra button{flex:none;min-height:34px;padding:0 12px;border-radius:17px;font-size:14px}.lg{display:flex;align-items:center;border-bottom:1px solid var(--line);padding-right:6px}.lg[aria-current=true]{background:var(--sel)}.lg .conv{border:0;background:none}
 .tit{display:flex;justify-content:space-between;align-items:center;padding:10px 12px 0}.tit h1{font-size:22px;margin:0}.tit button{flex:none;min-height:36px;font-size:14px}
 .ets{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px}.et{display:inline-flex;align-items:center;gap:5px}.et::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c)}
 #f-et{margin:0 12px 10px;min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px;font-size:14px}
@@ -70,6 +71,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
     <div class="filtros" id="filtros"></div>
     <select id="f-et" aria-label="Filtrar por etiqueta"></select>
     <div id="lista"></div>
+    <div id="ligacoes"></div>
   </section>
 
 <style>
@@ -144,7 +146,7 @@ dialog .fim{display:flex;justify-content:flex-end;margin-top:18px}
 #aviso{position:fixed;left:50%;top:62px;z-index:5;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 16px;font-size:15px;max-width:calc(100vw - 32px)}
 .rod button{min-height:28px;font-size:13px;padding:0 10px;margin:2px 3px}.rod{font-size:13px;color:var(--mute);text-align:center;padding:4px 12px;border-top:1px solid var(--line);flex:none}
 </style>
-<main id="painel" class="pag" hidden></main><main id="ligacoes" class="pag" hidden></main><main id="midias" class="pag" hidden></main><main id="config" class="pag" hidden></main>
+<main id="painel" class="pag" hidden></main><main id="midias" class="pag" hidden></main><main id="config" class="pag" hidden></main>
 <div class="rod">Protótipo com clientes, atendentes e mensagens fictícios. Nada é enviado. <button id="sim">Simular mensagem</button><button id="sim-lig">Simular ligação</button></div>
 </div>
 <dialog id="d-midia"><form method="dialog"><header><h2 id="dm-t"></h2><button class="ic" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div class="pic" id="dm-p"></div><p id="dm-x"></p><div class="fim"><button class="go" value="ir">Ver na conversa</button></div></form></dialog>
@@ -246,7 +248,7 @@ function contato(){
 const LT={perdida:'Perdida',recebida:'Recebida',feita:'Feita',recusada:'Recusada'};
 const seg=(at,o)=>`<div class="barra">${Object.entries(o).map(([k,n])=>`<button data-seg="${k}" aria-pressed="${at===k}">${n}</button>`).join('')}</div>`;
 function ligacoes(){
-  $('ligacoes').innerHTML='<h1>Ligações</h1>'+seg(S.lig,{todas:'Todas',perdida:'Perdidas',recebida:'Recebidas',feita:'Feitas'})+'<div>'+S.lgs.filter(l=>S.lig==='todas'||l.tipo===S.lig).sort((a,b)=>b.t-a.t).map(l=>{const c=S.cs[l.c];return`<div class="li">${av(c.name,l.c)}<button class="abre" data-abre="${l.c}"><b>${esc(c.name)}</b><span class="${l.tipo==='perdida'?'sem':''}">${LT[l.tipo]}${l.d?', '+l.d:''}${l.by===undefined?'':', '+esc(nome(l.by))}</span></button><span class="hr">${hora(l.t)}</span><button data-abre="${l.c}">Conversar</button><button class="ic" data-liga="${l.c}" aria-label="Ligar para ${esc(c.name)}" title="Ligar"><svg viewBox="0 0 24 24"><path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></svg></button></div>`}).join('')+'</div>';
+  $('ligacoes').innerHTML='<h1>Ligações</h1>'+seg(S.lig,{todas:'Todas',perdida:'Perdidas',recebida:'Recebidas',feita:'Feitas'})+(S.lgs.filter(l=>S.lig==='todas'||l.tipo===S.lig).sort((a,b)=>b.t-a.t).map(l=>{const c=S.cs[l.c];return`<div class="lg" aria-current="${l.c===S.sel}"><button class="conv" data-abre="${l.c}">${av(c.name,l.c)}<div><div class="lin"><b>${esc(c.name)}</b><span class="hr">${hora(l.t)}</span></div><span class="tag ${l.tipo==='perdida'?'sem':''}">${LT[l.tipo]}${l.d?', '+l.d:''}${l.by===undefined?'':', '+esc(nome(l.by))}</span></div></button><button class="ic" data-liga="${l.c}" aria-label="Ligar para ${esc(c.name)}" title="Ligar"><svg viewBox="0 0 24 24"><path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></svg></button></div>`}).join('')||'<p class="vazio">Nenhuma ligação aqui.</p>');
 }
 function midias(){
   const r=S.cs.flatMap((c,i)=>c.msgs.map((m,j)=>[m,i,j,c])).filter(([m])=>m.k===S.midia).sort(([a],[b])=>b.t-a.t);
@@ -270,17 +272,17 @@ function painel(){
   <section><h2>Quem atende quem</h2>${S.ag.map((g,j)=>{const r=S.cs.map((c,i)=>[c,i]).filter(([c])=>c.open&&c.agent===j);return`<div class="at"><div class="w">${av(g.nome,j)}<div><b>${esc(g.nome)}</b><span>${r.length===1?'1 conversa':r.length+' conversas'}</span></div></div><div class="chips">${r.map(([c,i])=>`<button data-abre="${i}" class="${st(c)}">${esc(c.name)}${espera(c)?', '+dur(espera(c)):''}</button>`).join('')||'<span class="tag">Livre</span>'}</div></div>`}).join('')}</section>`;
 }
 function tudo(rolar){
-  const V={painel,ligacoes,midias,config};
-  for(const v of['conversas',...Object.keys(V)])$(v).hidden=v!==S.tela;
+  const V={painel,midias,config},lig=S.tela==='ligacoes';
+  for(const v of['conversas',...Object.keys(V)])$(v).hidden=v!==(lig?'conversas':S.tela);$('conversas').classList.toggle('lig',lig);
   document.querySelectorAll('[data-tela]').forEach(b=>b.setAttribute('aria-current',b.dataset.tela===S.tela));
   $('perfil').innerHTML=av(nome(S.eu),S.eu);$('perfil').title='Usuário do CRM: '+nome(S.eu);$('perfil').setAttribute('aria-label','Usuário do CRM: '+nome(S.eu));
-  if(V[S.tela])V[S.tela]();else{lista();conversa(rolar)}
+  if(V[S.tela])V[S.tela]();else{lig?ligacoes():lista();conversa(rolar)}
 }
 const ev=(c,x)=>c.msgs.push({f:'e',t:Date.now(),x});
 const assumir=i=>{const c=S.cs[i];ev(c,`${nome(S.eu)} ${c.open?'assumiu':'reabriu'} a conversa`);c.open=true;c.agent=S.eu};
 const guarda=()=>S.ras[S.sel]=$('texto').value;
 const altura=()=>{const t=$('texto');t.style.height='46px';t.style.height=Math.min(140,t.scrollHeight+2)+'px'};
-function abrir(i){if(i!==S.sel)parar(false);guarda();S.sel=i;S.cs[i].unread=0;if(innerWidth<=1180)S.info=false;S.tela='conversas';S.nota=false;$('conversas').classList.add('aberta');$('texto').value=S.ras[i]||'';tudo(true);altura()}
+function abrir(i){if(i!==S.sel)parar(false);guarda();S.sel=i;S.cs[i].unread=0;if(innerWidth<=1180)S.info=false;if(S.tela!=='ligacoes')S.tela='conversas';S.nota=false;$('conversas').classList.add('aberta');$('texto').value=S.ras[i]||'';tudo(true);altura()}
 const seg2=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 // Gravação e ligações são simuladas: não usam o microfone.
 let G=null,C=null;

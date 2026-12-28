@@ -1,0 +1,85 @@
+# Instalação
+
+Serve para o teste em máquina virtual e para o computador dedicado. Os arquivos estão em [`instalacao/`](../instalacao/).
+
+## 1. Preparar a máquina
+
+- Ubuntu Server 24.04, com 4 núcleos, 8 GB de memória e 60 GB de disco. O mínimo é 4 GB de memória.
+- No Hyper-V, crie a máquina virtual com **memória fixa** e use um **comutador externo**, para ela receber um IP da rede da empresa.
+- Reserve um IP fixo para a máquina no roteador. Se o IP mudar, o endereço do sistema e o certificado mudam também.
+
+## 2. Instalar
+
+No terminal do Ubuntu:
+
+```bash
+sudo apt update && sudo apt install -y git
+git clone https://github.com/gtvsrd/nacional-crm.git
+cd nacional-crm/instalacao
+sudo ./instalar.sh
+```
+
+O script instala o Docker, cria as senhas, baixa o sistema e agenda o backup diário às 21h. Se ele não achar o IP certo, informe: `sudo ./instalar.sh 192.168.0.10`.
+
+**Copie o arquivo `instalacao/.env` para um local seguro.** Ele guarda as chaves do sistema e não vai para o GitHub.
+
+## 3. Instalar o certificado nos computadores
+
+1. Abra `http://IP-DO-SERVIDOR/certificado.crt` e baixe o arquivo.
+2. Abra o arquivo e clique em **Instalar Certificado**.
+3. Escolha **Máquina Local** e **Colocar todos os certificados no repositório a seguir**.
+4. Selecione **Autoridades de Certificação Raiz Confiáveis** e conclua.
+5. Feche e abra o navegador.
+
+Sem o certificado, o navegador mostra um aviso e pode bloquear o microfone e as notificações.
+
+## 4. Primeiro acesso
+
+1. Abra `https://IP-DO-SERVIDOR` logo após instalar e crie a conta do administrador. Até isso ser feito, qualquer pessoa na rede pode criá-la.
+2. Em **Configurações > Agentes**, cadastre os atendentes. O convite vai por e-mail, que ainda não está configurado. Veja [Pendências](#pendências).
+
+## 5. Conectar o WhatsApp
+
+Use o **chip secundário**, com o WhatsApp Business instalado.
+
+1. Vá a **Configurações > Caixas de Entrada > Adicionar > WhatsApp > WhatsApp (Nativo)**.
+2. Informe o nome e o número e escolha os atendentes.
+3. Clique em **Conectar** e leia o QR Code em **Aparelhos conectados**, no celular.
+4. Nas configurações da caixa, **desligue a atribuição automática**. Ela vem ligada e distribui as conversas sozinha; a regra da empresa é o atendente assumir.
+
+## 6. Assinatura
+
+Cada atendente faz uma vez:
+
+1. No perfil, escreva o nome em negrito com dois pontos: `**Gustavo:**`
+2. Em **Posição**, escolha **Início da mensagem**. Em **Separador**, escolha **Sem linha em branco**.
+3. Salve e, numa conversa, clique no botão da caneta para ligar a assinatura.
+
+## Backup e restauração
+
+```bash
+sudo ./backup.sh
+sudo ./restaurar.sh /var/backups/nacional-crm/crm-AAAA-MM-DD-HHMMSS.tar.gz
+```
+
+O backup contém conversas e a sessão do WhatsApp. Para guardar a segunda cópia, monte uma pasta de rede de outra máquina e informe o caminho em `BACKUP_COPIA`, no `.env`.
+
+Não deixe duas instalações restauradas do mesmo backup ligadas ao mesmo tempo: elas disputam a mesma sessão do WhatsApp.
+
+## O que já foi testado
+
+Em 28/12/2026, com a versão `v4.21.0-fazer-ai.169`, num ambiente de teste e com dados fictícios:
+
+- [x] Instalação do zero, HTTPS e primeiro acesso
+- [x] Interface em português, conversas com e sem responsável
+- [x] Assinatura em negrito, com dois pontos, na linha acima da mensagem
+- [x] Criação da caixa WhatsApp (Nativo)
+- [x] Backup, cancelamento da restauração, restauração e reinício
+- [ ] Leitura do QR Code e troca de mensagens reais: o ambiente de teste não alcança o WhatsApp
+- [ ] Instalação do Docker pelo script num Ubuntu limpo
+- [ ] Instalação do certificado no Windows
+
+## Pendências
+
+- Envio de e-mail, para os convites e a recuperação de senha dos atendentes.
+- Nome e logo da Nacional Motos.

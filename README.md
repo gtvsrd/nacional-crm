@@ -2,7 +2,7 @@
 
 CRM de WhatsApp para uso interno da Nacional Motos. Substitui a extensão waTidy e mostra quem está atendendo cada cliente, quem ainda não foi atendido e há quanto tempo cada um espera.
 
-**Situação em 28/12/2026:** planejamento e protótipo. Ainda não há sistema instalado nem conexão com o WhatsApp.
+**Situação em 28/12/2026:** protótipo e pacote de instalação prontos. Falta instalar e testar a conexão com o WhatsApp.
 
 ## O que o sistema faz
 
@@ -10,7 +10,7 @@ CRM de WhatsApp para uso interno da Nacional Motos. Substitui a extensão waTidy
 - Inclui a assinatura do atendente em cada mensagem.
 - Mostra o responsável por conversa e a fila de clientes sem atendimento.
 - Mostra etiquetas, dados do contato e mídias.
-- Permite gravar áudios e fazer e atender ligações de voz pelo navegador.
+- Permite gravar áudios pelo navegador.
 
 Dimensão prevista: 6 atendentes, um número de WhatsApp e de 200 a 1.000 mensagens enviadas por dia.
 
@@ -24,6 +24,7 @@ Abra [`prototipo/index.html`](prototipo/index.html) no navegador. Ele usa client
 | --- | --- |
 | [Requisitos](docs/requisitos.md) | Funções, regras de atendimento, assinaturas e telas |
 | [Arquitetura](docs/arquitetura.md) | Servidor, componentes, rede e backup |
+| [Instalação](docs/instalacao.md) | Passo a passo, backup e o que já foi testado |
 | [Plano](docs/plano.md) | Etapas, critérios para avançar e o que falta providenciar |
 | [Decisões](docs/decisoes.md) | O que foi decidido, por quê, e o que está em aberto |
 | [Riscos](docs/riscos.md) | Banimento do número, quedas e contingência |
@@ -35,6 +36,7 @@ Abra [`prototipo/index.html`](prototipo/index.html) no navegador. Ele usa client
 ```text
 README.md
 docs/         documentação do projeto
+instalacao/   arquivos para instalar, fazer backup e restaurar
 prototipo/    tela navegável com dados fictícios
 ```
 

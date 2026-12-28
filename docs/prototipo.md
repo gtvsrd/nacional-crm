@@ -12,7 +12,7 @@ O arquivo [`prototipo/index.html`](../prototipo/index.html) abre direto no naveg
 - **Configurações:** o tempo do alerta de espera já funciona.
 - **Usuário do CRM:** trocar de atendente e mudar a assinatura.
 - **Áudio:** com o campo de mensagem vazio, o microfone inicia a gravação, que pode ser enviada ou descartada.
-- **Ligações:** o telefone no topo da conversa liga para o cliente; dá para silenciar e encerrar.
+- **Ligações:** a lista fica na coluna da esquerda, com a conversa ao lado. O telefone no topo da conversa liga para o cliente; dá para silenciar e encerrar.
 - **Simular mensagem** e **Simular ligação**, no rodapé: fazem chegar uma mensagem ou uma chamada.
 
 ## O que é simulado

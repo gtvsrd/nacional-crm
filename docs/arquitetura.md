@@ -43,10 +43,8 @@ O plano original usava a tela do próprio Chatwoot e desenvolvia só o painel. A
 ## Áudios e ligações
 
 - Cada computador de atendimento precisa de headset ou microfone.
-- As ligações exigem a versão 4.18.0-fazer-ai.130 ou mais nova, com o recurso de voz liberado na instalação e ativado na caixa de entrada.
-- A voz passa por uma porta UDP do conector (`WAC_CALLS_UDP_PORT`, 40000 nos exemplos do projeto), que precisa estar liberada no firewall para a rede interna.
-- Cada chamada usa cerca de um décimo de um núcleo do processador.
-- Só há chamadas de voz individuais, sem vídeo nem grupo.
+- As ligações pelo navegador **não estão na edição gratuita**. O código do servidor faz parte do Chatwoot Enterprise, que exige licença paga da Chatwoot Inc. Sem ela, as chamadas são atendidas no celular da empresa.
+- Se a licença for contratada, a voz passa por uma porta UDP do conector (`WAC_CALLS_UDP_PORT`) e só há chamadas individuais, sem vídeo nem grupo.
 
 ## Backup
 

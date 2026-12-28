@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Instala o Nacional CRM num Ubuntu. Uso: sudo ./instalar.sh [IP-do-servidor]
+# Pode ser executado de novo: mantém o .env e os dados que já existem.
+set -euo pipefail
+cd "$(dirname "$(readlink -f "$0")")"
+
+erro() { echo "ERRO: $*" >&2; exit 1; }
+[ "$(id -u)" = 0 ] || erro "execute com sudo: sudo ./instalar.sh"
+
+mem=$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo)
+[ "$mem" -ge 3500 ] || erro "são necessários pelo menos 4 GB de memória; esta máquina tem ${mem} MB."
+
+if ! docker compose version >/dev/null 2>&1; then
+  echo "Instalando o Docker..."
+  apt-get update -q
+  apt-get install -yq docker.io docker-compose-v2
+  systemctl enable --now docker
+fi
+
+if [ ! -f .env ]; then
+  ip="${1:-$(ip -4 route get 1.1.1.1 2>/dev/null | grep -oP 'src \K\S+' || true)}"
+  [[ "$ip" =~ ^[0-9]+(\.[0-9]+){3}$ ]] || erro "não achei o IP do servidor. Informe: sudo ./instalar.sh 192.168.0.10"
+  (umask 077; cp .env.example .env; chmod 600 .env)
+  sed -i "s|^CRM_IP=.*|CRM_IP=$ip|" .env
+  for v in SECRET_KEY_BASE ENC_PRIMARY ENC_DETERMINISTIC ENC_SALT POSTGRES_PASSWORD REDIS_PASSWORD; do
+    sed -i "s|^$v=.*|$v=$(openssl rand -hex 32)|" .env
+  done
+  echo "Configuração criada para o IP $ip."
+fi
+ip=$(sed -n 's/^CRM_IP=//p' .env)
+
+echo "Baixando e iniciando o sistema. A primeira vez leva vários minutos..."
+docker compose pull -q
+docker compose up -d --wait --wait-timeout 900
+
+cat > /etc/cron.d/nacional-crm-backup <<CRON
+# Backup diário do Nacional CRM, às 21h
+0 21 * * * root "$PWD/backup.sh" >> /var/log/nacional-crm-backup.log 2>&1
+CRON
+
+if command -v ufw >/dev/null && ufw status | grep -q '^Status: active'; then
+  ufw allow 80/tcp; ufw allow 443/tcp
+fi
+
+cat <<FIM
+
+Nacional CRM no ar.
+
+1. Em cada computador, baixe e instale o certificado: http://$ip/certificado.crt
+2. Abra o sistema: https://$ip
+3. No primeiro acesso, crie a conta do administrador.
+FIM

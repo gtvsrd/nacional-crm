@@ -1,0 +1,109 @@
+# Nacional CRM: Chatwoot da fazer.ai com o conector do WhatsApp embutido no Sidekiq.
+# Baseado em examples/docker-compose.embedded.yaml de fazer-ai/whatsapp-connector (MIT).
+name: nacional-crm
+
+x-chatwoot: &chatwoot
+  image: ghcr.io/fazer-ai/chatwoot:${CHATWOOT_TAG:?defina CHATWOOT_TAG no .env}
+  restart: always
+  volumes:
+    - storage:/app/storage
+  environment: &chatwoot-env
+    RAILS_ENV: production
+    NODE_ENV: production
+    INSTALLATION_ENV: docker
+    DEFAULT_LOCALE: pt_BR
+    TZ: America/Bahia
+    FRONTEND_URL: https://${CRM_IP:?defina CRM_IP no .env}
+    INTERNAL_HOST_URL: http://rails:3000
+    ENABLE_ACCOUNT_SIGNUP: 'false'
+    SECRET_KEY_BASE: ${SECRET_KEY_BASE:?defina SECRET_KEY_BASE no .env}
+    ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY: ${ENC_PRIMARY:?defina ENC_PRIMARY no .env}
+    ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY: ${ENC_DETERMINISTIC:?defina ENC_DETERMINISTIC no .env}
+    ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT: ${ENC_SALT:?defina ENC_SALT no .env}
+    POSTGRES_HOST: postgres
+    POSTGRES_PORT: '5432'
+    POSTGRES_USERNAME: chatwoot
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    POSTGRES_DATABASE: chatwoot_production
+    REDIS_URL: redis://redis:6379
+    REDIS_PASSWORD: ${REDIS_PASSWORD:?defina REDIS_PASSWORD no .env}
+    WHATSAPP_CONNECTOR_ENABLED: 'true'
+
+services:
+  # Única porta de entrada do sistema: HTTPS com certificado próprio da rede interna.
+  caddy:
+    image: caddy:2-alpine
+    restart: always
+    environment:
+      CRM_IP: ${CRM_IP}
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+
+  rails:
+    <<: *chatwoot
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    entrypoint: docker/entrypoints/rails.sh
+    command: [bundle, exec, rails, s, -p, '3000', -b, 0.0.0.0]
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- --header="Accept: text/html" http://127.0.0.1:3000/ > /dev/null']
+      interval: 20s
+      timeout: 20s
+      retries: 15
+      start_period: 180s
+
+  sidekiq:
+    <<: *chatwoot
+    depends_on:
+      rails:
+        condition: service_healthy
+    command: [bundle, exec, sidekiq, -C, config/sidekiq.yml]
+    # O Sidekiq termina as tarefas e o conector devolve a sessão antes de parar.
+    stop_grace_period: 30s
+    healthcheck:
+      test: ['CMD-SHELL', 'ps aux | grep [s]idekiq | grep -qv entrypoints']
+      interval: 20s
+      timeout: 20s
+      retries: 10
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: always
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: chatwoot_production
+      POSTGRES_USER: chatwoot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U chatwoot -d chatwoot_production']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: always
+    command: ['sh', '-c', 'redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"']
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ['CMD-SHELL', 'redis-cli -a "$$REDIS_PASSWORD" ping | grep -q PONG']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  storage:
+  postgres:
+  redis:
+  caddy:

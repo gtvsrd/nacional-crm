@@ -12,7 +12,7 @@
 | Etiquetas do WhatsApp | Só exibição: na lista, na conversa e no contato, com filtro. São marcadas pelo celular |
 | Painel do contato | Telefone, responsável, etiquetas, observações, mídias e ligações |
 | Áudios | Gravar no navegador e enviar como nota de voz |
-| Ligações | Fazer e atender chamadas de voz individuais; histórico de perdidas, recebidas, feitas e recusadas |
+| Ligações, dependem de decisão | Fazer e atender chamadas de voz individuais; histórico de perdidas, recebidas, feitas e recusadas |
 | Mídias | Fotos, documentos e áudios de todas as conversas |
 | Configurações | Conexão do número, alerta de espera, som, etiquetas e atendentes |
 
