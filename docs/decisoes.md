@@ -1,0 +1,26 @@
+# Decisões
+
+## Tomadas em 28/12/2026
+
+| Decisão | Motivo ou observação |
+| --- | --- |
+| Não usar o waTidy como base | Ele guarda os dados em cada computador e não foi encontrada licença que permita reaproveitar o código |
+| Partir de um projeto aberto | Conexão, mídias e histórico já estão prontos |
+| Conexão só por QR Code | Escolha da empresa. A API oficial fica fora do projeto; os riscos estão em [Riscos](riscos.md) |
+| Computador dedicado | Evita disputar recursos com outros sistemas |
+| 6 atendentes e um número | Dimensão inicial |
+| O atendente assume a conversa | Conversas novas ficam em Sem atendimento até alguém pegar |
+| Grupos fora do CRM | Só conversas com clientes |
+| Assinatura em negrito, com dois pontos e quebra de linha | O próprio atendente escreve o nome |
+| Assinatura **Celular** | Identifica, dentro do CRM, o que foi enviado pelo aparelho |
+| Barra lateral, painel do contato e etiquetas | Pedidos durante a revisão do protótipo |
+
+## Em aberto
+
+| Questão | Opções |
+| --- | --- |
+| Tela própria | Confirmar a tela do protótipo no lugar da tela do Chatwoot, sabendo que ela exige mais trabalho |
+| Etiquetas | Sincronizar nos dois sentidos ou só mostrar no CRM as do celular |
+| Conector | Manter o da fazer.ai ou avaliar o WAHA, conforme o teste das etiquetas |
+| Regras do protótipo | Confirmar as quatro regras listadas em [Requisitos](requisitos.md) |
+| Quebra de linha da assinatura | Hoje a mensagem começa logo na linha de baixo, sem linha em branco |

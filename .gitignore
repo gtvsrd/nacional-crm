@@ -1,0 +1,23 @@
+# Segredos e configuração local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dados, sessão do WhatsApp e backups
+dados/
+backups/
+sessoes/
+*.sql
+*.dump
+*.sqlite*
+
+# Dependências e gerados
+node_modules/
+dist/
+*.log
+
+# Sistema
+.DS_Store
+Thumbs.db
