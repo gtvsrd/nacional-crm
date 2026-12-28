@@ -14,6 +14,7 @@
 | Assinatura em negrito, com dois pontos e quebra de linha | O próprio atendente escreve o nome |
 | Assinatura **Celular** | Identifica, dentro do CRM, o que foi enviado pelo aparelho |
 | Áudios e ligações pelo navegador | Pedido durante a revisão. O celular da empresa fica como reserva |
+| Etiquetas só para exibição | O CRM mostra as etiquetas do WhatsApp; marcar e desmarcar continua no celular |
 | Fontes do próprio computador | Nada para baixar; no Windows, a tela usa Segoe UI |
 | Barra lateral só com ícones | Pedido durante a revisão do protótipo |
 | Barra lateral, painel do contato e etiquetas | Pedidos durante a revisão do protótipo |
@@ -23,7 +24,6 @@
 | Questão | Opções |
 | --- | --- |
 | Tela própria | Confirmar a tela do protótipo no lugar da tela do Chatwoot, sabendo que ela exige mais trabalho |
-| Etiquetas | Sincronizar nos dois sentidos ou só mostrar no CRM as do celular |
 | Gravação das ligações | Ativar ou não. Se ativar, avisar o cliente no início da chamada |
 | Conector | Manter o da fazer.ai ou avaliar o WAHA, conforme o teste das etiquetas |
 | Regras do protótipo | Confirmar as regras listadas em [Requisitos](requisitos.md) |

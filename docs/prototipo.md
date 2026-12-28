@@ -5,7 +5,7 @@ O arquivo [`prototipo/index.html`](../prototipo/index.html) abre direto no naveg
 ## O que dá para testar
 
 - **Conversas:** buscar, filtrar, assumir, transferir, encerrar, responder e escrever notas internas.
-- **Etiquetas:** marcar e desmarcar no painel do contato e filtrar a lista.
+- **Etiquetas:** ver na lista, na conversa e no painel do contato, e filtrar a lista. São só para exibição.
 - **Contato:** abre ao clicar no nome do cliente.
 - **Painel:** clientes sem atendimento, aguardando resposta e quem atende quem.
 - **Ligações e Mídias:** listas com filtros e atalho para a conversa.

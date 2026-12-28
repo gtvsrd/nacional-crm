@@ -9,7 +9,7 @@
 | Responsável por conversa | Assumir, transferir e encerrar |
 | Conversas sem responsável | Lista própria e alerta |
 | Painel de atendimento | Quem atende quem e há quanto tempo cada cliente espera |
-| Etiquetas do WhatsApp | Na lista, na conversa e no contato, com filtro |
+| Etiquetas do WhatsApp | Só exibição: na lista, na conversa e no contato, com filtro. São marcadas pelo celular |
 | Painel do contato | Telefone, responsável, etiquetas, observações, mídias e ligações |
 | Áudios | Gravar no navegador e enviar como nota de voz |
 | Ligações | Fazer e atender chamadas de voz individuais; histórico de perdidas, recebidas, feitas e recusadas |

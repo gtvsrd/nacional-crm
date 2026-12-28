@@ -16,7 +16,7 @@ O piloto da etapa 2 usa a tela do próprio Chatwoot, para testar a conexão ante
 
 ## Testes da instalação e do piloto
 
-- [ ] Etiquetas do WhatsApp podem ser lidas e alteradas. **Testar primeiro**, porque o resultado pode mudar a escolha do conector
+- [ ] Etiquetas marcadas no celular aparecem no CRM. **Testar primeiro**, porque o resultado pode mudar a escolha do conector
 - [ ] Mensagens enviadas pelo celular aparecem no CRM com a assinatura Celular
 - [ ] A assinatura chega ao cliente em negrito, com dois pontos, na linha acima da mensagem
 - [ ] Responder uma conversa sem responsável já a atribui a quem respondeu

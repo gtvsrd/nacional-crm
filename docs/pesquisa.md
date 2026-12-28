@@ -2,7 +2,7 @@
 
 Feita em 28/12/2026, por leitura de documentação e páginas dos projetos. Nada foi instalado ou testado.
 
-**Conclusão:** o projeto é viável a partir de uma base aberta. A sincronização das etiquetas do WhatsApp é o principal ponto técnico sem confirmação.
+**Conclusão:** o projeto é viável a partir de uma base aberta. A leitura das etiquetas do WhatsApp é o principal ponto técnico sem confirmação.
 
 ## Bases avaliadas
 

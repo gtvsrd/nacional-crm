@@ -10,6 +10,6 @@ O maior risco é o WhatsApp banir o número. A conexão por QR Code usa um progr
 | Ligação falha ou com voz ruim | Testar no piloto; o recurso é de outubro de 2026 | Atender pelo celular da empresa |
 | Falha do servidor | Backup diário e restauração testada | Restaurar em outra máquina |
 | Acesso indevido às conversas | Usuário individual, senha forte e acesso só na rede interna | Bloquear o usuário e trocar as senhas |
-| Etiquetas não sincronizam | Testar antes de construir a tela definitiva | Desenvolver a sincronização ou trocar o conector |
+| Etiquetas do celular não chegam ao CRM | Testar antes de construir a tela definitiva | Desenvolver a leitura ou trocar o conector |
 
 A agenda de clientes precisa ter uma cópia fora do WhatsApp. Se o número for perdido, é ela que permite avisar os clientes.

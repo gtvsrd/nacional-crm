@@ -42,7 +42,6 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #contato{border-left:1px solid var(--line);overflow-y:auto;padding:8px 16px 24px;background:var(--bg)}
 #contato>*{flex:none}#contato header{display:flex;justify-content:space-between;align-items:center}#contato h2{font-size:18px;margin:0}#contato h3{font-size:15px;margin:20px 0 6px}
 #contato .av{width:84px;height:84px;font-size:28px;margin:8px auto}#contato .c{text-align:center}
-#contato .marca{display:flex;flex-wrap:wrap;gap:6px}.marca button{min-height:36px;padding:0 10px;font-size:14px;font-weight:500}.marca [aria-pressed=true]{background:var(--sel);border-color:var(--blue)}
 #obs{width:100%;min-height:76px;border:1px solid var(--line);border-radius:8px;background:var(--soft);padding:8px 10px;resize:vertical}
 @media(max-width:1180px){#conversas.info{grid-template-columns:minmax(250px,34%) minmax(0,1fr)}#contato{position:absolute;inset:0 0 0 auto;width:min(340px,100%);box-shadow:0 0 24px #0004;z-index:3}}
 #conversas>section{min-height:0;display:flex;flex-direction:column}
@@ -239,7 +238,7 @@ function contato(){
   $('contato').hidden=!S.info;$('conversas').classList.toggle('info',S.info);
   $('contato').innerHTML=`<header><h2>Contato</h2><button class="ic" data-a="info" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>${av(c.name,i)}<div class="c"><b>${esc(c.name)}</b><br>${esc(c.tel)}</div>
   <h3>Responsável</h3><div>${c.agent===null?'Sem responsável':esc(nome(c.agent))}</div>
-  <h3>Etiquetas do WhatsApp</h3><div class="marca">${S.et.map(([n,k],j)=>`<button data-et="${j}" aria-pressed="${c.et.includes(j)}"><span class="et" style="--c:${k}">${esc(n)}</span></button>`).join('')}</div>
+  <h3>Etiquetas do WhatsApp</h3>${ets(c)||'<span class="pv">Nenhuma etiqueta.</span>'}
   <h3>Observações da equipe</h3><textarea id="obs" aria-label="Observações da equipe" placeholder="Visível só para a equipe">${esc(c.obs)}</textarea>
   <h3>Mídias e documentos</h3>${ms.map(([m,j])=>corpo(m,i,j)).join('')||'<span class="pv">Nenhuma mídia nesta conversa.</span>'}
   <h3>Ligações</h3>${lg.map(l=>`<div>${LT[l.tipo]}, ${hora(l.t)}</div>`).join('')||'<span class="pv">Nenhuma ligação.</span>'}`;
@@ -314,7 +313,7 @@ function ligar(d){
   window.claude?.hot?.snapshot?.(()=>{guarda();return S});
   $('rail').onclick=e=>{const t=e.target.closest('[data-tela]')?.dataset.tela;if(!t)return;guarda();S.tela=t;$('conversas').classList.remove('aberta');tudo(true)};
   $('f-et').onchange=()=>{S.fet=$('f-et').value;lista()};
-  $('contato').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=S.cs[S.sel];if(b.dataset.a){S.info=false;contato()}if(b.dataset.et){const k=+b.dataset.et;c.et=c.et.includes(k)?c.et.filter(x=>x!==k):[...c.et,k].sort();lista();conversa()}};
+  $('contato').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=S.cs[S.sel];if(b.dataset.a){S.info=false;contato()}};
   $('contato').oninput=e=>{if(e.target.id==='obs')S.cs[S.sel].obs=e.target.value};
   document.addEventListener('click',e=>{const m=e.target.closest('[data-m]'),q=e.target.closest('[data-arq]');if(m)ver(...m.dataset.m.split(',').map(Number));else if(q)avisar('Protótipo: o '+q.dataset.arq+' é fictício')});
   $('ligacoes').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.seg){S.lig=b.dataset.seg;ligacoes()}else if(b?.dataset.abre)abrir(+b.dataset.abre);else if(b?.dataset.liga)ligarPara(+b.dataset.liga)};
