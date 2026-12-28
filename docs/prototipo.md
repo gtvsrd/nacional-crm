@@ -11,11 +11,14 @@ O arquivo [`prototipo/index.html`](../prototipo/index.html) abre direto no naveg
 - **Ligações e Mídias:** listas com filtros e atalho para a conversa.
 - **Configurações:** o tempo do alerta de espera já funciona.
 - **Usuário do CRM:** trocar de atendente e mudar a assinatura.
-- **Simular:** faz chegar uma mensagem de cliente.
+- **Áudio:** com o campo de mensagem vazio, o microfone inicia a gravação, que pode ser enviada ou descartada.
+- **Ligações:** o telefone no topo da conversa liga para o cliente; dá para silenciar e encerrar.
+- **Simular mensagem** e **Simular ligação**, no rodapé: fazem chegar uma mensagem ou uma chamada.
 
 ## O que é simulado
 
 - Clientes, telefones, mensagens, ligações e mídias são fictícios.
 - As alterações somem ao recarregar a página.
+- A gravação e as ligações não usam o microfone.
 - O som, os áudios, os documentos e a conexão por QR Code são só demonstrativos.
 - Não há ligação com o Chatwoot nem com o WhatsApp.

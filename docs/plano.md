@@ -21,13 +21,18 @@ O piloto da etapa 2 usa a tela do próprio Chatwoot, para testar a conexão ante
 - [ ] A assinatura chega ao cliente em negrito, com dois pontos, na linha acima da mensagem
 - [ ] Responder uma conversa sem responsável já a atribui a quem respondeu
 - [ ] Os grupos podem ser ocultados
-- [ ] Ligações ficam registradas
+- [ ] Áudio gravado no navegador chega como nota de voz
+- [ ] Fazer e atender ligações pelo navegador, com registro na conversa
+- [ ] Duas ligações ao mesmo tempo no mesmo número
+- [ ] Para quais atendentes a ligação toca: todos ou só o responsável
+- [ ] Qualidade da voz na rede da empresa
 
 ## O que falta providenciar
 
 - [ ] Computador dedicado, com a configuração descrita em [Arquitetura](arquitetura.md)
 - [ ] Chip secundário com WhatsApp ativo, usado só no piloto
 - [ ] Outra máquina ou disco para receber o backup diário
+- [ ] Headset ou microfone para os computadores de atendimento
 - [ ] Nomes dos 6 atendentes e quais deles participam do piloto
 - [ ] Cópia da agenda de clientes fora do WhatsApp
 

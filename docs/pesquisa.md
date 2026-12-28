@@ -19,7 +19,8 @@ Feita em 28/12/2026, por leitura de documentação e páginas dos projetos. Nada
 | --- | --- |
 | Assinatura por atendente | [Existe no Chatwoot](https://www.chatwoot.com/hc/user-guide/articles/1695209306-how-to-use-the-omnichannel-message-signature). O formato pedido precisa ser testado |
 | Mídias | [O conector baixa os arquivos recebidos](https://github.com/fazer-ai/whatsapp-connector) |
-| Ligações | [Disponíveis na conexão por QR Code desde a versão 4.18.0-fazer-ai.130](https://github.com/fazer-ai/chatwoot/releases/tag/v4.18.0-fazer-ai.130). Precisam ser ativadas |
+| Ligações | [Disponíveis na conexão por QR Code desde a versão 4.18.0-fazer-ai.130](https://github.com/fazer-ai/chatwoot/releases/tag/v4.18.0-fazer-ai.130). Precisam ser ativadas. [Requisitos no conector](https://github.com/fazer-ai/whatsapp-connector/pull/408) |
+| Áudios | [Enviados como nota de voz](https://github.com/fazer-ai/chatwoot) |
 | Etiquetas do WhatsApp | Nenhuma evidência de sincronização na fazer.ai. A biblioteca usada pelo conector, whatsmeow, tem identificadores para elas, o que sugere ser possível |
 
 Alternativa para as etiquetas: segundo a [pesquisa de outro projeto](https://github.com/autonom-ia2/chat/issues/1823), o WAHA lista, cria e edita etiquetas e avisa quando elas mudam numa conversa.

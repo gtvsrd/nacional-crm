@@ -9,7 +9,8 @@ CRM de WhatsApp para uso interno da Nacional Motos. Substitui a extensão waTidy
 - Reúne as conversas num servidor da empresa, com o mesmo histórico em todos os computadores.
 - Inclui a assinatura do atendente em cada mensagem.
 - Mostra o responsável por conversa e a fila de clientes sem atendimento.
-- Mostra etiquetas, dados do contato, ligações e mídias.
+- Mostra etiquetas, dados do contato e mídias.
+- Permite gravar áudios e fazer e atender ligações de voz pelo navegador.
 
 Dimensão prevista: 6 atendentes, um número de WhatsApp e de 200 a 1.000 mensagens enviadas por dia.
 

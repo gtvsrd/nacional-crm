@@ -40,6 +40,14 @@ O plano original usava a tela do próprio Chatwoot e desenvolvia só o painel. A
 - Acesso só dentro da rede da empresa, com HTTPS. Sem HTTPS, o navegador bloqueia o microfone e as notificações.
 - Um usuário por atendente, com senha própria.
 
+## Áudios e ligações
+
+- Cada computador de atendimento precisa de headset ou microfone.
+- As ligações exigem a versão 4.18.0-fazer-ai.130 ou mais nova, com o recurso de voz liberado na instalação e ativado na caixa de entrada.
+- A voz passa por uma porta UDP do conector (`WAC_CALLS_UDP_PORT`, 40000 nos exemplos do projeto), que precisa estar liberada no firewall para a rede interna.
+- Cada chamada usa cerca de um décimo de um núcleo do processador.
+- Só há chamadas de voz individuais, sem vídeo nem grupo.
+
 ## Backup
 
 Cópia diária do banco, dos anexos e das configurações para outra máquina. A restauração é testada na etapa 1.

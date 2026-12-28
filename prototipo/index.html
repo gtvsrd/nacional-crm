@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Protótipo do CRM</title>
-<meta name="claude:search" content="Protótipo navegável de um CRM de mensagens para equipe de atendimento, com dados fictícios. Barra lateral com conversas, painel, ligações, mídias, configurações e usuário; conversa com etiquetas e painel do contato. Permite assumir, transferir, encerrar, responder com assinatura e escrever notas internas.">
+<meta name="claude:search" content="Protótipo navegável de um CRM de mensagens para equipe de atendimento, com dados fictícios. Barra lateral com conversas, painel, ligações, mídias, configurações e usuário; conversa com etiquetas, gravação de áudio e ligações simuladas, e painel do contato. Permite assumir, transferir, encerrar, responder com assinatura e escrever notas internas.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
 <style>
@@ -22,17 +22,16 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 </style></head><body>
 
 <style>
-.rail{width:100px;flex:none;display:flex;flex-direction:column;gap:4px;padding:10px 6px;border-right:1px solid var(--line);background:var(--soft)}
-.rail button{border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 2px;min-height:56px;font-size:13px;color:var(--mute);position:relative}
+.rail{width:64px;flex:none;display:flex;flex-direction:column;gap:4px;padding:10px 6px;border-right:1px solid var(--line);background:var(--soft)}
+.rail button{border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 2px;min-height:52px;color:var(--mute);position:relative}
 .rail button:hover{background:var(--line)}.rail [aria-current=true]{background:var(--sel);color:var(--link)}
 .rail i{flex:1}.rail .n{position:absolute;top:3px;right:18px;font-style:normal}
 .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff;flex:none}
 .rail .av{width:32px;height:32px;font-size:14px}
-.app{flex:1;display:flex;flex-direction:column}
-@media(max-width:940px){.rail{width:62px}.rail button>span:not(.av):not(.n){display:none}.rail .n{right:4px}}
+.app{flex:1;min-height:0;display:flex;flex-direction:column}
 @media(max-width:640px){body{flex-direction:column-reverse}.rail{width:auto;flex-direction:row;padding:4px 6px;border:0;border-top:1px solid var(--line)}.rail button{flex:1;min-height:48px}.rail i{display:none}}
 </style>
-<nav class="rail" id="rail"><button data-tela="conversas" title="Conversas" aria-label="Conversas"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span>Conversas</span></button><button data-tela="painel" title="Painel" aria-label="Painel"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></svg><span>Painel</span></button><button data-tela="ligacoes" title="Ligações" aria-label="Ligações"><svg viewBox="0 0 24 24"><path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></svg><span>Ligações</span></button><button data-tela="midias" title="Mídias" aria-label="Mídias"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.500" cy="10" r="1.500"/><path d="m4 18 6-5 4 3 3-3 4 4"/></svg><span>Mídias</span></button><i></i><button data-tela="config" title="Configurações" aria-label="Configurações"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></svg><span>Configurações</span></button><button id="perfil" title="Usuário do CRM"></button></nav>
+<nav class="rail" id="rail"><button data-tela="conversas" title="Conversas" aria-label="Conversas"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg></button><button data-tela="painel" title="Painel" aria-label="Painel"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></svg></button><button data-tela="ligacoes" title="Ligações" aria-label="Ligações"><svg viewBox="0 0 24 24"><path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></svg></button><button data-tela="midias" title="Mídias" aria-label="Mídias"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.500" cy="10" r="1.500"/><path d="m4 18 6-5 4 3 3-3 4 4"/></svg></button><i></i><button data-tela="config" title="Configurações" aria-label="Configurações"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></svg></button><button id="perfil" title="Usuário do CRM"></button></nav>
 <div class="app">
 
 <style>
@@ -64,11 +63,11 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .tag{font-size:13px;font-weight:600;color:var(--mute)}.sem{color:var(--red)}.esp{color:var(--amber)}
 .n{background:var(--blue);color:#fff;border-radius:10px;min-width:20px;height:20px;font-size:13px;font-weight:700;display:grid;place-items:center;padding:0 6px;flex:none}
 .vazio{padding:28px 16px;color:var(--mute);text-align:center}
-@media(max-width:640px){#conversas,#conversas.info{grid-template-columns:minmax(0,1fr)}#conversas:not(.aberta) .right,#conversas.aberta .left{display:none}.left{border:0}}
+@media(max-width:640px){#conversas,#conversas.info{grid-template-columns:minmax(0,1fr)}#conversas:not(.aberta) .right,#conversas:not(.aberta) #contato,#conversas.aberta .left{display:none}.left{border:0}}
 </style>
 <main id="conversas">
   <section class="left" aria-label="Lista de conversas">
-    <div class="tit"><h1>Conversas</h1><button id="sim" title="Simular mensagem de cliente">Simular</button></div>
+    <div class="tit"><h1>Conversas</h1></div>
     <label class="busca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg><input id="busca" type="search" placeholder="Buscar nome, telefone ou mensagem" aria-label="Buscar"></label>
     <div class="filtros" id="filtros"></div>
     <select id="f-et" aria-label="Filtrar por etiqueta"></select>
@@ -95,6 +94,11 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .esc{display:flex;align-items:flex-end;gap:6px;margin-top:6px}
 #texto{flex:1;resize:none;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:10px 12px;height:46px;max-height:140px;line-height:1.4}
 .nota #texto{background:var(--note)}
+.mal{background:#c0261b;border-color:#c0261b;color:#fff}.mal:hover{background:#c0261b;filter:brightness(1.08)}
+.grav{display:flex;align-items:center;gap:10px;margin-top:6px;min-height:46px}.grav span{flex:1;color:var(--mute)}.grav i{width:12px;height:12px;border-radius:50%;background:var(--red);animation:pisca 1.2s infinite}@keyframes pisca{50%{opacity:.25}}
+#chamada{position:fixed;right:16px;bottom:56px;z-index:6;width:min(320px,calc(100vw - 32px));background:var(--bg);border:1px solid var(--blue);border-radius:14px;padding:16px;text-align:center;box-shadow:0 8px 32px #0005}
+#chamada .av{width:64px;height:64px;font-size:22px;margin:0 auto 8px}#chamada b{display:block;font-size:18px}#chamada p{margin:2px 0 14px;color:var(--mute)}#chamada div{display:flex;gap:8px;justify-content:center}#chamada div button{flex:1}
+@media(max-width:640px){#chamada{bottom:auto;top:12px}}
 </style>
   <section class="right" aria-label="Conversa">
     <div class="cab" id="cab"></div>
@@ -105,8 +109,10 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
         <button type="button" class="ic" id="anexo" aria-label="Anexar arquivo"><svg viewBox="0 0 24 24"><path d="M20 11.5 12 19.5a5 5 0 0 1-7-7l8.500-8.500a3.300 3.300 0 0 1 4.700 4.700L9.700 17.200a1.600 1.600 0 0 1-2.300-2.300l7.600-7.600"/></svg></button>
         <input type="file" id="arq" hidden>
         <textarea id="texto" rows="1" aria-label="Mensagem"></textarea>
-        <button class="ic go" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M12 20V5M5.500 11.500 12 5l6.500 6.500"/></svg></button>
+        <button type="button" class="ic go" id="mic" aria-label="Gravar áudio"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg></button>
+        <button class="ic go" id="env" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M12 20V5M5.500 11.500 12 5l6.500 6.500"/></svg></button>
       </div>
+      <div class="grav" id="grav" hidden><button type="button" class="ic mal" id="g-fora" aria-label="Descartar gravação"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button><i></i><b id="g-t">0:00</b><span>Gravando áudio</span><button type="button" class="ic go" id="g-env" aria-label="Enviar áudio"><svg viewBox="0 0 24 24"><path d="M12 20V5M5.500 11.500 12 5l6.500 6.500"/></svg></button></div>
     </form>
   </section>
   <section id="contato" aria-label="Dados do contato" hidden></section>
@@ -138,10 +144,10 @@ dialog input,dialog select,dialog textarea{width:100%;min-height:44px;border:1px
 dialog .fim{display:flex;justify-content:flex-end;margin-top:18px}
 #previa{background:var(--mine);border-radius:10px;padding:8px 12px;margin-top:14px;overflow-wrap:anywhere}#previa b{display:block}
 #aviso{position:fixed;left:50%;top:62px;z-index:5;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 16px;font-size:15px;max-width:calc(100vw - 32px)}
-.rod{font-size:13px;color:var(--mute);text-align:center;padding:4px 12px;border-top:1px solid var(--line);flex:none}
+.rod button{min-height:28px;font-size:13px;padding:0 10px;margin:2px 3px}.rod{font-size:13px;color:var(--mute);text-align:center;padding:4px 12px;border-top:1px solid var(--line);flex:none}
 </style>
 <main id="painel" class="pag" hidden></main><main id="ligacoes" class="pag" hidden></main><main id="midias" class="pag" hidden></main><main id="config" class="pag" hidden></main>
-<div class="rod">Protótipo com clientes, atendentes e mensagens fictícios. Nada é enviado.</div>
+<div class="rod">Protótipo com clientes, atendentes e mensagens fictícios. Nada é enviado. <button id="sim">Simular mensagem</button><button id="sim-lig">Simular ligação</button></div>
 </div>
 <dialog id="d-midia"><form method="dialog"><header><h2 id="dm-t"></h2><button class="ic" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div class="pic" id="dm-p"></div><p id="dm-x"></p><div class="fim"><button class="go" value="ir">Ver na conversa</button></div></form></dialog>
 
@@ -154,6 +160,7 @@ dialog .fim{display:flex;justify-content:flex-end;margin-top:18px}
 <label for="para">Para</label><select id="para"></select>
 <label for="recado">Nota para o colega</label><textarea id="recado" rows="3" placeholder="Opcional"></textarea>
 <div class="fim"><button class="go" value="ok">Transferir</button></div></form></dialog>
+<section id="chamada" aria-label="Ligação" aria-live="polite" hidden></section>
 <div id="aviso" role="status" hidden></div>
 
 <script>
@@ -218,13 +225,14 @@ function lista(){
 }
 function conversa(rolar){
   const c=S.cs[S.sel], meu=c.agent===S.eu;
-  $('cab').innerHTML=`<button class="ic" id="volta" data-a="volta" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>${av(c.name,S.sel)}<button class="q" data-a="info" aria-label="Dados do contato"><b>${esc(c.name)}</b>${rot(c)}${ets(c)}</button><div class="acoes">${c.open?`${meu?'':`<button class="${c.agent===null?'go':''}" data-a="assumir">Assumir</button>`}<button data-a="transferir">Transferir</button><button data-a="encerrar">Encerrar</button>`:'<button class="go" data-a="assumir">Reabrir</button>'}</div>`;
+  $('cab').innerHTML=`<button class="ic" id="volta" data-a="volta" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>${av(c.name,S.sel)}<button class="q" data-a="info" aria-label="Dados do contato"><b>${esc(c.name)}</b>${rot(c)}${ets(c)}</button><div class="acoes"><button class="ic" data-a="ligar" aria-label="Ligar para o cliente" title="Ligar"><svg viewBox="0 0 24 24"><path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></svg></button>${c.open?`${meu?'':`<button class="${c.agent===null?'go':''}" data-a="assumir">Assumir</button>`}<button data-a="transferir">Transferir</button><button data-a="encerrar">Encerrar</button>`:'<button class="go" data-a="assumir">Reabrir</button>'}</div>`;
   $('fio').innerHTML=c.msgs.map((m,j)=>m.f==='e'?`<div class="ev">${esc(m.x)}, ${hora(m.t)}</div>`:`<div class="m ${m.f}">${m.f==='a'?`<b>${esc(m.sig)}:</b>`:m.f==='p'?'<b>Celular</b>':m.f==='n'?`<b>Nota interna de ${esc(nome(m.by))}</b>`:''}${corpo(m,S.sel,j)}<time>${hora(m.t)}</time></div>`).join('');
   $('form').classList.toggle('nota',S.nota);
   $('m-msg').setAttribute('aria-pressed',!S.nota);$('m-nota').setAttribute('aria-pressed',S.nota);
-  $('texto').placeholder=S.nota?'Só a equipe vê esta nota':'Digite uma mensagem';
+  if(S.nota)parar(false);$('texto').placeholder=S.nota?'Só a equipe vê esta nota':'Digite uma mensagem';
   $('dica').textContent=S.nota?'O cliente não recebe':'Assinando como '+S.ag[S.eu].sig;
   contato();
+  botoes();
   if(rolar)$('fio').scrollTop=1e9;
 }
 function contato(){
@@ -237,10 +245,10 @@ function contato(){
   <h3>Mídias e documentos</h3>${ms.map(([m,j])=>corpo(m,i,j)).join('')||'<span class="pv">Nenhuma mídia nesta conversa.</span>'}
   <h3>Ligações</h3>${lg.map(l=>`<div>${LT[l.tipo]}, ${hora(l.t)}</div>`).join('')||'<span class="pv">Nenhuma ligação.</span>'}`;
 }
-const LT={perdida:'Perdida',recebida:'Recebida',feita:'Feita'};
+const LT={perdida:'Perdida',recebida:'Recebida',feita:'Feita',recusada:'Recusada'};
 const seg=(at,o)=>`<div class="barra">${Object.entries(o).map(([k,n])=>`<button data-seg="${k}" aria-pressed="${at===k}">${n}</button>`).join('')}</div>`;
 function ligacoes(){
-  $('ligacoes').innerHTML='<h1>Ligações</h1>'+seg(S.lig,{todas:'Todas',perdida:'Perdidas',recebida:'Recebidas',feita:'Feitas'})+'<div>'+S.lgs.filter(l=>S.lig==='todas'||l.tipo===S.lig).sort((a,b)=>b.t-a.t).map(l=>{const c=S.cs[l.c];return`<div class="li">${av(c.name,l.c)}<button class="abre" data-abre="${l.c}"><b>${esc(c.name)}</b><span class="${l.tipo==='perdida'?'sem':''}">${LT[l.tipo]}${l.d?', '+l.d:''}</span></button><span class="hr">${hora(l.t)}</span><button data-abre="${l.c}">Conversar</button></div>`}).join('')+'</div>';
+  $('ligacoes').innerHTML='<h1>Ligações</h1>'+seg(S.lig,{todas:'Todas',perdida:'Perdidas',recebida:'Recebidas',feita:'Feitas'})+'<div>'+S.lgs.filter(l=>S.lig==='todas'||l.tipo===S.lig).sort((a,b)=>b.t-a.t).map(l=>{const c=S.cs[l.c];return`<div class="li">${av(c.name,l.c)}<button class="abre" data-abre="${l.c}"><b>${esc(c.name)}</b><span class="${l.tipo==='perdida'?'sem':''}">${LT[l.tipo]}${l.d?', '+l.d:''}${l.by===undefined?'':', '+esc(nome(l.by))}</span></button><span class="hr">${hora(l.t)}</span><button data-abre="${l.c}">Conversar</button><button class="ic" data-liga="${l.c}" aria-label="Ligar para ${esc(c.name)}" title="Ligar"><svg viewBox="0 0 24 24"><path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></svg></button></div>`}).join('')+'</div>';
 }
 function midias(){
   const r=S.cs.flatMap((c,i)=>c.msgs.map((m,j)=>[m,i,j,c])).filter(([m])=>m.k===S.midia).sort(([a],[b])=>b.t-a.t);
@@ -267,14 +275,35 @@ function tudo(rolar){
   const V={painel,ligacoes,midias,config};
   for(const v of['conversas',...Object.keys(V)])$(v).hidden=v!==S.tela;
   document.querySelectorAll('[data-tela]').forEach(b=>b.setAttribute('aria-current',b.dataset.tela===S.tela));
-  $('perfil').innerHTML=av(nome(S.eu),S.eu)+'<span>'+esc(nome(S.eu))+'</span>';$('perfil').setAttribute('aria-label','Usuário do CRM: '+nome(S.eu));
+  $('perfil').innerHTML=av(nome(S.eu),S.eu);$('perfil').title='Usuário do CRM: '+nome(S.eu);$('perfil').setAttribute('aria-label','Usuário do CRM: '+nome(S.eu));
   if(V[S.tela])V[S.tela]();else{lista();conversa(rolar)}
 }
 const ev=(c,x)=>c.msgs.push({f:'e',t:Date.now(),x});
 const assumir=i=>{const c=S.cs[i];ev(c,`${nome(S.eu)} ${c.open?'assumiu':'reabriu'} a conversa`);c.open=true;c.agent=S.eu};
 const guarda=()=>S.ras[S.sel]=$('texto').value;
 const altura=()=>{const t=$('texto');t.style.height='46px';t.style.height=Math.min(140,t.scrollHeight+2)+'px'};
-function abrir(i){guarda();S.sel=i;S.cs[i].unread=0;if(innerWidth<=1180)S.info=false;S.tela='conversas';S.nota=false;$('conversas').classList.add('aberta');$('texto').value=S.ras[i]||'';tudo(true);altura()}
+function abrir(i){if(i!==S.sel)parar(false);guarda();S.sel=i;S.cs[i].unread=0;if(innerWidth<=1180)S.info=false;S.tela='conversas';S.nota=false;$('conversas').classList.add('aberta');$('texto').value=S.ras[i]||'';tudo(true);altura()}
+const seg2=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+// Gravação e ligações são simuladas: não usam o microfone.
+let G=null,C=null;
+const botoes=()=>{const t=$('texto').value.trim();$('mic').hidden=S.nota||!!t;$('env').hidden=!S.nota&&!t};
+function gravar(){G={n:0,c:S.sel,h:setInterval(()=>$('g-t').textContent=seg2(++G.n),1000)};$('g-t').textContent='0:00';document.querySelector('.esc').hidden=true;$('grav').hidden=false;$('g-env').focus()}
+function parar(manda){if(!G)return;clearInterval(G.h);const g=G;G=null;$('grav').hidden=true;document.querySelector('.esc').hidden=false;if(manda&&g.c===S.sel)enviar(seg2(Math.max(1,g.n)),{k:'aud'});$('mic').focus()}
+function chamada(){
+  $('chamada').hidden=!C;if(!C)return;const c=S.cs[C.c],b=(a,t,k)=>`<button data-l="${a}" class="${k||''}">${t}</button>`;
+  $('chamada').innerHTML=av(c.name,C.c)+`<b>${esc(c.name)}</b><p>${C.e==='toca'?'Ligação do WhatsApp':C.e==='liga'?'Chamando…':seg2(C.n)}</p><div>${C.e==='toca'?b('recusar','Recusar','mal')+b('atender','Atender','go'):(C.e==='em'?b('mudo',C.mudo?'Ativar microfone':'Silenciar'):'')+b('fim','Encerrar','mal')}</div>`;
+}
+function ligarPara(i,recebe){
+  if(C)return avisar('Já existe uma ligação em andamento');
+  C={c:i,e:recebe?'toca':'liga',rec:!!recebe,n:0,mudo:false};chamada();
+  C.h=setTimeout(()=>recebe?fimLig('perdida'):atendeu(),recebe?20000:2500);
+}
+function atendeu(){clearTimeout(C.h);C.e='em';if(C.rec){const c=S.cs[C.c];if(!c.open||c.agent===null)assumir(C.c);abrir(C.c)}C.h=setInterval(()=>{C.n++;const p=$('chamada').querySelector('p');if(p)p.textContent=seg2(C.n)},1000);chamada()}
+function fimLig(tipo){
+  clearTimeout(C.h);clearInterval(C.h);const x=C;C=null;const feita=x.e==='em';
+  S.lgs.push({c:x.c,tipo,t:Date.now(),d:feita?seg2(x.n):x.rec?'':'sem resposta',...(tipo==='perdida'?{}:{by:S.eu})});
+  ev(S.cs[x.c],`Ligação ${LT[tipo].toLowerCase()}${feita?', '+seg2(x.n):''}`);chamada();avisar('Ligação '+LT[tipo].toLowerCase());tudo(true);
+}
 function enviar(x,k){
   const c=S.cs[S.sel];
   if(S.nota)c.msgs.push({f:'n',t:Date.now(),by:S.eu,x});
@@ -289,7 +318,7 @@ function ligar(d){
   $('contato').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=S.cs[S.sel];if(b.dataset.a){S.info=false;contato()}if(b.dataset.et){const k=+b.dataset.et;c.et=c.et.includes(k)?c.et.filter(x=>x!==k):[...c.et,k].sort();lista();conversa()}};
   $('contato').oninput=e=>{if(e.target.id==='obs')S.cs[S.sel].obs=e.target.value};
   document.addEventListener('click',e=>{const m=e.target.closest('[data-m]'),q=e.target.closest('[data-arq]');if(m)ver(...m.dataset.m.split(',').map(Number));else if(q)avisar('Protótipo: o '+q.dataset.arq+' é fictício')});
-  $('ligacoes').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.seg){S.lig=b.dataset.seg;ligacoes()}else if(b?.dataset.abre)abrir(+b.dataset.abre)};
+  $('ligacoes').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.seg){S.lig=b.dataset.seg;ligacoes()}else if(b?.dataset.abre)abrir(+b.dataset.abre);else if(b?.dataset.liga)ligarPara(+b.dataset.liga)};
   $('midias').onclick=e=>{const b=e.target.closest('[data-seg]');if(b){S.midia=b.dataset.seg;midias()}};
   $('config').onclick=e=>{if(e.target.closest('[data-cfg]'))avisar('Aqui aparecerá o QR Code para conectar')};
   $('config').onchange=e=>{if(e.target.id==='limite'){S.limite=Math.max(1,+e.target.value||30);e.target.value=S.limite}if(e.target.id==='som')S.som=e.target.checked};
@@ -300,6 +329,7 @@ function ligar(d){
   $('cab').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a,c=S.cs[S.sel];
     if(a==='info'){S.info=!S.info;contato()}
     if(a==='volta'){$('conversas').classList.remove('aberta')}
+    if(a==='ligar')ligarPara(S.sel);
     if(a==='assumir'){assumir(S.sel);tudo(true)}
     if(a==='encerrar'){ev(c,nome(S.eu)+' encerrou a conversa');c.open=false;c.agent=null;avisar('Conversa encerrada');tudo(true)}
     if(a==='transferir'){$('para').innerHTML=S.ag.map((g,i)=>i===c.agent?'':`<option value="${i}">${esc(g.nome)}</option>`).join('');$('recado').value='';$('d-transf').returnValue='';$('d-transf').showModal()}};
@@ -309,9 +339,13 @@ function ligar(d){
   $('quem').onchange=()=>{$('ass').value=S.ag[$('quem').value].sig;previa()};$('ass').oninput=previa;
   $('d-perfil').onclose=()=>{if($('d-perfil').returnValue!=='ok')return;S.eu=+$('quem').value;S.ag[S.eu].sig=$('ass').value.trim().replace(/:+$/,'')||nome(S.eu);tudo()};
   $('m-msg').onclick=()=>{S.nota=false;conversa()};$('m-nota').onclick=()=>{S.nota=true;conversa()};
-  $('texto').oninput=altura;
+  $('texto').oninput=()=>{altura();botoes()};
+  matchMedia('(max-width:1180px)').onchange=e=>{if(e.matches&&S.info){S.info=false;contato()}};
+  $('mic').onclick=gravar;$('g-fora').onclick=()=>parar(false);$('g-env').onclick=()=>parar(true);
+  $('sim-lig').onclick=()=>ligarPara([2,7,1][(S.siml=(S.siml||0)+1)%3],true);
+  $('chamada').onclick=e=>{const a=e.target.closest('[data-l]')?.dataset.l;if(!a||!C)return;if(a==='atender')atendeu();if(a==='recusar')fimLig('recusada');if(a==='mudo'){C.mudo=!C.mudo;chamada()}if(a==='fim')fimLig(C.rec?'recebida':'feita')};
   $('texto').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('form').requestSubmit()}};
-  $('form').onsubmit=e=>{e.preventDefault();const x=$('texto').value.trim();if(!x)return;$('texto').value='';S.ras[S.sel]='';enviar(x);altura();$('texto').focus()};
+  $('form').onsubmit=e=>{e.preventDefault();if(G)return;const x=$('texto').value.trim();if(!x)return;$('texto').value='';S.ras[S.sel]='';enviar(x);altura();$('texto').focus()};
   $('anexo').onclick=()=>$('arq').click();
   $('arq').onchange=()=>{const f=$('arq').files[0];if(f){const im=f.type.startsWith('image/');if(S.nota)enviar('Arquivo: '+f.name);else{enviar(im?'':f.name,{k:im?'img':'doc'});if(im){blobs.set(S.cs[S.sel].msgs.at(-1).t,URL.createObjectURL(f));conversa(true)}}}$('arq').value=''};
   $('sim').onclick=()=>{const k=S.sim++,i=[9,5,8,1][k%4],c=S.cs[i];if(!c.open){c.open=true;c.agent=null;ev(c,'Conversa reaberta pelo cliente')}

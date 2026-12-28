@@ -11,7 +11,8 @@
 | Painel de atendimento | Quem atende quem e há quanto tempo cada cliente espera |
 | Etiquetas do WhatsApp | Na lista, na conversa e no contato, com filtro |
 | Painel do contato | Telefone, responsável, etiquetas, observações, mídias e ligações |
-| Ligações | Perdidas, recebidas e feitas |
+| Áudios | Gravar no navegador e enviar como nota de voz |
+| Ligações | Fazer e atender chamadas de voz individuais; histórico de perdidas, recebidas, feitas e recusadas |
 | Mídias | Fotos, documentos e áudios de todas as conversas |
 | Configurações | Conexão do número, alerta de espera, som, etiquetas e atendentes |
 
@@ -32,6 +33,7 @@ Cada conversa aberta tem um único responsável ou aparece sem atendimento. O pa
 - Responder a uma conversa sem responsável a atribui a quem respondeu.
 - Qualquer atendente pode responder na conversa de um colega, sem mudar o responsável.
 - Se o cliente escreve depois do encerramento, a conversa volta para **Sem atendimento**.
+- Atender a ligação de um cliente sem responsável atribui a conversa a quem atendeu.
 - Após 30 minutos de espera, o cliente aparece em vermelho. O tempo é configurável.
 
 ## Assinaturas
@@ -50,9 +52,11 @@ Bom dia! A peça já está disponível.
 
 Mensagens enviadas pelo celular aparecem no CRM com a assinatura **Celular**, visível só para a equipe. O cliente recebe a mensagem como foi escrita. O CRM não identifica qual pessoa usou o aparelho.
 
+Áudios não têm espaço para a assinatura. O CRM mostra à equipe quem enviou, mas o cliente não vê o nome.
+
 ## Telas
 
-- **Barra lateral esquerda:** Conversas, Painel, Ligações, Mídias, Configurações e usuário do CRM.
+- **Barra lateral esquerda:** Conversas, Painel, Ligações, Mídias, Configurações e usuário do CRM. Mostra só os ícones; o nome aparece ao passar o mouse.
 - **Conversas:** lista à esquerda, conversa em balões ao centro e contato à direita.
 
 A organização é a que a equipe já conhece do WhatsApp Web. Cores, ícones e identidade são próprios.
