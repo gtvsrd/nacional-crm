@@ -486,8 +486,9 @@ const TIPO = { image: 'Foto', audio: 'Áudio', video: 'Vídeo', file: 'Documento
 const previa = m => {
   if (!m) return '';
   if (m.content_attributes?.deleted) return 'Mensagem apagada';
-  const texto = resumo(m.content);
-  return texto || TIPO[m.attachments?.[0]?.file_type] || '';
+  const texto = resumo(m.content), tipo = TIPO[m.attachments?.[0]?.file_type] || '';
+  // Foto sem legenda leva só a assinatura; mostra "Gustavo: Foto".
+  return tipo && /^\*\*[^\n]+:\*\*\s*$/.test(m.content || '') ? `${texto} ${tipo}` : texto || tipo;
 };
 
 async function carregarAbertas() {
