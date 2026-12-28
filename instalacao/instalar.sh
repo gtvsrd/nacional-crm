@@ -47,6 +47,6 @@ cat <<FIM
 Nacional CRM no ar.
 
 1. Em cada computador, baixe e instale o certificado: http://$ip/certificado.crt
-2. Abra o sistema: https://$ip
-3. No primeiro acesso, crie a conta do administrador.
+2. Crie a conta do administrador: https://$ip/installation/onboarding
+3. Depois disso, a equipe usa o CRM em: https://$ip
 FIM

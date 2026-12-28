@@ -12,6 +12,7 @@
 | O atendente assume a conversa | Conversas novas ficam em Sem atendimento até alguém pegar |
 | Grupos fora do CRM | Só conversas com clientes |
 | Assinatura em negrito, com dois pontos e quebra de linha | O próprio atendente escreve o nome |
+| Tela própria | A equipe usa a nossa tela; o Chatwoot fica por trás |
 | Assinatura **Celular** | Identifica, dentro do CRM, o que foi enviado pelo aparelho |
 | Áudios pelo navegador | Pedido durante a revisão |
 | Ligações na coluna da esquerda | A conversa continua aberta ao lado |
@@ -24,7 +25,6 @@
 
 | Questão | Opções |
 | --- | --- |
-| Tela | Usar a do Chatwoot, com o painel à parte, ou construir a do protótipo. Decidir após o teste |
 | Ligações pelo navegador | Contratar a licença paga, desenvolver sobre o conector ou atender no celular |
 | Conector | Manter o da fazer.ai ou avaliar o WAHA, conforme o teste das etiquetas |
 | Regras do protótipo | Confirmar as regras listadas em [Requisitos](requisitos.md) |

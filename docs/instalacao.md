@@ -35,25 +35,23 @@ Sem o certificado, o navegador mostra um aviso e pode bloquear o microfone e as 
 
 ## 4. Primeiro acesso
 
-1. Abra `https://IP-DO-SERVIDOR` logo após instalar e crie a conta do administrador. Até isso ser feito, qualquer pessoa na rede pode criá-la.
-2. Em **Configurações > Agentes**, cadastre os atendentes. O convite vai por e-mail, que ainda não está configurado. Veja [Pendências](#pendências).
+1. Abra `https://IP-DO-SERVIDOR/installation/onboarding` logo após instalar e crie a conta do administrador. Até isso ser feito, qualquer pessoa na rede pode criá-la.
+2. A administração do Chatwoot fica em `https://IP-DO-SERVIDOR/app`. Só o administrador precisa dela.
+3. Em **Configurações > Agentes**, cadastre os atendentes. O convite vai por e-mail, que ainda não está configurado. Veja [Pendências](#pendências).
 
 ## 5. Conectar o WhatsApp
 
-Use o **chip secundário**, com o WhatsApp Business instalado.
+Na administração do Chatwoot, com o **chip secundário** e o WhatsApp Business instalado:
 
 1. Vá a **Configurações > Caixas de Entrada > Adicionar > WhatsApp > WhatsApp (Nativo)**.
 2. Informe o nome e o número e escolha os atendentes.
 3. Clique em **Conectar** e leia o QR Code em **Aparelhos conectados**, no celular.
-4. Nas configurações da caixa, **desligue a atribuição automática**. Ela vem ligada e distribui as conversas sozinha; a regra da empresa é o atendente assumir.
+4. Nas configurações da caixa, **desligue a atribuição automática**. Ela vem ligada e distribui as conversas sozinha.
+5. Em **Roteamento de Conversa**, escolha **Reabrir a mesma conversa**, para manter o histórico do cliente num lugar só.
 
-## 6. Assinatura
+## 6. Usar o CRM
 
-Cada atendente faz uma vez:
-
-1. No perfil, escreva o nome em negrito com dois pontos: `**Gustavo:**`
-2. Em **Posição**, escolha **Início da mensagem**. Em **Separador**, escolha **Sem linha em branco**.
-3. Salve e, numa conversa, clique no botão da caneta para ligar a assinatura.
+Cada atendente abre `https://IP-DO-SERVIDOR`, entra com e-mail e senha e confirma o nome da assinatura, que aparece no primeiro acesso.
 
 ## Backup e restauração
 
@@ -68,13 +66,14 @@ Não deixe duas instalações restauradas do mesmo backup ligadas ao mesmo tempo
 
 ## O que já foi testado
 
-Em 28/12/2026, com a versão `v4.21.0-fazer-ai.169`, num ambiente de teste e com dados fictícios:
+Em 28/12/2026, com a versão `v4.21.0-fazer-ai.169`, num ambiente de teste, com dados fictícios e dois atendentes conectados ao mesmo tempo:
 
-- [x] Instalação do zero, HTTPS e primeiro acesso
-- [x] Interface em português, conversas com e sem responsável
-- [x] Assinatura em negrito, com dois pontos, na linha acima da mensagem
-- [x] Criação da caixa WhatsApp (Nativo)
-- [x] Backup, cancelamento da restauração, restauração e reinício
+- [x] Instalação do zero, HTTPS, backup, restauração e reinício
+- [x] Login, lista, filtros, busca, assumir, transferir, encerrar e reabrir
+- [x] Mensagens ao vivo entre os atendentes e volta automática após queda do servidor
+- [x] Assinatura e texto idênticos ao digitado, já no formato do WhatsApp
+- [x] Envio de foto e de áudio gravado, em Opus/Ogg
+- [x] Notas internas, observações do contato e painel
 - [ ] Leitura do QR Code e troca de mensagens reais: o ambiente de teste não alcança o WhatsApp
 - [ ] Instalação do Docker pelo script num Ubuntu limpo
 - [ ] Instalação do certificado no Windows

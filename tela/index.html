@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Nacional CRM</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/crm/app.css">
+<script type="module" src="/crm/app.js"></script>
+</head><body>
+<section id="entrar" hidden><form>
+  <h1>Nacional CRM</h1>
+  <label for="e-mail">E-mail</label><input id="e-mail" type="email" autocomplete="username" required>
+  <label for="e-senha">Senha</label><input id="e-senha" type="password" autocomplete="current-password" required>
+  <p id="e-erro" role="alert"></p>
+  <div class="fim"><button class="go" id="e-ok">Entrar</button></div>
+</form></section>
+
+<nav class="rail" id="rail" aria-label="Menu">
+  <button data-tela="conversas" title="Conversas" aria-label="Conversas"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg></button>
+  <button data-tela="painel" title="Painel" aria-label="Painel"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></svg></button>
+  <i></i>
+  <button data-tela="config" title="Configurações" aria-label="Configurações"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg></button>
+  <button id="perfil"></button>
+</nav>
+<div class="app">
+  <div id="rede" role="status" hidden>Sem conexão com o servidor. Tentando de novo…</div>
+  <main id="conversas">
+    <section class="left" aria-label="Lista de conversas">
+      <div class="tit"><h1>Conversas</h1></div>
+      <label class="busca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg><input id="busca" type="search" placeholder="Buscar nome, telefone ou mensagem" aria-label="Buscar"></label>
+      <div class="filtros" id="filtros"></div>
+      <div id="lista"></div>
+    </section>
+    <section class="right" aria-label="Conversa">
+      <p class="vazio" id="nenhuma">Escolha uma conversa na lista.</p>
+      <div class="cab" id="cab" hidden></div>
+      <div id="fio" hidden></div>
+      <form id="form" hidden>
+        <div class="modo"><button type="button" id="m-msg">Mensagem</button><button type="button" id="m-nota">Nota interna</button><span id="dica"></span></div>
+        <div class="esc">
+          <button type="button" class="ic" id="anexo" aria-label="Anexar arquivo"><svg viewBox="0 0 24 24"><path d="M20 11.5 12 19.5a5 5 0 0 1-7-7l8.5-8.5a3.300 3.300 0 0 1 4.700 4.700L9.700 17.200a1.600 1.600 0 0 1-2.300-2.300l7.600-7.600"/></svg></button>
+          <input type="file" id="arq" hidden>
+          <textarea id="texto" rows="1" aria-label="Mensagem"></textarea>
+          <button type="button" class="ic go" id="mic" aria-label="Gravar áudio"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.500 6.500 0 0 0 13 0M12 18v3"/></svg></button>
+          <button class="ic go" id="env" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M12 20V5M5.5 11.5 12 5l6.500 6.500"/></svg></button>
+        </div>
+        <div class="grav" id="grav" hidden><button type="button" class="ic mal" id="g-fora" aria-label="Descartar gravação"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button><i></i><b id="g-t">0:00</b><span>Gravando áudio</span><button type="button" class="ic go" id="g-env" aria-label="Enviar áudio"><svg viewBox="0 0 24 24"><path d="M12 20V5M5.5 11.5 12 5l6.500 6.500"/></svg></button></div>
+      </form>
+    </section>
+    <section id="contato" aria-label="Dados do contato" hidden></section>
+  </main>
+  <main id="painel" class="pag" hidden></main>
+  <main id="config" class="pag" hidden></main>
+</div>
+
+<dialog id="d-perfil"><form method="dialog"><header><h2>Usuário do CRM</h2><button class="ic" value="x" formnovalidate aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div id="p-quem"></div>
+  <label for="ass">Nome na assinatura</label><input id="ass" maxlength="40" required autocomplete="off">
+  <div id="previa"></div>
+  <div class="fim" style="justify-content:space-between"><button value="sair" formnovalidate>Sair do CRM</button><button class="go" value="ok">Salvar</button></div></form></dialog>
+
+<dialog id="d-transf"><form method="dialog"><header><h2>Transferir conversa</h2><button class="ic" value="x" formnovalidate aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <label for="para">Para</label><select id="para"></select>
+  <label for="recado">Nota para o colega</label><textarea id="recado" rows="3" placeholder="Opcional"></textarea>
+  <div class="fim"><button class="go" value="ok">Transferir</button></div></form></dialog>
+<div id="aviso" role="status" hidden></div>
+</body></html>

@@ -1,0 +1,34 @@
+# Tela do CRM
+
+A tela em [`tela/`](../tela/) é a definitiva, com o visual aprovado no [protótipo](prototipo.md). O Chatwoot fica por trás: conecta ao WhatsApp, guarda as conversas e controla os usuários.
+
+## Funções prontas
+
+- Login e assinatura de cada atendente.
+- Lista com filtros, busca por nome, telefone ou mensagem, e tempo de espera.
+- Conversa ao vivo, com texto, fotos, arquivos, áudio gravado e notas internas.
+- Assumir, transferir com recado, encerrar e reabrir. Responder a uma conversa sem responsável a atribui a quem respondeu.
+- Dados do contato, observações da equipe e mídias da conversa.
+- Painel de quem atende quem.
+- Configurações: estado da conexão, alerta de espera, som e atendentes.
+- Mensagens enviadas pelo aparelho aparecem como **Celular**.
+
+## O que falta
+
+| Função | Situação |
+| --- | --- |
+| Etiquetas do WhatsApp | O conector não as lê; é preciso desenvolver |
+| Ligações | Dependem de licença paga ou de desenvolvimento próprio |
+| Mídias de todas as conversas | O Chatwoot não tem essa consulta pronta; por enquanto, só por conversa |
+
+## Arquivos
+
+| Arquivo | Função |
+| --- | --- |
+| `index.html`, `app.css` | Página e visual |
+| `app.js` | Funcionamento da tela |
+| `api.js` | Sessão, chamadas ao Chatwoot e tempo real |
+| `texto.js` | Formatação do WhatsApp |
+| `ogg.js` | Prepara o áudio gravado como mensagem de voz |
+
+Não há etapa de montagem: basta salvar o arquivo e recarregar a página.

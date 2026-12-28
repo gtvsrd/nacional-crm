@@ -7,12 +7,12 @@ Cada etapa só começa depois que a anterior for aprovada. O waTidy continua ati
 | 0. Protótipo | Tela navegável com dados fictícios | Aprovação da organização, das funções e das regras |
 | 1. Instalação | Servidor, HTTPS, Chatwoot, backup e conexão de um número secundário | Enviar e receber texto, foto, áudio e PDF; restaurar um backup com sucesso |
 | 2. Piloto | 2 ou 3 atendentes usam o sistema por duas semanas | Nenhuma mensagem perdida, reconexão sem intervenção após reiniciar o servidor e aprovação dos atendentes |
-| 3. Tela do CRM | Tela aprovada no protótipo, ligada ao Chatwoot, com o painel | Os dados da tela batem com as conversas reais |
+| 3. Complementos | Etiquetas, mídias de todas as conversas e ligações, conforme decidido | Os dados da tela batem com as conversas reais |
 | 4. Ajustes | Nome e logo, assinaturas, usuários e alertas | Aprovação do gerente e dos atendentes |
 | 5. Migração | Número principal conectado, equipe treinada e waTidy desligado | Uma semana de uso normal, sem voltar ao waTidy |
 | 6. Manutenção | Atualizações testadas, verificação do backup e aviso quando a conexão cair | Rotina contínua |
 
-O piloto da etapa 2 usa a tela do próprio Chatwoot, para testar a conexão antes de investir na tela definitiva.
+O piloto da etapa 2 já usa a nossa tela.
 
 ## Testes da instalação e do piloto
 

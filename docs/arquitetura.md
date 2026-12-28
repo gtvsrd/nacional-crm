@@ -27,8 +27,6 @@ flowchart LR
 
 A tela do CRM é separada e conversa com o Chatwoot pela API dele, sem alterar o código da base. Isso facilita atualizar.
 
-O plano original usava a tela do próprio Chatwoot e desenvolvia só o painel. A tela própria surgiu com o protótipo e aumenta o trabalho de construção e manutenção. Veja [Decisões](decisoes.md).
-
 ## Servidor
 
 - **Máquina:** computador dedicado, com 4 núcleos, 8 GB de RAM e SSD. O mínimo indicado pelo Chatwoot é 4 GB.

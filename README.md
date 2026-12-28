@@ -2,7 +2,7 @@
 
 CRM de WhatsApp para uso interno da Nacional Motos. Substitui a extensão waTidy e mostra quem está atendendo cada cliente, quem ainda não foi atendido e há quanto tempo cada um espera.
 
-**Situação em 28/12/2026:** protótipo e pacote de instalação prontos. Falta instalar e testar a conexão com o WhatsApp.
+**Situação em 28/12/2026:** primeira versão da tela funcionando com o servidor, em ambiente de teste. Falta instalar e testar a conexão com o WhatsApp.
 
 ## O que o sistema faz
 
@@ -24,6 +24,7 @@ Abra [`prototipo/index.html`](prototipo/index.html) no navegador. Ele usa client
 | --- | --- |
 | [Requisitos](docs/requisitos.md) | Funções, regras de atendimento, assinaturas e telas |
 | [Arquitetura](docs/arquitetura.md) | Servidor, componentes, rede e backup |
+| [Tela do CRM](docs/tela.md) | O que está pronto, o que falta e os arquivos |
 | [Instalação](docs/instalacao.md) | Passo a passo, backup e o que já foi testado |
 | [Plano](docs/plano.md) | Etapas, critérios para avançar e o que falta providenciar |
 | [Decisões](docs/decisoes.md) | O que foi decidido, por quê, e o que está em aberto |
@@ -36,6 +37,7 @@ Abra [`prototipo/index.html`](prototipo/index.html) no navegador. Ele usa client
 ```text
 README.md
 docs/         documentação do projeto
+tela/         tela do CRM, ligada ao servidor
 instalacao/   arquivos para instalar, fazer backup e restaurar
 prototipo/    tela navegável com dados fictícios
 ```

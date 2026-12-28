@@ -1,0 +1,73 @@
+// Conversa com o Chatwoot: sessão, chamadas à API e eventos em tempo real.
+const CHAVE = 'crm_sessao';
+const CAMPOS = ['access-token', 'client', 'uid', 'token-type', 'expiry'];
+let sessao = null;
+try { sessao = JSON.parse(localStorage.getItem(CHAVE)); } catch { /* sem sessão guardada */ }
+
+let conta = null;
+let aoPerder = () => {};
+export const usarConta = id => { conta = id; };
+export const aoPerderSessao = f => { aoPerder = f; };
+export const temSessao = () => !!sessao;
+
+function guardar(h) {
+  if (!h.get('access-token')) return;
+  sessao = Object.fromEntries(CAMPOS.map(c => [c, h.get(c) || '']));
+  localStorage.setItem(CHAVE, JSON.stringify(sessao));
+}
+export function esquecer() { sessao = null; localStorage.removeItem(CHAVE); }
+
+export class Falha extends Error {
+  constructor(status, msg) { super(msg); this.status = status; }
+}
+
+// Rotas que começam com "/" são globais; as outras ficam dentro da conta.
+export async function api(metodo, rota, corpo) {
+  const url = rota[0] === '/' ? rota : `/api/v1/accounts/${conta}/${rota}`;
+  const form = corpo instanceof FormData;
+  let r;
+  try {
+    r = await fetch(url, {
+      method: metodo,
+      headers: { Accept: 'application/json', ...sessao, ...(corpo && !form ? { 'Content-Type': 'application/json' } : {}) },
+      body: corpo && !form ? JSON.stringify(corpo) : corpo,
+    });
+  } catch { throw new Falha(0, 'Sem conexão com o servidor'); }
+  const dados = await r.json().catch(() => null);
+  if (r.status === 401 && rota !== '/auth/sign_in') { esquecer(); aoPerder(); }
+  if (r.status === 429) throw new Falha(429, `Muitas tentativas. Espere ${dados?.retry_after ?? 60} segundos e tente de novo.`);
+  if (!r.ok) throw new Falha(r.status, [].concat(dados?.errors ?? dados?.error ?? dados?.message ?? `Erro ${r.status}`)[0]);
+  guardar(r.headers);
+  return dados;
+}
+
+export async function entrar(email, password) {
+  const d = await api('POST', '/auth/sign_in', { email, password });
+  if (!d?.data?.id) throw new Falha(0, 'Esta conta usa verificação em duas etapas, que esta tela ainda não aceita');
+  return d.data;
+}
+export const quemSou = async () => (await api('GET', '/auth/validate_token')).payload.data;
+export async function sair() { try { await api('DELETE', '/auth/sign_out'); } catch { /* a sessão local some do mesmo jeito */ } esquecer(); }
+
+export function ouvir({ token, usuario }, aoEvento, aoEstado) {
+  const id = JSON.stringify({ channel: 'RoomChannel', pubsub_token: token, account_id: conta, user_id: usuario, provider_connections: true });
+  let ws, vivo = 0, espera = 1000, fim = false;
+  const abrir = () => {
+    if (fim) return;
+    vivo = Date.now();
+    ws = new WebSocket(`wss://${location.host}/cable`, ['actioncable-v1-json', 'actioncable-unsupported']);
+    ws.onmessage = e => {
+      vivo = Date.now();
+      const m = JSON.parse(e.data);
+      if (m.type === 'welcome') ws.send(JSON.stringify({ command: 'subscribe', identifier: id }));
+      else if (m.type === 'confirm_subscription') { espera = 1000; aoEstado(true); }
+      else if (m.message?.event) aoEvento(m.message.event, m.message.data);
+    };
+    ws.onclose = () => { if (fim) return; aoEstado(false); setTimeout(abrir, espera); espera = Math.min(espera * 2, 15000); };
+  };
+  abrir();
+  // O servidor manda um sinal a cada 3 s; sem ele, a conexão caiu mesmo que o navegador não perceba.
+  const vigia = setInterval(() => { if (ws.readyState === 1 && Date.now() - vivo > 12000) ws.close(); }, 4000);
+  const presenca = setInterval(() => { if (ws.readyState === 1) ws.send(JSON.stringify({ command: 'message', identifier: id, data: JSON.stringify({ action: 'update_presence' }) })); }, 20000);
+  return () => { fim = true; clearInterval(vigia); clearInterval(presenca); ws.close(); };
+}
