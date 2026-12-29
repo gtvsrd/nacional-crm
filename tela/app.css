@@ -213,3 +213,4 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
 .selo{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:0 8px;font-size:12.5px;font-weight:600;line-height:20px;color:var(--mute);margin-left:6px;vertical-align:1px}.selo.cel{border-color:var(--blue);color:var(--link)}
 #contatos .bts .ic{border:1px solid var(--line);height:40px;padding:8px 10px}
 .salvo-em div{margin-bottom:4px}.salvo-em button{margin-top:4px;min-height:36px;font-size:14px}
+#tema{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--soft);padding:0 10px;width:190px;font:inherit;color:inherit;cursor:pointer}#tema option{background:var(--bg,Canvas);color:CanvasText}

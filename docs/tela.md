@@ -15,6 +15,7 @@ A tela em [`tela/`](../tela/) é a definitiva, com o visual aprovado no [protót
 - Responder citando, copiar, editar, apagar e reagir. Cada atendente edita só as próprias mensagens, por até 15 minutos, e apaga por até 60 horas; o administrador também apaga as da equipe.
 - Emojis, com os recentes na frente.
 - Respostas rápidas da equipe, chamadas com `/` na conversa e cadastradas nas Configurações.
+- Tema claro, escuro ou igual ao do computador, escolhido em cada computador.
 - Aviso na tela do computador quando chega mensagem de cliente seu ou sem atendimento.
 - Dados do contato, observações da equipe e mídias da conversa.
 - Contatos: lista única com os do celular e os salvos pela equipe, onde cada um está gravado, cadastro no CRM e no celular, importação e backup em `.vcf`.

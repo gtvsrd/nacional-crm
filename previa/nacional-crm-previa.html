@@ -218,6 +218,7 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
 .selo{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:0 8px;font-size:12.5px;font-weight:600;line-height:20px;color:var(--mute);margin-left:6px;vertical-align:1px}.selo.cel{border-color:var(--blue);color:var(--link)}
 #contatos .bts .ic{border:1px solid var(--line);height:40px;padding:8px 10px}
 .salvo-em div{margin-bottom:4px}.salvo-em button{margin-top:4px;min-height:36px;font-size:14px}
+#tema{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--soft);padding:0 10px;width:190px;font:inherit;color:inherit;cursor:pointer}#tema option{background:var(--bg,Canvas);color:CanvasText}
 
 .rod{font-size:13px;color:var(--mute);text-align:center;padding:4px 12px;border-top:1px solid var(--line);flex:none}.rod button,.rod select{min-height:28px;font-size:13px;padding:0 10px;margin:2px 3px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}</style>
 </head><body>
@@ -232,7 +233,7 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
   <p id="e-erro" role="alert"></p>
   <div class="fim"><button class="go" id="e-ok">Entrar</button></div>
 </form>
-<footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.2.3 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
+<footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.2.4 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
   <a href="https://github.com/gtvsrd" target="_blank" rel="noopener" title="Abrir o perfil no GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>github.com/gtvsrd</a></footer>
 </section>
 
@@ -281,7 +282,7 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
   <main id="midias" class="pag" hidden></main>
   <main id="painel" class="pag" hidden></main>
   <main id="config" class="pag" hidden></main>
-  <footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.2.3 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
+  <footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.2.4 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
   <a href="https://github.com/gtvsrd" target="_blank" rel="noopener" title="Abrir o perfil no GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>github.com/gtvsrd</a></footer>
 <div class="rod">Prévia com dados fictícios. Nada é enviado. <label>Usar como <select id="pv-quem"></select></label><button id="pv-msg">Simular mensagem</button><button id="pv-colega">Colega assume</button><button id="pv-et">Etiquetar no celular</button><button id="pv-queda">Derrubar servidor</button></div>
 </div>
@@ -890,6 +891,9 @@ const $ = i => document.getElementById(i);
 const guardado = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) ?? v; } catch { return v; } };
 const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sem armazenamento, vale só até fechar */ } };
 const TELAS = ['conversas', 'contatos', 'midias', 'painel', 'config'];
+// Sem escolha, vale o tema do computador.
+const aplicarTema = t => { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; };
+if (guardado('crm_tema', '')) aplicarTema(guardado('crm_tema', ''));
 const S = {
   eu: null, ags: [], caixas: [], cs: new Map(), sel: null, msgs: [], antigas: false, contato: null, anexos: [],
   tela: 'conversas', filtro: 'abertas', lim: 60, nota: false, rascunhos: {}, info: innerWidth > 1180,
@@ -1460,6 +1464,7 @@ function config() {
   const adm = S.eu.papel === 'administrator';
   $('config').innerHTML = `<h1>Configurações</h1><section>${S.caixas.map(b => `<div class="op"><b>${esc(b.name)}</b><span>${esc(b.phone_number || 'Sem número')}${b.provider_connection ? `, ${LIG[b.provider_connection.connection] ?? 'Desconectado'}` : ''}</span>${adm && b.provider_connection ? `<div class="bts"><button ${b.provider_connection.connection === 'open' ? `data-desliga="${b.id}">Desconectar` : `class="go" data-liga="${b.id}">Conectar`}</button></div>` : '<span></span>'}</div>`).join('') || `<div class="op"><b>WhatsApp</b><span>Nenhum número conectado</span>${adm ? '<div class="bts"><button class="go" data-liga="">Conectar</button></div>' : '<span></span>'}</div>`}
   <label class="op"><b>Alerta de espera</b><span>Minutos até o cliente aparecer em vermelho</span><input type="number" id="limite" min="1" max="600" value="${S.limite}"></label>
+  <label class="op"><b>Tema</b><span>Vale só neste computador</span><select id="tema">${Object.entries({ '': 'Igual ao Windows', light: 'Claro', dark: 'Escuro' }).map(([k, v]) => `<option value="${k}"${k === guardado('crm_tema', '') ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
   <label class="op"><b>Aviso na tela</b><span>Mostra a mensagem quando o CRM não está à frente. Vale só neste computador</span><input type="checkbox" id="avisa" ${S.avisa && globalThis.Notification?.permission === 'granted' ? 'checked' : ''}></label>
   <label class="op"><b>Som de nova mensagem</b><span>Vale só neste computador</span><input type="checkbox" id="som" ${S.som ? 'checked' : ''}></label></section>
   ${S.ets.length ? `<section><h2>Etiquetas do WhatsApp</h2>${S.ets.map(e => { const n = [...S.cs.values()].filter(c => c.aberta && c.et.includes(e.title)).length; return `<div class="li"><div class="abre">${etiqueta(e.title)}</div><span class="hr">${n === 1 ? '1 conversa aberta' : `${n} conversas abertas`}</span></div>`; }).join('')}</section>` : ''}
@@ -1733,6 +1738,7 @@ $('contato').addEventListener('change', e => {
 });
 $('config').onchange = e => {
   if (e.target.id === 'limite') { S.limite = Math.min(600, Math.max(1, Math.round(+e.target.value) || 30)); e.target.value = S.limite; guardar('crm_limite', S.limite); }
+  if (e.target.id === 'tema') { guardar('crm_tema', e.target.value); aplicarTema(e.target.value); }
   if (e.target.id === 'avisa') {
     const c = e.target;
     if (!c.checked) { S.avisa = false; guardar('crm_avisa', false); return; }

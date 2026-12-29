@@ -9,6 +9,9 @@ const $ = i => document.getElementById(i);
 const guardado = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) ?? v; } catch { return v; } };
 const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sem armazenamento, vale só até fechar */ } };
 const TELAS = ['conversas', 'contatos', 'midias', 'painel', 'config'];
+// Sem escolha, vale o tema do computador.
+const aplicarTema = t => { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; };
+if (guardado('crm_tema', '')) aplicarTema(guardado('crm_tema', ''));
 const S = {
   eu: null, ags: [], caixas: [], cs: new Map(), sel: null, msgs: [], antigas: false, contato: null, anexos: [],
   tela: 'conversas', filtro: 'abertas', lim: 60, nota: false, rascunhos: {}, info: innerWidth > 1180,
@@ -579,6 +582,7 @@ function config() {
   const adm = S.eu.papel === 'administrator';
   $('config').innerHTML = `<h1>Configurações</h1><section>${S.caixas.map(b => `<div class="op"><b>${esc(b.name)}</b><span>${esc(b.phone_number || 'Sem número')}${b.provider_connection ? `, ${LIG[b.provider_connection.connection] ?? 'Desconectado'}` : ''}</span>${adm && b.provider_connection ? `<div class="bts"><button ${b.provider_connection.connection === 'open' ? `data-desliga="${b.id}">Desconectar` : `class="go" data-liga="${b.id}">Conectar`}</button></div>` : '<span></span>'}</div>`).join('') || `<div class="op"><b>WhatsApp</b><span>Nenhum número conectado</span>${adm ? '<div class="bts"><button class="go" data-liga="">Conectar</button></div>' : '<span></span>'}</div>`}
   <label class="op"><b>Alerta de espera</b><span>Minutos até o cliente aparecer em vermelho</span><input type="number" id="limite" min="1" max="600" value="${S.limite}"></label>
+  <label class="op"><b>Tema</b><span>Vale só neste computador</span><select id="tema">${Object.entries({ '': 'Igual ao Windows', light: 'Claro', dark: 'Escuro' }).map(([k, v]) => `<option value="${k}"${k === guardado('crm_tema', '') ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
   <label class="op"><b>Aviso na tela</b><span>Mostra a mensagem quando o CRM não está à frente. Vale só neste computador</span><input type="checkbox" id="avisa" ${S.avisa && globalThis.Notification?.permission === 'granted' ? 'checked' : ''}></label>
   <label class="op"><b>Som de nova mensagem</b><span>Vale só neste computador</span><input type="checkbox" id="som" ${S.som ? 'checked' : ''}></label></section>
   ${S.ets.length ? `<section><h2>Etiquetas do WhatsApp</h2>${S.ets.map(e => { const n = [...S.cs.values()].filter(c => c.aberta && c.et.includes(e.title)).length; return `<div class="li"><div class="abre">${etiqueta(e.title)}</div><span class="hr">${n === 1 ? '1 conversa aberta' : `${n} conversas abertas`}</span></div>`; }).join('')}</section>` : ''}
@@ -852,6 +856,7 @@ $('contato').addEventListener('change', e => {
 });
 $('config').onchange = e => {
   if (e.target.id === 'limite') { S.limite = Math.min(600, Math.max(1, Math.round(+e.target.value) || 30)); e.target.value = S.limite; guardar('crm_limite', S.limite); }
+  if (e.target.id === 'tema') { guardar('crm_tema', e.target.value); aplicarTema(e.target.value); }
   if (e.target.id === 'avisa') {
     const c = e.target;
     if (!c.checked) { S.avisa = false; guardar('crm_avisa', false); return; }
