@@ -152,8 +152,10 @@ dialog .fim{display:flex;justify-content:flex-end;margin-top:18px}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo.clara{display:none}:root:not([data-theme=light]) .logo.escura{display:block}}
 :root[data-theme=dark] .logo.clara{display:none}:root[data-theme=dark] .logo.escura{display:block}
 #entrar #e-txt{color:var(--mute);text-align:center;margin:0 0 4px}#entrar:not(.inicio) .so-inicio{display:none}
-.rodape{flex:none;display:flex;align-items:center;justify-content:center;gap:4px 14px;flex-wrap:wrap;padding:6px 16px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;text-align:center}
-.rodape a{display:inline-flex;align-items:center;gap:5px;color:inherit;text-decoration:none;font-weight:600}.rodape a:hover{color:var(--link);text-decoration:underline}.rodape svg{width:14px;height:14px}
+/* Sempre numa linha só: em tela estreita, o texto encurta em vez de quebrar. */
+.rodape{flex:none;display:flex;align-items:center;justify-content:center;gap:12px;white-space:nowrap;overflow:hidden;padding:4px 12px;border-top:1px solid var(--line);color:var(--mute);font-size:11px;line-height:1.5}
+@media(max-width:700px){.rodape .largo{display:none}}@media(max-width:360px){.rodape a{display:none}}
+.rodape a{display:inline-flex;align-items:center;gap:5px;color:inherit;text-decoration:none;font-weight:600}.rodape a:hover{color:var(--link);text-decoration:underline}.rodape svg{width:12px;height:12px}
 #entrar .rodape{width:100%;border:0;padding-block:14px}
 /* No celular e em janela baixa, o rodapé não toma o espaço da conversa. */
 @media(max-width:640px),(max-height:560px){#conversas:not([hidden])~.rodape{display:none}}
@@ -204,7 +206,7 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
   <p id="e-erro" role="alert"></p>
   <div class="fim"><button class="go" id="e-ok">Entrar</button></div>
 </form>
-<footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.1.1 · Projetado e desenvolvido por <b>Gustavo Rodrigues</b> para a <b>Nacional Motos</b>.</span>
+<footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.1.2 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
   <a href="https://github.com/gtvsrd" target="_blank" rel="noopener" title="Abrir o perfil no GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>github.com/gtvsrd</a></footer>
 </section>
 
@@ -250,7 +252,7 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
   <main id="midias" class="pag" hidden></main>
   <main id="painel" class="pag" hidden></main>
   <main id="config" class="pag" hidden></main>
-  <footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.1.1 · Projetado e desenvolvido por <b>Gustavo Rodrigues</b> para a <b>Nacional Motos</b>.</span>
+  <footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.1.2 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
   <a href="https://github.com/gtvsrd" target="_blank" rel="noopener" title="Abrir o perfil no GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>github.com/gtvsrd</a></footer>
 <div class="rod">Prévia com dados fictícios. Nada é enviado. <label>Usar como <select id="pv-quem"></select></label><button id="pv-msg">Simular mensagem</button><button id="pv-colega">Colega assume</button><button id="pv-et">Etiquetar no celular</button><button id="pv-queda">Derrubar servidor</button></div>
 </div>
