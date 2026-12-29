@@ -8,6 +8,7 @@ A tela em [`tela/`](../tela/) é a definitiva, com o visual aprovado no [protót
 - Lista com filtros, busca por nome, telefone ou mensagem, e tempo de espera.
 - Conversa ao vivo, com texto, fotos, arquivos, áudio gravado e notas internas.
 - Assumir, transferir com recado, encerrar e reabrir. Responder a uma conversa sem responsável a atribui a quem respondeu.
+- Corte, giro e legenda da foto antes de enviar. Aceita foto escolhida, colada com Ctrl+V ou arrastada para a conversa.
 - Dados do contato, observações da equipe e mídias da conversa.
 - Painel de quem atende quem.
 - Etiquetas do WhatsApp na lista, na conversa e no contato, com filtro. São marcadas no celular.
@@ -30,6 +31,7 @@ A tela em [`tela/`](../tela/) é a definitiva, com o visual aprovado no [protót
 | `app.js` | Funcionamento da tela |
 | `api.js` | Sessão, chamadas ao Chatwoot e tempo real |
 | `texto.js` | Formatação do WhatsApp |
+| `cortar.js` | Corte da foto antes de enviar |
 | `ogg.js` | Prepara o áudio gravado como mensagem de voz |
 
 Não há etapa de montagem: basta salvar o arquivo e recarregar a página.

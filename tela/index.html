@@ -69,5 +69,12 @@
   <label for="para">Para</label><select id="para"></select>
   <label for="recado">Nota para o colega</label><textarea id="recado" rows="3" placeholder="Opcional"></textarea>
   <div class="fim"><button class="go" value="ok">Transferir</button></div></form></dialog>
+
+<dialog id="d-img"><form id="i-form"><header><h2 id="i-tit"></h2><button type="button" class="ic" id="i-x" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div id="i-palco"><div id="i-quadro"><canvas id="i-foto"></canvas><div id="i-clip"><i id="i-sombra"></i></div>
+    <div id="i-corte" tabindex="0" role="group" aria-label="Área do corte. Setas movem, Shift e setas mudam o tamanho."><i data-p="n"></i><i data-p="e"></i><i data-p="s"></i><i data-p="w"></i><i data-p="nw"></i><i data-p="ne"></i><i data-p="se"></i><i data-p="sw"></i></div></div></div>
+  <div class="ferr"><button type="button" id="i-gira"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.500-5.400L19 9M19 4v5h-5"/></svg>Girar</button><button type="button" id="i-tudo">Desfazer</button></div>
+  <p class="sem" id="i-erro" role="alert"></p>
+  <div class="esc"><textarea id="i-leg" rows="1" placeholder="Legenda" aria-label="Legenda"></textarea><button class="ic go" id="i-env" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M12 20V5M5.5 11.5 12 5l6.500 6.500"/></svg></button></div></form></dialog>
 <div id="aviso" role="status" hidden></div>
 </body></html>

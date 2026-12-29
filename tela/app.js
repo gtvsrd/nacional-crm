@@ -1,6 +1,7 @@
 import { api, entrar, quemSou, sair, ouvir, usarConta, aoPerderSessao, temSessao } from './api.js';
 import { esc, proteger, assinar, nomeDaAssinatura, resumo, formatar } from './texto.js';
 import { paraOgg } from './ogg.js';
+import { recortar } from './cortar.js';
 
 const $ = i => document.getElementById(i);
 const guardado = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) ?? v; } catch { return v; } };
@@ -213,7 +214,7 @@ async function assumir(id, forcar) {
 async function enviar(texto, arquivo, voz) {
   const id = S.sel, c = S.cs.get(id), nota = S.nota, echo = crypto.randomUUID();
   const corpo = nota ? proteger(texto) : voz ? '' : [assinar(S.assinatura), proteger(texto)].filter(Boolean).join('\n');
-  const local = { id: `local-${echo}`, echo_id: echo, local: true, content: corpo || (arquivo ? 'Enviando áudio…' : ''), message_type: 1, private: nota, status: 'progress', created_at: Date.now() / 1000, sender: { name: S.eu.name } };
+  const local = { id: `local-${echo}`, echo_id: echo, local: true, content: corpo || (voz ? 'Enviando áudio…' : arquivo ? 'Enviando arquivo…' : ''), message_type: 1, private: nota, status: 'progress', created_at: Date.now() / 1000, sender: { name: S.eu.name } };
   porMsg(local); fio(true);
   try {
     if (!nota && (!c.aberta || c.ag === null)) await assumir(id, false);
@@ -227,10 +228,28 @@ async function enviar(texto, arquivo, voz) {
     }
     const m = await api('POST', `conversations/${id}/messages`, dados);
     if (S.sel === id) { S.msgs = S.msgs.filter(x => x.echo_id !== echo); porMsg({ ...m, echo_id: echo }); fio(true); }
+    return true;
   } catch (e) {
     avisar(`Mensagem não enviada: ${e.message}`);
     if (S.sel === id) { S.msgs = S.msgs.filter(x => x.echo_id !== echo); fio(true); if (texto && !$('texto').value) { $('texto').value = texto; altura(); botoes(); } } else if (texto) S.rascunhos[id] ||= texto;
+    return false;
   }
+}
+// A foto passa pelo corte antes de ir; os outros arquivos vão direto.
+async function anexar(f) {
+  const id = S.sel, escrever = x => { $('texto').value = x; altura(); botoes(); };
+  if (!f || !id || G || document.querySelector('dialog[open]')) return;
+  if (f.size > 40 * 1048576) return avisar('O arquivo passa de 40 MB');
+  let x = $('texto').value.trim();
+  if (f.type.startsWith('image/')) {
+    const r = await recortar(f, x, S.nota ? 'Foto na nota interna' : 'Enviar foto');
+    if (S.sel !== id) return;
+    if (!r.enviar) { escrever(r.texto); return $('texto').focus(); }
+    ({ arquivo: f, texto: x } = r);
+  }
+  escrever(''); $('texto').focus();
+  // Se não foi, a foto volta já cortada para tentar de novo.
+  if (!await enviar(x, f) && S.sel === id && f.type.startsWith('image/')) anexar(f);
 }
 const encerrar = id => tentar(async () => {
   await api('POST', `conversations/${id}/toggle_status`, { status: 'resolved' });
@@ -376,7 +395,7 @@ async function iniciar() {
   S.pronto = true; desenhar();
   if (!u.message_signature) abrirPerfil();
 }
-function mostrarLogin(erro = '') { desligar(); S.eu = null; S.cs.clear(); Object.assign(S, { sel: null, pronto: false, pagFim: 0, fimAcabou: false, filtro: 'abertas', tela: 'conversas', rascunhos: {}, msgs: [], contato: null, anexos: [], ets: [], et: '' }); $('texto').value = ''; $('busca').value = ''; $('entrar').hidden = false; $('e-erro').textContent = erro; $('e-mail').focus(); }
+function mostrarLogin(erro = '') { desligar(); document.querySelectorAll('dialog[open]').forEach(d => d.close()); S.eu = null; S.cs.clear(); Object.assign(S, { sel: null, pronto: false, pagFim: 0, fimAcabou: false, filtro: 'abertas', tela: 'conversas', rascunhos: {}, msgs: [], contato: null, anexos: [], ets: [], et: '' }); $('texto').value = ''; $('busca').value = ''; $('entrar').hidden = false; $('e-erro').textContent = erro; $('e-mail').focus(); }
 aoPerderSessao(() => mostrarLogin('Sua sessão terminou. Entre de novo.'));
 
 const mostrarPrevia = () => { $('previa').innerHTML = `<b>${esc($('ass').value || 'Nome')}:</b>Bom dia! A peça já está disponível.`; };
@@ -469,7 +488,17 @@ $('texto').oninput = () => { altura(); botoes(); };
 $('texto').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('form').requestSubmit(); } };
 $('form').onsubmit = e => { e.preventDefault(); if (G) return; const x = $('texto').value.trim(); if (!x) return; $('texto').value = ''; altura(); botoes(); enviar(x); $('texto').focus(); };
 $('anexo').onclick = () => $('arq').click();
-$('arq').onchange = () => { const f = $('arq').files[0]; $('arq').value = ''; if (!f) return; if (f.size > 40 * 1048576) return avisar('O arquivo passa de 40 MB'); const x = $('texto').value.trim(); $('texto').value = ''; altura(); botoes(); enviar(x, f); };
+$('arq').onchange = () => { const f = $('arq').files[0]; $('arq').value = ''; anexar(f); };
+// Copiar do Excel ou do Word traz texto e imagem juntos; nesse caso vale o texto.
+document.addEventListener('paste', e => {
+  const f = e.clipboardData?.files[0];
+  if (!f || e.clipboardData.getData('text/plain') || S.tela !== 'conversas' || !S.sel || (e.target.closest?.('input,textarea') && e.target.id !== 'texto')) return;
+  e.preventDefault(); anexar(f);
+});
+const comArquivo = e => e.dataTransfer?.types.includes('Files'), alvo = document.querySelector('.right');
+document.addEventListener('dragover', e => { if (!comArquivo(e)) return; e.preventDefault(); const aqui = !!S.sel && !G && alvo.contains(e.target) && !document.querySelector('dialog[open]'); alvo.classList.toggle('solta', aqui); if (!aqui) e.dataTransfer.dropEffect = 'none'; });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) alvo.classList.remove('solta'); });
+document.addEventListener('drop', e => { if (!comArquivo(e)) return; e.preventDefault(); alvo.classList.remove('solta'); if (alvo.contains(e.target)) anexar(e.dataTransfer.files[0]); });
 $('mic').onclick = gravar; $('g-fora').onclick = () => parar(false); $('g-env').onclick = () => parar(true);
 // O servidor pode anunciar a foto antes de terminar de gravá-la; tenta de novo por alguns segundos.
 document.addEventListener('error', e => {

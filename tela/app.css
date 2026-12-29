@@ -115,3 +115,19 @@ dialog .fim{display:flex;justify-content:flex-end;margin-top:18px}
 .m .lida{color:var(--link)}.m code{font-family:Consolas,monospace}
 #contato .galeria{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#contato .galeria img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:7px;display:block}
 .mais{display:block;margin:4px auto 10px}
+
+/* Corte da foto antes de enviar */
+#d-img{width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+#i-palco{background:var(--ground);border-radius:10px;padding:16px;display:grid;place-items:center;overflow:hidden}
+#i-quadro{position:relative;touch-action:none;user-select:none;cursor:crosshair}
+#i-foto{display:block;max-width:min(690px,calc(100vw - 94px));max-height:max(140px,calc(100dvh - 290px))}
+#i-clip{position:absolute;inset:0;overflow:hidden}#i-sombra{position:absolute;box-shadow:0 0 0 4000px #000a}
+#i-corte{position:absolute;outline:2px solid #fff;outline-offset:-1px;box-shadow:0 0 0 2px #0006;cursor:move}#i-corte.livre{cursor:crosshair}
+#i-corte i{position:absolute;width:30px;height:30px;transform:translate(-50%,-50%);display:grid;place-items:center}
+#i-corte i::before{content:"";width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--blue)}
+#i-corte [data-p*=n]{top:0}#i-corte [data-p*=s]{top:100%}#i-corte [data-p*=w]{left:0}#i-corte [data-p*=e]{left:100%}
+#i-corte [data-p=n],#i-corte [data-p=s]{left:50%;width:calc(100% - 30px);cursor:ns-resize}#i-corte [data-p=e],#i-corte [data-p=w]{top:50%;height:calc(100% - 30px);cursor:ew-resize}
+#i-corte [data-p=nw],#i-corte [data-p=se]{cursor:nwse-resize}#i-corte [data-p=ne],#i-corte [data-p=sw]{cursor:nesw-resize}
+#d-img .ferr{display:flex;gap:6px;margin-top:10px}#d-img .ferr button{display:flex;align-items:center;gap:8px}#d-img button:disabled{opacity:.45;cursor:default}
+#i-erro{margin:6px 0 0}#i-erro:empty{display:none}#i-leg{flex:1;resize:none;height:46px;border-radius:10px}
+.solta::after{content:"Solte o arquivo para enviar";position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:var(--bg);opacity:.93;font-size:20px;font-weight:600}.right{position:relative}

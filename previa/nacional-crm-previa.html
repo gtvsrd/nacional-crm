@@ -121,6 +121,22 @@ dialog .fim{display:flex;justify-content:flex-end;margin-top:18px}
 #contato .galeria{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#contato .galeria img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:7px;display:block}
 .mais{display:block;margin:4px auto 10px}
 
+/* Corte da foto antes de enviar */
+#d-img{width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+#i-palco{background:var(--ground);border-radius:10px;padding:16px;display:grid;place-items:center;overflow:hidden}
+#i-quadro{position:relative;touch-action:none;user-select:none;cursor:crosshair}
+#i-foto{display:block;max-width:min(690px,calc(100vw - 94px));max-height:max(140px,calc(100dvh - 290px))}
+#i-clip{position:absolute;inset:0;overflow:hidden}#i-sombra{position:absolute;box-shadow:0 0 0 4000px #000a}
+#i-corte{position:absolute;outline:2px solid #fff;outline-offset:-1px;box-shadow:0 0 0 2px #0006;cursor:move}#i-corte.livre{cursor:crosshair}
+#i-corte i{position:absolute;width:30px;height:30px;transform:translate(-50%,-50%);display:grid;place-items:center}
+#i-corte i::before{content:"";width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--blue)}
+#i-corte [data-p*=n]{top:0}#i-corte [data-p*=s]{top:100%}#i-corte [data-p*=w]{left:0}#i-corte [data-p*=e]{left:100%}
+#i-corte [data-p=n],#i-corte [data-p=s]{left:50%;width:calc(100% - 30px);cursor:ns-resize}#i-corte [data-p=e],#i-corte [data-p=w]{top:50%;height:calc(100% - 30px);cursor:ew-resize}
+#i-corte [data-p=nw],#i-corte [data-p=se]{cursor:nwse-resize}#i-corte [data-p=ne],#i-corte [data-p=sw]{cursor:nesw-resize}
+#d-img .ferr{display:flex;gap:6px;margin-top:10px}#d-img .ferr button{display:flex;align-items:center;gap:8px}#d-img button:disabled{opacity:.45;cursor:default}
+#i-erro{margin:6px 0 0}#i-erro:empty{display:none}#i-leg{flex:1;resize:none;height:46px;border-radius:10px}
+.solta::after{content:"Solte o arquivo para enviar";position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:var(--bg);opacity:.93;font-size:20px;font-weight:600}.right{position:relative}
+
 .rod{font-size:13px;color:var(--mute);text-align:center;padding:4px 12px;border-top:1px solid var(--line);flex:none}.rod button,.rod select{min-height:28px;font-size:13px;padding:0 10px;margin:2px 3px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}</style>
 </head><body>
 <section id="entrar" hidden><form>
@@ -188,6 +204,13 @@ dialog .fim{display:flex;justify-content:flex-end;margin-top:18px}
   <label for="para">Para</label><select id="para"></select>
   <label for="recado">Nota para o colega</label><textarea id="recado" rows="3" placeholder="Opcional"></textarea>
   <div class="fim"><button class="go" value="ok">Transferir</button></div></form></dialog>
+
+<dialog id="d-img"><form id="i-form"><header><h2 id="i-tit"></h2><button type="button" class="ic" id="i-x" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div id="i-palco"><div id="i-quadro"><canvas id="i-foto"></canvas><div id="i-clip"><i id="i-sombra"></i></div>
+    <div id="i-corte" tabindex="0" role="group" aria-label="Área do corte. Setas movem, Shift e setas mudam o tamanho."><i data-p="n"></i><i data-p="e"></i><i data-p="s"></i><i data-p="w"></i><i data-p="nw"></i><i data-p="ne"></i><i data-p="se"></i><i data-p="sw"></i></div></div></div>
+  <div class="ferr"><button type="button" id="i-gira"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.500-5.400L19 9M19 4v5h-5"/></svg>Girar</button><button type="button" id="i-tudo">Desfazer</button></div>
+  <p class="sem" id="i-erro" role="alert"></p>
+  <div class="esc"><textarea id="i-leg" rows="1" placeholder="Legenda" aria-label="Legenda"></textarea><button class="ic go" id="i-env" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M12 20V5M5.5 11.5 12 5l6.500 6.500"/></svg></button></div></form></dialog>
 <div id="aviso" role="status" hidden></div>
 <script>
 const mod_texto = (() => {
@@ -283,6 +306,108 @@ async function paraOgg(blob) {
 }
 
 return { paraOgg };
+})();
+const mod_cortar = (() => {
+// Confere a foto antes de enviar: cortar, girar e escrever a legenda.
+const $ = i => document.getElementById(i);
+const prende = (v, a, b) => Math.min(b, Math.max(a, v));
+let E = null; // foto aberta: bitmap, giro (quartos de volta), tamanho e corte, em pixels da foto já girada
+
+function desenhar(ctx, { bmp, giro }) {
+  ctx.rotate(giro * Math.PI / 2);
+  ctx.drawImage(bmp, giro === 2 || giro === 3 ? -bmp.width : 0, giro === 1 || giro === 2 ? -bmp.height : 0);
+}
+function foto() {
+  const deitada = E.giro % 2, k = prende(1, 320 / Math.max(E.bmp.width, E.bmp.height), 1600 / Math.max(E.bmp.width, E.bmp.height));
+  E.L = deitada ? E.bmp.height : E.bmp.width; E.A = deitada ? E.bmp.width : E.bmp.height;
+  const c = $('i-foto'), ctx = c.getContext('2d');
+  c.width = Math.max(1, Math.round(E.L * k)); c.height = Math.max(1, Math.round(E.A * k));
+  ctx.scale(k, k); ctx.imageSmoothingQuality = 'high'; desenhar(ctx, E);
+}
+const inteira = () => E.r.x < 1 && E.r.y < 1 && E.r.w > E.L - 1 && E.r.h > E.A - 1;
+function moldura() {
+  const { r, L, A } = E;
+  for (const i of ['i-sombra', 'i-corte']) Object.assign($(i).style, { left: `${r.x / L * 100}%`, top: `${r.y / A * 100}%`, width: `${r.w / L * 100}%`, height: `${r.h / A * 100}%` });
+  $('i-corte').classList.toggle('livre', inteira());
+  $('i-tudo').disabled = inteira() && !E.giro;
+}
+async function resultado() {
+  // Sem alteração, vai o arquivo original, com a qualidade que tinha.
+  if (inteira() && !E.giro) return E.arquivo;
+  const x = Math.round(E.r.x), y = Math.round(E.r.y), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(E.r.x + E.r.w) - x); c.height = Math.max(1, Math.round(E.r.y + E.r.h) - y);
+  const ctx = c.getContext('2d'), png = E.arquivo.type === 'image/png';
+  if (!png) { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); }
+  ctx.translate(-x, -y); desenhar(ctx, E);
+  const b = await new Promise(ok => c.toBlob(ok, png ? 'image/png' : 'image/jpeg', .92));
+  if (!b) throw new Error('Não foi possível cortar esta foto');
+  return new File([b], `${E.arquivo.name.replace(/\.[^.]+$/, '') || 'foto'}.${png ? 'png' : 'jpg'}`, { type: b.type });
+}
+
+// Devolve { arquivo, texto, enviar }. Formato que o navegador não abre segue como veio.
+async function recortar(arquivo, texto, titulo) {
+  let bmp;
+  try { bmp = await createImageBitmap(arquivo); } catch { return { arquivo, texto, enviar: true }; }
+  E = { arquivo, bmp, giro: 0 };
+  foto(); E.r = { x: 0, y: 0, w: E.L, h: E.A }; moldura();
+  $('i-tit').textContent = titulo; $('i-leg').value = texto; $('i-env').disabled = false; $('i-erro').textContent = '';
+  return new Promise(fim => {
+    let saida = null;
+    $('i-form').onsubmit = async e => {
+      e.preventDefault();
+      if ($('i-env').disabled) return;
+      $('i-env').disabled = true;
+      try { saida = await resultado(); $('d-img').close(); } catch (x) { $('i-erro').textContent = x.message; $('i-env').disabled = false; }
+    };
+    $('d-img').onclose = () => { bmp.close(); E = null; fim({ arquivo: saida, texto: $('i-leg').value.trim(), enviar: !!saida }); };
+    $('d-img').showModal(); $('i-leg').focus();
+  });
+}
+
+$('i-x').onclick = () => $('d-img').close();
+$('i-leg').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('i-form').requestSubmit(); } };
+$('i-gira').onclick = () => {
+  const { r, A } = E;
+  E.r = { x: A - r.y - r.h, y: r.x, w: r.h, h: r.w }; E.giro = (E.giro + 1) % 4; foto(); moldura();
+};
+$('i-tudo').onclick = () => { E.giro = 0; foto(); E.r = { x: 0, y: 0, w: E.L, h: E.A }; moldura(); };
+
+/* Alças mudam o tamanho; dentro do corte, arrasta; fora dele, ou com a foto inteira, começa um corte novo. */
+$('i-quadro').onpointerdown = e => {
+  if (e.button || !E || E.puxa) return;
+  e.preventDefault(); $('i-corte').focus({ preventScroll: true });
+  const q = $('i-quadro'), caixa = q.getBoundingClientRect(), kx = E.L / caixa.width, ky = E.A / caixa.height, r0 = E.r;
+  const em = v => [(v.clientX - caixa.left) * kx, (v.clientY - caixa.top) * ky];
+  const [px, py] = em(e), alca = e.target.dataset.p, novo = !alca && (e.target.id !== 'i-corte' || inteira());
+  const mw = Math.min(E.L, 32 * kx), mh = Math.min(E.A, 32 * ky), dir = r0.x + r0.w, baixo = r0.y + r0.h;
+  E.puxa = true; q.setPointerCapture(e.pointerId);
+  q.onpointermove = v => {
+    if (!E || v.pointerId !== e.pointerId) return;
+    const [x, y] = em(v), dx = x - px, dy = y - py;
+    if (novo) {
+      const a = prende(px, 0, E.L), b = prende(x, 0, E.L), c = prende(py, 0, E.A), d = prende(y, 0, E.A);
+      E.r = Math.abs(a - b) < mw || Math.abs(c - d) < mh ? r0 : { x: Math.min(a, b), y: Math.min(c, d), w: Math.abs(a - b), h: Math.abs(c - d) };
+    } else if (!alca) E.r = { ...r0, x: prende(r0.x + dx, 0, E.L - r0.w), y: prende(r0.y + dy, 0, E.A - r0.h) };
+    else {
+      const x0 = alca.includes('w') ? prende(r0.x + dx, 0, dir - mw) : r0.x, x1 = alca.includes('e') ? prende(dir + dx, r0.x + mw, E.L) : dir;
+      const y0 = alca.includes('n') ? prende(r0.y + dy, 0, baixo - mh) : r0.y, y1 = alca.includes('s') ? prende(baixo + dy, r0.y + mh, E.A) : baixo;
+      E.r = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+    }
+    moldura();
+  };
+  q.onpointerup = q.onpointercancel = v => { if (v.pointerId !== e.pointerId) return; q.onpointermove = q.onpointerup = q.onpointercancel = null; if (E) E.puxa = false; };
+};
+$('i-corte').onkeydown = e => {
+  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (!d) return;
+  e.preventDefault();
+  const p = Math.max(E.L, E.A) / 50, r = E.r, m = Math.min(E.L, E.A, 2 * p);
+  E.r = e.shiftKey ? { ...r, w: prende(r.w + d[0] * p, Math.min(m, r.w), E.L - r.x), h: prende(r.h + d[1] * p, Math.min(m, r.h), E.A - r.y) }
+    : { ...r, x: prende(r.x + d[0] * p, 0, E.L - r.w), y: prende(r.y + d[1] * p, 0, E.A - r.h) };
+  moldura();
+};
+
+return { recortar };
 })();
 const mod_api = (() => {
 // Servidor de mentira da prévia: responde como o Chatwoot, só na memória da página.
@@ -440,6 +565,7 @@ const mod_app = (() => {
 const { api, entrar, quemSou, sair, ouvir, usarConta, aoPerderSessao, temSessao } = mod_api;
 const { esc, proteger, assinar, nomeDaAssinatura, resumo, formatar } = mod_texto;
 const { paraOgg } = mod_ogg;
+const { recortar } = mod_cortar;
 
 const $ = i => document.getElementById(i);
 const guardado = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) ?? v; } catch { return v; } };
@@ -652,7 +778,7 @@ async function assumir(id, forcar) {
 async function enviar(texto, arquivo, voz) {
   const id = S.sel, c = S.cs.get(id), nota = S.nota, echo = crypto.randomUUID();
   const corpo = nota ? proteger(texto) : voz ? '' : [assinar(S.assinatura), proteger(texto)].filter(Boolean).join('\n');
-  const local = { id: `local-${echo}`, echo_id: echo, local: true, content: corpo || (arquivo ? 'Enviando áudio…' : ''), message_type: 1, private: nota, status: 'progress', created_at: Date.now() / 1000, sender: { name: S.eu.name } };
+  const local = { id: `local-${echo}`, echo_id: echo, local: true, content: corpo || (voz ? 'Enviando áudio…' : arquivo ? 'Enviando arquivo…' : ''), message_type: 1, private: nota, status: 'progress', created_at: Date.now() / 1000, sender: { name: S.eu.name } };
   porMsg(local); fio(true);
   try {
     if (!nota && (!c.aberta || c.ag === null)) await assumir(id, false);
@@ -666,10 +792,28 @@ async function enviar(texto, arquivo, voz) {
     }
     const m = await api('POST', `conversations/${id}/messages`, dados);
     if (S.sel === id) { S.msgs = S.msgs.filter(x => x.echo_id !== echo); porMsg({ ...m, echo_id: echo }); fio(true); }
+    return true;
   } catch (e) {
     avisar(`Mensagem não enviada: ${e.message}`);
     if (S.sel === id) { S.msgs = S.msgs.filter(x => x.echo_id !== echo); fio(true); if (texto && !$('texto').value) { $('texto').value = texto; altura(); botoes(); } } else if (texto) S.rascunhos[id] ||= texto;
+    return false;
   }
+}
+// A foto passa pelo corte antes de ir; os outros arquivos vão direto.
+async function anexar(f) {
+  const id = S.sel, escrever = x => { $('texto').value = x; altura(); botoes(); };
+  if (!f || !id || G || document.querySelector('dialog[open]')) return;
+  if (f.size > 40 * 1048576) return avisar('O arquivo passa de 40 MB');
+  let x = $('texto').value.trim();
+  if (f.type.startsWith('image/')) {
+    const r = await recortar(f, x, S.nota ? 'Foto na nota interna' : 'Enviar foto');
+    if (S.sel !== id) return;
+    if (!r.enviar) { escrever(r.texto); return $('texto').focus(); }
+    ({ arquivo: f, texto: x } = r);
+  }
+  escrever(''); $('texto').focus();
+  // Se não foi, a foto volta já cortada para tentar de novo.
+  if (!await enviar(x, f) && S.sel === id && f.type.startsWith('image/')) anexar(f);
 }
 const encerrar = id => tentar(async () => {
   await api('POST', `conversations/${id}/toggle_status`, { status: 'resolved' });
@@ -815,7 +959,7 @@ async function iniciar() {
   S.pronto = true; desenhar();
   if (!u.message_signature) abrirPerfil();
 }
-function mostrarLogin(erro = '') { desligar(); S.eu = null; S.cs.clear(); Object.assign(S, { sel: null, pronto: false, pagFim: 0, fimAcabou: false, filtro: 'abertas', tela: 'conversas', rascunhos: {}, msgs: [], contato: null, anexos: [], ets: [], et: '' }); $('texto').value = ''; $('busca').value = ''; $('entrar').hidden = false; $('e-erro').textContent = erro; $('e-mail').focus(); }
+function mostrarLogin(erro = '') { desligar(); document.querySelectorAll('dialog[open]').forEach(d => d.close()); S.eu = null; S.cs.clear(); Object.assign(S, { sel: null, pronto: false, pagFim: 0, fimAcabou: false, filtro: 'abertas', tela: 'conversas', rascunhos: {}, msgs: [], contato: null, anexos: [], ets: [], et: '' }); $('texto').value = ''; $('busca').value = ''; $('entrar').hidden = false; $('e-erro').textContent = erro; $('e-mail').focus(); }
 aoPerderSessao(() => mostrarLogin('Sua sessão terminou. Entre de novo.'));
 
 const mostrarPrevia = () => { $('previa').innerHTML = `<b>${esc($('ass').value || 'Nome')}:</b>Bom dia! A peça já está disponível.`; };
@@ -908,7 +1052,17 @@ $('texto').oninput = () => { altura(); botoes(); };
 $('texto').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('form').requestSubmit(); } };
 $('form').onsubmit = e => { e.preventDefault(); if (G) return; const x = $('texto').value.trim(); if (!x) return; $('texto').value = ''; altura(); botoes(); enviar(x); $('texto').focus(); };
 $('anexo').onclick = () => $('arq').click();
-$('arq').onchange = () => { const f = $('arq').files[0]; $('arq').value = ''; if (!f) return; if (f.size > 40 * 1048576) return avisar('O arquivo passa de 40 MB'); const x = $('texto').value.trim(); $('texto').value = ''; altura(); botoes(); enviar(x, f); };
+$('arq').onchange = () => { const f = $('arq').files[0]; $('arq').value = ''; anexar(f); };
+// Copiar do Excel ou do Word traz texto e imagem juntos; nesse caso vale o texto.
+document.addEventListener('paste', e => {
+  const f = e.clipboardData?.files[0];
+  if (!f || e.clipboardData.getData('text/plain') || S.tela !== 'conversas' || !S.sel || (e.target.closest?.('input,textarea') && e.target.id !== 'texto')) return;
+  e.preventDefault(); anexar(f);
+});
+const comArquivo = e => e.dataTransfer?.types.includes('Files'), alvo = document.querySelector('.right');
+document.addEventListener('dragover', e => { if (!comArquivo(e)) return; e.preventDefault(); const aqui = !!S.sel && !G && alvo.contains(e.target) && !document.querySelector('dialog[open]'); alvo.classList.toggle('solta', aqui); if (!aqui) e.dataTransfer.dropEffect = 'none'; });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) alvo.classList.remove('solta'); });
+document.addEventListener('drop', e => { if (!comArquivo(e)) return; e.preventDefault(); alvo.classList.remove('solta'); if (alvo.contains(e.target)) anexar(e.dataTransfer.files[0]); });
 $('mic').onclick = gravar; $('g-fora').onclick = () => parar(false); $('g-env').onclick = () => parar(true);
 // O servidor pode anunciar a foto antes de terminar de gravá-la; tenta de novo por alguns segundos.
 document.addEventListener('error', e => {
