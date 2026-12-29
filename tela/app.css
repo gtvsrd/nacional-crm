@@ -220,7 +220,7 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
 /* Etiqueta ao lado do nome do cliente. Quando não cabe, wrap-reverse a leva para a linha de cima. */
 .nome{flex:1;display:flex;flex-wrap:wrap-reverse;align-items:baseline;gap:0 8px}.lin .nome b{flex:0 1 auto;max-width:100%}.nome .ets{font-size:12.5px;gap:0 8px;font-weight:500}.nome .et::before{width:8px;height:8px;border-radius:2px}
 .conv .lin:first-child{align-items:last baseline}
-.quem{color:light-dark(#157a40,#4cc27e);font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quem,.cab .q .quem{background:#187f43;color:#fff;border-radius:10px;padding:0 8px;line-height:20px;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pe{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px}
 #nenhuma{margin:auto}#nenhuma svg{width:72px;height:72px;stroke-width:1;opacity:.35}
 .bt{width:40px;height:40px;min-height:40px!important;padding:0;display:grid;place-items:center;flex:none}.bt svg{width:19px;height:19px}.bt.fora:hover{color:var(--red)}
@@ -243,3 +243,6 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
    O cinza serve aos dois temas. O !important vence o "background" que cada caixa define para si. */
 select{appearance:none;cursor:pointer;text-overflow:ellipsis;padding-left:12px!important;padding-right:38px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23868e99' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 13px center!important;background-size:16px!important}
 select:hover:not(:focus){border-color:var(--mute)!important}
+/* Centraliza pela altura das maiúsculas, e não pela da fonte, que muda de um sistema para outro. */
+@supports (text-box:trim-both cap alphabetic){.quem,.cab .q .quem{text-box:trim-both cap alphabetic;line-height:1;padding:6px 8px;border-radius:11px;overflow:clip;overflow-clip-margin:4px}}
+.conv .lin:last-child{margin-top:4px}

@@ -72,4 +72,4 @@ Na prévia, a gravação usa um som de teste, e nada sai da página.
 | Pessoa com !, cinza | Ninguém assumiu, mas já foi respondida |
 | Relógio e tempo, amarelo | O atendente deve resposta |
 | Relógio e tempo, vermelho | Passou do alerta de espera |
-| Só o atendente, em verde | Respondida |
+| Só o atendente, no selo verde | Respondida |

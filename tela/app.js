@@ -108,7 +108,7 @@ const porEspera = (a, b) => (a.espera || 1e15) - (b.espera || 1e15);
 //   nome, relógio e tempo em amarelo: o atendente deve resposta; em vermelho, passou do alerta de espera
 //   só o nome: respondida
 const sinal = (icone, cor, frase, tempo) => `<span class="sinal ${cor}" title="${frase}" aria-label="${frase}" role="img"><svg viewBox="0 0 24 24">${ICONE[icone]}</svg>${tempo ? dur(tempo) : ''}</span>`;
-// Na lista, o tempo fica à esquerda e o atendente, em verde, à direita. No topo da conversa, um ao lado do outro.
+// Na lista, o tempo fica à esquerda e o atendente, no selo verde, à direita. No topo da conversa, um ao lado do outro.
 const quem = c => c.ag === null ? '' : `<span class="quem">${esc(agente(c.ag))}</span>`;
 const rot = (c, lista) => {
   const s = st(c);
