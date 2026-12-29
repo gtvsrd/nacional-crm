@@ -54,6 +54,14 @@ const ICONE = {
   esp: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>',
   fim: '<path d="m4 12.500 5 5L20 6.500"/>',
 };
+// Botões do topo da conversa: só o ícone, com o nome na dica.
+const ACAO = {
+  Assumir: '<circle cx="9" cy="8" r="4"/><path d="M2 20c.5-4 3.500-6 7-6s6.500 2 7 6M19 8v6M16 11h6"/>',
+  Transferir: '<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>',
+  Encerrar: '<circle cx="12" cy="12" r="9"/><path d="m8 12.500 3 3 5.500-6"/>',
+  Reabrir: '<path d="M4 12a8 8 0 1 0 2.500-5.800L4 8.500M4 4v4.500h4.500"/>',
+};
+const acao = (a, nome, forte) => `<button${forte ? ' class="go"' : ''} data-a="${a}" title="${nome}" aria-label="${nome}"><svg viewBox="0 0 24 24">${ACAO[nome]}</svg></button>`;
 const F = {
   abertas: ['Abertas', c => c.aberta], sem: ['Sem atendimento', c => st(c) === 'sem'], minhas: ['Minhas', c => c.aberta && c.ag === S.eu.id],
   esp: ['Aguardando resposta', c => st(c) === 'esp'], fim: ['Encerradas', c => !c.aberta],
@@ -111,7 +119,7 @@ const atualizar = id => { clearTimeout(fila[id]); fila[id] = setTimeout(() => { 
 function lista() {
   const todas = [...S.cs.values()], q = $('busca').value.trim().toLowerCase(), so = q.replace(/\D/g, '');
   $('qual').textContent = q ? 'Resultado da busca' : F[S.filtro][0];
-  pintar($('filtros'), Object.entries(F).map(([k, [r, f]]) => { const n = k === 'fim' ? '' : todas.filter(f).length; return `<button data-f="${k}" title="${r}" aria-label="${r}${n === '' ? '' : `, ${n}`}" aria-pressed="${!q && S.filtro === k}"><svg viewBox="0 0 24 24">${ICONE[k]}</svg>${n === '' ? '' : `<span class="${n ? k : 'zero'}">${n}</span>`}</button>`; }).join(''));
+  pintar($('filtros'), Object.entries(F).map(([k, [r, f]]) => { const n = k === 'fim' ? '' : todas.filter(f).length; return `<button data-f="${k}" title="${r}" aria-label="${r}${n === '' ? '' : `, ${n}`}" aria-pressed="${!q && S.filtro === k}"><svg viewBox="0 0 24 24">${ICONE[k]}</svg>${n === '' ? '' : `<span${n ? '' : ' class="zero"'}>${n}</span>`}</button>`; }).join(''));
   const r = q ? todas.filter(c => c.nome.toLowerCase().includes(q) || (so.length > 2 && c.tel.includes(so)) || S.achados?.has(c.id)) : todas.filter(c => F[S.filtro][1](c) && (!S.et || c.et.includes(S.et)));
   if (S.et && !S.ets.some(e => e.title === S.et)) S.et = '';
   $('f-et').hidden = !S.ets.length;
@@ -133,7 +141,7 @@ function cabecalho() {
   for (const i of ['cab', 'fio', 'form']) $(i).hidden = !c;
   $('nenhuma').hidden = !!c;
   if (!c) { S.sel = null; $('contato').hidden = true; $('conversas').classList.remove('info', 'aberta'); return; }
-  pintar($('cab'), `<button class="ic" id="volta" data-a="volta" aria-label="Voltar">${TEL}</button>${av(c.nome, c.contato ?? 0, c.foto)}<button class="q" data-a="info" aria-label="Dados do contato"><b>${esc(c.nome)}</b>${rot(c)}${etiquetas(c)}</button><div class="acoes">${c.aberta ? `${c.ag === S.eu.id ? '' : `<button class="${c.ag === null ? 'go' : ''}" data-a="assumir">Assumir</button>`}<button data-a="transferir">Transferir</button><button data-a="encerrar">Encerrar</button>` : '<button class="go" data-a="assumir">Reabrir</button>'}</div>`);
+  pintar($('cab'), `<button class="ic" id="volta" data-a="volta" aria-label="Voltar">${TEL}</button>${av(c.nome, c.contato ?? 0, c.foto)}<button class="q" data-a="info" aria-label="Dados do contato"><b>${esc(c.nome)}</b>${rot(c)}${etiquetas(c)}</button><div class="acoes">${c.aberta ? `${c.ag === S.eu.id ? '' : acao('assumir', 'Assumir', c.ag === null)}${acao('transferir', 'Transferir')}${acao('encerrar', 'Encerrar')}` : acao('assumir', 'Reabrir', true)}</div>`);
 }
 function modo() {
   $('form').classList.toggle('nota', S.nota);

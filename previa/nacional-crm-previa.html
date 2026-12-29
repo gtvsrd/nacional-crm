@@ -60,7 +60,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .cab{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap;flex:none}
 .cab .q{flex:1 1 150px;border:0;text-align:left;font-weight:400;padding:2px 6px}.pic svg{width:100%;height:auto;stroke:none;border-radius:7px}.pic img{width:100%;border-radius:7px;display:block}.foto{border:0;padding:0;width:min(230px,100%);display:block;margin:2px 0}.doc{display:flex;align-items:center;gap:8px;border:0;padding:6px 4px;text-align:left;font-weight:500;overflow-wrap:anywhere}.doc svg{flex:none}
 .cab .q b{display:block;font-weight:600}.cab .q span{font-size:14px}
-.cab .acoes{display:flex;gap:6px;flex-wrap:wrap}
+.cab .acoes{display:flex;gap:6px}.cab .acoes button{width:44px;height:40px;padding:0;display:grid;place-items:center}
 #volta{display:none}@media(max-width:640px){#volta{display:block;margin-left:-8px}}
 #fio{flex:1;overflow-y:auto;background:var(--ground);padding:16px clamp(12px,4vw,48px);display:flex;flex-direction:column;gap:6px}
 .m{max-width:min(82%,560px);padding:7px 11px 5px;border-radius:10px;background:var(--bg);align-self:flex-start;overflow-wrap:anywhere;white-space:pre-wrap}
@@ -206,8 +206,8 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
 .filtros [aria-pressed=true]::before{--c:0;left:-10px}.filtros [aria-pressed=true]::after{--c:100%;right:-10px}
 #qual{flex:none;margin:0 12px 10px;padding:5px 12px;border:1px solid var(--blue);border-radius:10px;background:var(--sel);color:var(--link);font-size:14px;font-weight:600;text-align:center;line-height:1.35}
 .filtros:has(button:first-child[aria-pressed=true])+#qual{border-top-left-radius:0}.filtros:has(button:last-child[aria-pressed=true])+#qual{border-top-right-radius:0}
-.filtros span{min-width:20px;height:20px;padding:0 5px;border-radius:10px;font-size:12.5px;font-weight:700;line-height:20px;text-align:center;background:#1456d9;color:#fff}
-.filtros .sem{background:#d02a1e;color:#fff}.filtros .esp{background:#ffb020;color:#2b1a00}.filtros .zero{background:var(--line);color:var(--mute)}
+.filtros span{min-width:20px;height:20px;padding:0 5px;border-radius:10px;font-size:12.5px;font-weight:700;line-height:20px;text-align:center;background:#ffb020;color:#2b1a00}
+.filtros .zero{background:var(--line);color:var(--mute)}
 @container(max-width:290px){.filtros button{gap:2px}.filtros svg{width:16px;height:16px}.filtros span{min-width:17px;padding:0 3px;font-size:11.5px;height:18px;line-height:18px}.filtros{gap:1px}}
 
 .rod{font-size:13px;color:var(--mute);text-align:center;padding:4px 12px;border-top:1px solid var(--line);flex:none}.rod button,.rod select{min-height:28px;font-size:13px;padding:0 10px;margin:2px 3px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}</style>
@@ -223,7 +223,7 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
   <p id="e-erro" role="alert"></p>
   <div class="fim"><button class="go" id="e-ok">Entrar</button></div>
 </form>
-<footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.1.5 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
+<footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.1.6 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
   <a href="https://github.com/gtvsrd" target="_blank" rel="noopener" title="Abrir o perfil no GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>github.com/gtvsrd</a></footer>
 </section>
 
@@ -270,7 +270,7 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
   <main id="midias" class="pag" hidden></main>
   <main id="painel" class="pag" hidden></main>
   <main id="config" class="pag" hidden></main>
-  <footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.1.5 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
+  <footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.1.6 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
   <a href="https://github.com/gtvsrd" target="_blank" rel="noopener" title="Abrir o perfil no GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>github.com/gtvsrd</a></footer>
 <div class="rod">Prévia com dados fictícios. Nada é enviado. <label>Usar como <select id="pv-quem"></select></label><button id="pv-msg">Simular mensagem</button><button id="pv-colega">Colega assume</button><button id="pv-et">Etiquetar no celular</button><button id="pv-queda">Derrubar servidor</button></div>
 </div>
@@ -848,6 +848,14 @@ const ICONE = {
   esp: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>',
   fim: '<path d="m4 12.500 5 5L20 6.500"/>',
 };
+// Botões do topo da conversa: só o ícone, com o nome na dica.
+const ACAO = {
+  Assumir: '<circle cx="9" cy="8" r="4"/><path d="M2 20c.5-4 3.500-6 7-6s6.500 2 7 6M19 8v6M16 11h6"/>',
+  Transferir: '<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>',
+  Encerrar: '<circle cx="12" cy="12" r="9"/><path d="m8 12.500 3 3 5.500-6"/>',
+  Reabrir: '<path d="M4 12a8 8 0 1 0 2.500-5.800L4 8.500M4 4v4.500h4.500"/>',
+};
+const acao = (a, nome, forte) => `<button${forte ? ' class="go"' : ''} data-a="${a}" title="${nome}" aria-label="${nome}"><svg viewBox="0 0 24 24">${ACAO[nome]}</svg></button>`;
 const F = {
   abertas: ['Abertas', c => c.aberta], sem: ['Sem atendimento', c => st(c) === 'sem'], minhas: ['Minhas', c => c.aberta && c.ag === S.eu.id],
   esp: ['Aguardando resposta', c => st(c) === 'esp'], fim: ['Encerradas', c => !c.aberta],
@@ -905,7 +913,7 @@ const atualizar = id => { clearTimeout(fila[id]); fila[id] = setTimeout(() => { 
 function lista() {
   const todas = [...S.cs.values()], q = $('busca').value.trim().toLowerCase(), so = q.replace(/\D/g, '');
   $('qual').textContent = q ? 'Resultado da busca' : F[S.filtro][0];
-  pintar($('filtros'), Object.entries(F).map(([k, [r, f]]) => { const n = k === 'fim' ? '' : todas.filter(f).length; return `<button data-f="${k}" title="${r}" aria-label="${r}${n === '' ? '' : `, ${n}`}" aria-pressed="${!q && S.filtro === k}"><svg viewBox="0 0 24 24">${ICONE[k]}</svg>${n === '' ? '' : `<span class="${n ? k : 'zero'}">${n}</span>`}</button>`; }).join(''));
+  pintar($('filtros'), Object.entries(F).map(([k, [r, f]]) => { const n = k === 'fim' ? '' : todas.filter(f).length; return `<button data-f="${k}" title="${r}" aria-label="${r}${n === '' ? '' : `, ${n}`}" aria-pressed="${!q && S.filtro === k}"><svg viewBox="0 0 24 24">${ICONE[k]}</svg>${n === '' ? '' : `<span${n ? '' : ' class="zero"'}>${n}</span>`}</button>`; }).join(''));
   const r = q ? todas.filter(c => c.nome.toLowerCase().includes(q) || (so.length > 2 && c.tel.includes(so)) || S.achados?.has(c.id)) : todas.filter(c => F[S.filtro][1](c) && (!S.et || c.et.includes(S.et)));
   if (S.et && !S.ets.some(e => e.title === S.et)) S.et = '';
   $('f-et').hidden = !S.ets.length;
@@ -927,7 +935,7 @@ function cabecalho() {
   for (const i of ['cab', 'fio', 'form']) $(i).hidden = !c;
   $('nenhuma').hidden = !!c;
   if (!c) { S.sel = null; $('contato').hidden = true; $('conversas').classList.remove('info', 'aberta'); return; }
-  pintar($('cab'), `<button class="ic" id="volta" data-a="volta" aria-label="Voltar">${TEL}</button>${av(c.nome, c.contato ?? 0, c.foto)}<button class="q" data-a="info" aria-label="Dados do contato"><b>${esc(c.nome)}</b>${rot(c)}${etiquetas(c)}</button><div class="acoes">${c.aberta ? `${c.ag === S.eu.id ? '' : `<button class="${c.ag === null ? 'go' : ''}" data-a="assumir">Assumir</button>`}<button data-a="transferir">Transferir</button><button data-a="encerrar">Encerrar</button>` : '<button class="go" data-a="assumir">Reabrir</button>'}</div>`);
+  pintar($('cab'), `<button class="ic" id="volta" data-a="volta" aria-label="Voltar">${TEL}</button>${av(c.nome, c.contato ?? 0, c.foto)}<button class="q" data-a="info" aria-label="Dados do contato"><b>${esc(c.nome)}</b>${rot(c)}${etiquetas(c)}</button><div class="acoes">${c.aberta ? `${c.ag === S.eu.id ? '' : acao('assumir', 'Assumir', c.ag === null)}${acao('transferir', 'Transferir')}${acao('encerrar', 'Encerrar')}` : acao('assumir', 'Reabrir', true)}</div>`);
 }
 function modo() {
   $('form').classList.toggle('nota', S.nota);
