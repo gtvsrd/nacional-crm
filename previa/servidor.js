@@ -17,7 +17,7 @@ const usuarios = [['Gustavo', 'administrator'], ['Ana', 'agent'], ['Bruno', 'age
 const ETS = [['novo-cliente', 'Novo cliente', '#64c4ff'], ['novo-pedido', 'Novo pedido', '#ffd429'], ['pagamento-pendente', 'Pagamento pendente', '#ff9dff'], ['pago', 'Pago', '#6d7cce'], ['pedido-finalizado', 'Pedido finalizado', '#55ccb3']].map(([title, description, color], id) => ({ id: id + 1, title, description, color }));
 const DE = [['novo-pedido'], ['novo-cliente'], [], ['novo-pedido'], ['pedido-finalizado'], [], ['novo-pedido', 'pagamento-pendente'], [], ['pagamento-pendente'], ['pago']];
 const contatos = [], conversas = [], ouvintes = new Set();
-const registros = [];
+const registros = [], copiaEx = { em: agora() - 3600 * 14, fora: 'nao', copiando: false, onde: {} };
 let agenda = null; // contatos do celular, montados depois dos clientes
 const rapidas = [['pix', 'Nossa chave Pix é o CNPJ da empresa. Assim que pagar, envie o comprovante por aqui.'], ['horario', 'Atendemos de segunda a sexta, das 8h às 18h, e no sábado até o meio-dia.'], ['entrega', 'Seu pedido sai na próxima rota. Avisamos quando o caminhão estiver a caminho.']].map(([short_code, content], id) => ({ id: id + 1, short_code, content }));
 const caixa = { id: 1, name: 'WhatsApp da empresa', phone_number: '+557455500100', provider_connection: { connection: 'open' } };
@@ -107,7 +107,18 @@ export async function api(metodo, rota, corpo) {
     if (metodo === 'PATCH') return Object.assign(rapidas.find(r => r.id === id), corpo.canned_response);
     const r = { id: seq++, ...corpo.canned_response }; rapidas.push(r); return r;
   }
-  if (p[0] === 'copia') return { em: agora() - 3600 * 14, certo: true, fora: 'sim' };
+  if (p[0] === 'copia') {
+    if (metodo === 'POST') {
+      const ruim = corpo.acao === 'rede' && !/^\\\\[^\\]+\\.+/.test(corpo.pasta);
+      Object.assign(copiaEx, { pedido: ruim ? { estado: 'erro', erro: 'Endereço inválido. Use o formato \\\\192.168.1.10\\Backup' } : corpo.acao === 'listar' ? { estado: 'pronto', discos: [{ uuid: 'A1', rotulo: 'Backup', tamanho: '931,5G', formato: 'exfat' }, { uuid: 'B2', rotulo: '', tamanho: '57,3G', formato: 'vfat' }], ...copiaEx.onde } : { estado: corpo.acao === 'desligar' ? 'pronto' : 'copiando' } });
+      if (!ruim && corpo.acao !== 'listar') {
+        copiaEx.onde = corpo.acao === 'disco' ? { disco: corpo.uuid } : corpo.acao === 'rede' ? { pasta: corpo.pasta, usuario: corpo.usuario } : {};
+        if (corpo.acao === 'desligar') copiaEx.fora = 'nao'; else { copiaEx.copiando = true; setTimeout(() => Object.assign(copiaEx, { copiando: false, fora: 'sim', em: agora() }), 2500); }
+      }
+      return { id: '1' };
+    }
+    return p[1] ? copia(copiaEx.pedido) : { em: copiaEx.em, certo: true, fora: copiaEx.fora, copiando: copiaEx.copiando };
+  }
   if (p[0] === 'agenda') {
     agenda ??= [
       ...contatos.slice(0, 6).map((c, i) => ({ telefone: c.phone_number, nome: c.name, ...(i === 3 ? { no_celular: false, nome_crm: c.name, crm_por: 'Ana', crm_em: agora() - 4e5 } : { no_celular: i !== 5, nome_celular: i === 1 ? `${c.name} Compras` : c.name, celular_em: agora() - 9e5 }) })),

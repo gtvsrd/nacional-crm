@@ -4,6 +4,8 @@
 set -euo pipefail
 umask 077
 cd "$(dirname "$(readlink -f "$0")")"
+# Uma cópia por vez: a das 21h espera a que foi pedida pela tela, e vice-versa.
+exec 9> /run/lock/nacional-crm-backup; flock 9
 ler() { sed -n "s/^$1=//p" .env; }
 
 dir=$(ler BACKUP_DIR); dias=$(ler BACKUP_DIAS); copia=$(ler BACKUP_COPIA)
@@ -47,7 +49,7 @@ copiar() {
 }
 echo "$(date '+%d/%m/%Y %H:%M') Backup concluído: $dir/$nome.tar.gz"
 if [ -z "$copia" ]; then
-  echo "AVISO: o backup existe só nesta máquina. Para guardar outra cópia: sudo ./copia.sh"
+  echo "AVISO: o backup existe só nesta máquina. Configure outra no CRM, em Configurações."
 elif copiar; then
   fora=sim; echo "Cópia externa concluída."
 else

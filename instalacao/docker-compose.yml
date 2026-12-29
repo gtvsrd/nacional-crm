@@ -65,6 +65,10 @@ services:
         condition: service_healthy
     entrypoint: docker/entrypoints/rails.sh
     command: [bundle, exec, rails, s, -p, '3000', -b, 0.0.0.0]
+    volumes:
+      - storage:/app/storage
+      # Pedidos da tela para o servidor, atendidos pelo pedidos.py
+      - ${NACIONAL_PEDIDOS:-/var/lib/nacional-crm}:/pedidos
     healthcheck:
       test: ['CMD-SHELL', 'wget -qO- --header="Accept: text/html" http://127.0.0.1:3000/ > /dev/null']
       interval: 20s

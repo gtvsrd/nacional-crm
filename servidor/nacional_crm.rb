@@ -184,6 +184,9 @@ Devise.setup do |config|
   config.password_required_special_character_count = 0
 end
 
+# A base só esconde do registro os campos em inglês.
+Rails.application.config.filter_parameters += [:senha]
+
 Rails.application.config.to_prepare do
   # A base descarta a agenda do celular; aqui ela é guardada.
   Whatsapp::Session::Inbound::Dispatcher.prepend(NacionalCrm::Agenda)
@@ -209,6 +212,8 @@ Rails.application.routes.prepend do
     post 'agenda', to: 'nacional/contatos#create'
     delete 'agenda', to: 'nacional/contatos#destroy'
     get 'copia', to: 'nacional/copias#show'
+    post 'copia', to: 'nacional/copias#create'
+    get 'copia/:id', to: 'nacional/copias#pedido'
     post 'agenda/importar', to: 'nacional/contatos#importar'
     get 'midias', to: 'nacional/midias#index'
     post 'atendentes', to: 'nacional/atendentes#create'

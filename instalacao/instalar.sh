@@ -31,6 +31,9 @@ ip=$(sed -n 's/^CRM_IP=//p' .env)
 grep -q '^CRM_NOME=' .env || printf '\nCRM_NOME=nacional-crm.local\n' >> .env
 nome=$(sed -n 's/^CRM_NOME=//p' .env)
 
+# Pasta por onde a tela pede mudanças na cópia externa. Só o root entra.
+install -d -m 700 /var/lib/nacional-crm /var/lib/nacional-crm/novos /var/lib/nacional-crm/escrevendo
+
 echo "Baixando e iniciando o sistema. A primeira vez leva vários minutos..."
 docker compose pull -q --ignore-buildable
 docker compose build -q rails
@@ -45,6 +48,30 @@ cat > /etc/cron.d/nacional-crm-backup <<CRON
 # Backup diário do Nacional CRM, às 21h
 0 21 * * * root "$PWD/backup.sh" >> /var/log/nacional-crm-backup.log 2>&1
 CRON
+
+# Atende os pedidos da tela assim que chegam.
+cat > /etc/systemd/system/nacional-crm-pedidos.service <<UNIDADE
+[Unit]
+Description=Nacional CRM: configura a cópia externa pedida pela tela
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 "$PWD/pedidos.py"
+UNIDADE
+cat > /etc/systemd/system/nacional-crm-pedidos.path <<UNIDADE
+[Unit]
+Description=Nacional CRM: espera pedidos da tela
+
+[Path]
+DirectoryNotEmpty=/var/lib/nacional-crm/novos
+
+[Install]
+WantedBy=multi-user.target
+UNIDADE
+systemctl daemon-reload
+systemctl enable -q nacional-crm-pedidos.path
+systemctl restart nacional-crm-pedidos.path
 
 if command -v ufw >/dev/null && ufw status | grep -q '^Status: active'; then
   ufw allow 80/tcp; ufw allow 443/tcp

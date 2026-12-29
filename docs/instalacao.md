@@ -83,14 +83,12 @@ O backup contém conversas, contatos e a sessão do WhatsApp. Guarde em lugar qu
 
 ### Segunda cópia, fora do servidor
 
-```bash
-sudo ./copia.sh
-```
+No CRM, como administrador: **Configurações > Cópia diária > Configurar**. O servidor testa o destino e já faz a primeira cópia.
 
-O script pergunta o destino, testa, configura e já faz a primeira cópia:
+- **HD externo ou pen drive:** ligado no servidor. Nada é apagado do disco, e ele fica montado só durante a cópia.
+- **Pasta da rede:** o outro computador precisa estar ligado às 21h. Use um usuário do Windows que só acesse essa pasta.
 
-- **Pasta compartilhada:** o computador precisa estar ligado às 21h. Use um usuário do Windows que só acesse essa pasta.
-- **HD externo ou pen drive:** nada é apagado do disco. Ele fica montado só durante a cópia.
+Pelo terminal, `sudo ./copia.sh` faz o mesmo.
 
 Em Configurações, a linha **Cópia diária** fica verde quando as duas cópias deram certo, amarela quando existe só a do servidor e vermelha quando alguma falhou ou está atrasada. Os detalhes ficam em `/var/log/nacional-crm-backup.log`.
 
@@ -113,7 +111,7 @@ Em 28 e 29/12/2026, com a versão `v4.21.0-fazer-ai.169`, num ambiente de teste,
 - [ ] Essas mesmas ações chegando ao WhatsApp do cliente
 - [x] Agenda de contatos, com os dados do celular simulados
 - [x] Contatos: histórico, voltar nome, apagar e permissões do administrador
-- [x] Segunda cópia em disco, com o disco desligado e com senha errada
+- [x] Segunda cópia ativada pela tela, em disco e em pasta de rede com a montagem simulada
 - [ ] Segunda cópia numa pasta compartilhada de um Windows real
 - [ ] Agenda e gravação de contato num celular real
 - [ ] Etiquetas vindas de um WhatsApp Business real

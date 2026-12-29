@@ -78,4 +78,13 @@ O conector recebe a agenda do celular pareado, mas a base a descarta. O servidor
 
 ## Backup
 
-Cópia diária do banco, dos anexos e das configurações, com uma segunda cópia em outro computador ou num HD externo. O resultado da última aparece em Configurações, para o administrador. A restauração é testada na etapa 1.
+Cópia diária do banco, dos anexos e das configurações, com uma segunda cópia em outro computador ou num HD externo. O resultado da última aparece em Configurações, para o administrador.
+
+O CRM roda em contêiner e não alcança os discos do servidor. Para configurar a segunda cópia pela tela:
+
+1. O CRM grava um pedido em `/var/lib/nacional-crm/novos`.
+2. O systemd chama o `pedidos.py`, que lê e apaga o arquivo na hora.
+3. Ele aceita só quatro ações: listar discos, usar um disco, usar uma pasta da rede e desligar.
+4. A resposta volta pela tabela `nacional_pedidos`.
+
+A senha da pasta não passa pelo banco nem pelos registros. Ela fica em `/etc/nacional-crm-copia.cred`, que só o root lê. A restauração é testada na etapa 1.

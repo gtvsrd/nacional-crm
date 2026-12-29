@@ -239,6 +239,8 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
 .luz.meia{background:light-dark(#d68a00,#f0bd62)}
 #d-ct .fim{justify-content:space-between}#t-mais{display:flex;gap:6px}
 #h-l{max-height:min(60vh,520px);overflow-y:auto}#h-l .li:last-child{border:0}#h-l s{opacity:.75}
+#d-copia .fim{justify-content:space-between}#d-copia #b-ok{margin-left:auto}#d-copia .barra{margin-top:4px}#b-disco .bt{margin-top:8px}
+.disco{padding:8px 0}.disco span{display:block}.disco b{font-weight:600}.disco input{width:20px;height:20px;accent-color:var(--blue);flex:none}
 
 .rod{font-size:13px;color:var(--mute);text-align:center;padding:4px 12px;border-top:1px solid var(--line);flex:none}.rod button,.rod select{min-height:28px;font-size:13px;padding:0 10px;margin:2px 3px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}</style>
 </head><body>
@@ -253,7 +255,7 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
   <p id="e-erro" role="alert"></p>
   <div class="fim"><button class="go" id="e-ok">Entrar</button></div>
 </form>
-<footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.4.0 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
+<footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.5.0 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
   <a href="https://github.com/gtvsrd" target="_blank" rel="noopener" title="Abrir o perfil no GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>github.com/gtvsrd</a></footer>
 </section>
 
@@ -302,7 +304,7 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
   <main id="midias" class="pag" hidden></main>
   <main id="painel" class="pag" hidden></main>
   <main id="config" class="pag" hidden></main>
-  <footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.4.0 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
+  <footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.5.0 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
   <a href="https://github.com/gtvsrd" target="_blank" rel="noopener" title="Abrir o perfil no GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>github.com/gtvsrd</a></footer>
 <div class="rod"><label>Prévia <select id="pv-quem"></select></label><button id="pv-msg">Simular mensagem</button><button id="pv-colega">Colega assume</button><button id="pv-et">Etiquetar no celular</button><button id="pv-queda">Derrubar servidor</button></div>
 </div>
@@ -354,6 +356,15 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
   <label class="marca"><input type="checkbox" id="t-cel"> Salvar no celular</label>
   <p class="sem" id="t-erro" role="alert"></p>
   <div class="fim"><span class="bts" id="t-mais"></span><button class="go" id="t-ok">Salvar</button></div></form></dialog>
+
+<dialog id="d-copia"><form><header><h2>Cópia externa</h2><button type="button" class="ic" data-fecha aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div class="barra" id="b-tipo"><button type="button" data-tipo="disco">HD externo</button><button type="button" data-tipo="rede">Pasta da rede</button></div>
+  <div id="b-disco"></div>
+  <div id="b-rede"><label for="b-pasta">Pasta</label><input id="b-pasta" autocomplete="off" spellcheck="false" placeholder="\\192.168.1.10\Backup">
+  <label for="b-usuario">Usuário do Windows</label><input id="b-usuario" autocomplete="off" autocapitalize="none" spellcheck="false" data-bwignore>
+  <label for="b-senha">Senha</label><input id="b-senha" type="password" autocomplete="new-password" data-bwignore></div>
+  <p class="sem" id="b-erro" role="alert"></p>
+  <div class="fim"><button type="button" id="b-fora">Desligar</button><button class="go" id="b-ok">Ativar</button></div></form></dialog>
 
 <dialog id="d-hist"><form method="dialog"><header><h2>Histórico</h2><button class="ic" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
   <div id="h-l"></div></form></dialog>
@@ -699,7 +710,7 @@ const usuarios = [['Gustavo', 'administrator'], ['Ana', 'agent'], ['Bruno', 'age
 const ETS = [['novo-cliente', 'Novo cliente', '#64c4ff'], ['novo-pedido', 'Novo pedido', '#ffd429'], ['pagamento-pendente', 'Pagamento pendente', '#ff9dff'], ['pago', 'Pago', '#6d7cce'], ['pedido-finalizado', 'Pedido finalizado', '#55ccb3']].map(([title, description, color], id) => ({ id: id + 1, title, description, color }));
 const DE = [['novo-pedido'], ['novo-cliente'], [], ['novo-pedido'], ['pedido-finalizado'], [], ['novo-pedido', 'pagamento-pendente'], [], ['pagamento-pendente'], ['pago']];
 const contatos = [], conversas = [], ouvintes = new Set();
-const registros = [];
+const registros = [], copiaEx = { em: agora() - 3600 * 14, fora: 'nao', copiando: false, onde: {} };
 let agenda = null; // contatos do celular, montados depois dos clientes
 const rapidas = [['pix', 'Nossa chave Pix é o CNPJ da empresa. Assim que pagar, envie o comprovante por aqui.'], ['horario', 'Atendemos de segunda a sexta, das 8h às 18h, e no sábado até o meio-dia.'], ['entrega', 'Seu pedido sai na próxima rota. Avisamos quando o caminhão estiver a caminho.']].map(([short_code, content], id) => ({ id: id + 1, short_code, content }));
 const caixa = { id: 1, name: 'WhatsApp da empresa', phone_number: '+557455500100', provider_connection: { connection: 'open' } };
@@ -789,7 +800,18 @@ async function api(metodo, rota, corpo) {
     if (metodo === 'PATCH') return Object.assign(rapidas.find(r => r.id === id), corpo.canned_response);
     const r = { id: seq++, ...corpo.canned_response }; rapidas.push(r); return r;
   }
-  if (p[0] === 'copia') return { em: agora() - 3600 * 14, certo: true, fora: 'sim' };
+  if (p[0] === 'copia') {
+    if (metodo === 'POST') {
+      const ruim = corpo.acao === 'rede' && !/^\\\\[^\\]+\\.+/.test(corpo.pasta);
+      Object.assign(copiaEx, { pedido: ruim ? { estado: 'erro', erro: 'Endereço inválido. Use o formato \\\\192.168.1.10\\Backup' } : corpo.acao === 'listar' ? { estado: 'pronto', discos: [{ uuid: 'A1', rotulo: 'Backup', tamanho: '931,5G', formato: 'exfat' }, { uuid: 'B2', rotulo: '', tamanho: '57,3G', formato: 'vfat' }], ...copiaEx.onde } : { estado: corpo.acao === 'desligar' ? 'pronto' : 'copiando' } });
+      if (!ruim && corpo.acao !== 'listar') {
+        copiaEx.onde = corpo.acao === 'disco' ? { disco: corpo.uuid } : corpo.acao === 'rede' ? { pasta: corpo.pasta, usuario: corpo.usuario } : {};
+        if (corpo.acao === 'desligar') copiaEx.fora = 'nao'; else { copiaEx.copiando = true; setTimeout(() => Object.assign(copiaEx, { copiando: false, fora: 'sim', em: agora() }), 2500); }
+      }
+      return { id: '1' };
+    }
+    return p[1] ? copia(copiaEx.pedido) : { em: copiaEx.em, certo: true, fora: copiaEx.fora, copiando: copiaEx.copiando };
+  }
   if (p[0] === 'agenda') {
     agenda ??= [
       ...contatos.slice(0, 6).map((c, i) => ({ telefone: c.phone_number, nome: c.name, ...(i === 3 ? { no_celular: false, nome_crm: c.name, crm_por: 'Ana', crm_em: agora() - 4e5 } : { no_celular: i !== 5, nome_celular: i === 1 ? `${c.name} Compras` : c.name, celular_em: agora() - 9e5 }) })),
@@ -991,6 +1013,7 @@ const BT = {
   lapis: '<path d="M4 20l1-4L16 5l3 3L8 19zM13.500 7.500l3 3"/>',
   lixo: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   volta: '<path d="M4 9h10a6 6 0 0 1 0 12H9M8 5 4 9l4 4"/>',
+  busca: '<circle cx="11" cy="11" r="7"/><path d="m16.500 16.500 4 4"/>',
   tempo: '<path d="M4 12a8 8 0 1 0 2.500-5.800L4 8.500M4 4v4.500h4.500M12 8v4.500l3 2"/>',
   chave: '<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/>',
 };
@@ -1565,9 +1588,57 @@ const LIG = { open: 'Conectado', connecting: 'Conectando', close: 'Desconectado'
 // Cópia diária: verde, feita e guardada também fora do servidor. Amarelo, só no servidor.
 // Vermelho, falhou, a de fora falhou ou passou mais de um dia sem nenhuma.
 function copia(c) {
+  if (c.copiando) return '<span><i class="luz meia"></i>Copiando…</span>';
   const velha = !c.em || Date.now() / 1000 - c.em > 26 * 3600;
   const [luz, diz] = !c.em ? ['', 'Nenhuma ainda'] : !c.certo ? ['', 'Falhou'] : c.fora === 'falhou' ? ['', 'A cópia externa falhou'] : velha ? ['', 'Atrasada'] : c.fora === 'nao' ? ['meia', 'Só no servidor'] : ['on', ''];
   return `<span><i class="luz ${luz}"></i>${[diz, c.em && `${dia(c.em * 1000)} ${hora(c.em * 1000)}`].filter(Boolean).join(', ')}</span>`;
+}
+// O CRM não alcança os discos: deixa o pedido, e o servidor responde em alguns segundos.
+async function pedirCopia(corpo) {
+  const { id } = await api('POST', 'copia', corpo);
+  for (;;) {
+    await new Promise(r => setTimeout(r, 700));
+    const r = await api('GET', `copia/${id}`);
+    if (r.estado === 'erro') throw new Error(r.erro);
+    if (r.estado === 'pronto' || r.estado === 'copiando') return r;
+  }
+}
+async function acompanharCopia() {
+  clearTimeout(S.relCopia); if (!S.eu || S.tela !== 'config') return;
+  const antes = JSON.stringify(S.copia); S.copia = await api('GET', 'copia').catch(() => S.copia);
+  if (JSON.stringify(S.copia) !== antes) config();
+  if (S.copia?.copiando) S.relCopia = setTimeout(acompanharCopia, 3000);
+}
+function abrirCopia() {
+  let tipo = 'disco', r = null;
+  const ocupar = v => { ['b-ok', 'b-fora'].forEach(k => { $(k).disabled = v; }); $('b-ok').textContent = v ? 'Testando…' : 'Ativar'; };
+  const ver = () => {
+    document.querySelectorAll('#b-tipo button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tipo === tipo));
+    $('b-disco').hidden = tipo !== 'disco'; $('b-rede').hidden = tipo !== 'rede'; $('b-fora').hidden = !(r?.disco || r?.pasta);
+    $('b-ok').disabled = !r || (tipo === 'disco' && !r.discos.length);
+  };
+  const procurar = async () => {
+    r = null; $('b-erro').textContent = ''; $('b-disco').innerHTML = '<p class="vazio">Procurando…</p>'; ver();
+    try { r = await pedirCopia({ acao: 'listar' }); } catch (x) { $('b-disco').innerHTML = ''; $('b-erro').textContent = x.message; return; }
+    $('b-disco').innerHTML = r.discos.map((d, i) => `<label class="marca disco"><input type="radio" name="disco" value="${esc(d.uuid)}"${d.uuid === r.disco || (!r.disco && !i) ? ' checked' : ''}><span><b>${esc(d.rotulo || 'Disco')}</b><span class="pv">${esc(d.tamanho.replace(/([MGT])$/, ' $1B'))}</span></span></label>`).join('') || `<p class="vazio">Nenhum disco ligado ao servidor</p>`;
+    $('b-disco').insertAdjacentHTML('beforeend', bt('busca', 'Procurar de novo', 'type="button" data-procurar'));
+    if (r.pasta) { tipo = 'rede'; $('b-pasta').value = r.pasta; $('b-usuario').value = r.usuario; }
+    ver();
+  };
+  const mandar = async corpo => {
+    $('b-erro').textContent = ''; ocupar(true);
+    try { await pedirCopia(corpo); $('d-copia').close(); avisar(corpo.acao === 'desligar' ? 'Cópia externa desligada' : 'Cópia externa ativada'); acompanharCopia(); } catch (x) { $('b-erro').textContent = x.message; } finally { $('b-senha').value = ''; ocupar(false); }
+  };
+  $('b-tipo').onclick = e => { const t = e.target.closest('[data-tipo]'); if (t) { tipo = t.dataset.tipo; ver(); } };
+  $('b-disco').onclick = e => { if (e.target.closest('[data-procurar]')) procurar(); };
+  $('b-fora').onclick = () => mandar({ acao: 'desligar' });
+  $('d-copia').querySelector('form').onsubmit = e => {
+    e.preventDefault();
+    if (tipo === 'disco') return mandar({ acao: 'disco', uuid: document.querySelector('#b-disco input:checked').value });
+    if (!$('b-pasta').value.trim() || !$('b-usuario').value.trim() || !$('b-senha').value) { $('b-erro').textContent = 'Preencha a pasta, o usuário e a senha.'; return; }
+    mandar({ acao: 'rede', pasta: $('b-pasta').value.trim(), usuario: $('b-usuario').value.trim(), senha: $('b-senha').value });
+  };
+  $('d-copia').querySelector('form').reset(); ocupar(false); $('d-copia').showModal(); procurar();
 }
 // Alerta de espera: minutos até o tempo do cliente ficar vermelho.
 // Notificações: aviso do sistema quando o CRM não está à frente.
@@ -1582,7 +1653,7 @@ function config() {
   }).join('') || linha('WhatsApp', '', '<button class="go" data-liga="">Conectar</button>');
   const abertas = [...S.cs.values()].filter(c => c.aberta);
   $('config').innerHTML = `<h1>Configurações</h1><section>${zaps}
-  ${adm && S.copia ? linha('Cópia diária', copia(S.copia)) : ''}
+  ${adm && S.copia ? linha('Cópia diária', copia(S.copia), S.copia.copiando ? '' : '<button data-copia>Configurar</button>') : ''}
   ${op('Alerta de espera', `<span class="min"><input type="number" id="limite" min="1" max="600" value="${S.limite}"> min</span>`)}
   ${op('Tema', `<select id="tema">${Object.entries({ '': 'Automático', light: 'Claro', dark: 'Escuro' }).map(([k, v]) => `<option value="${k}"${k === guardado('crm_tema', '') ? ' selected' : ''}>${v}</option>`).join('')}</select>`)}
   ${op('Notificações', `<input type="checkbox" id="avisa" ${S.avisa && globalThis.Notification?.permission === 'granted' ? 'checked' : ''}>`)}
@@ -1754,7 +1825,7 @@ $('entrar').querySelector('form').onsubmit = async e => {
 $('rail').onclick = async e => {
   const t = e.target.closest('[data-tela]')?.dataset.tela; if (!t) return;
   S.tela = t; $('conversas').classList.remove('aberta'); desenhar();
-  if (t === 'config') { config(); await tentar(async () => { await carregarAtendentes(); await carregarCaixas(); await carregarEtiquetas(); await carregarRapidas(); if (admin()) S.copia = await api('GET', 'copia'); }); if (S.tela === 'config') config(); }
+  if (t === 'config') { config(); await tentar(async () => { await carregarAtendentes(); await carregarCaixas(); await carregarEtiquetas(); await carregarRapidas(); if (admin()) S.copia = await api('GET', 'copia'); }); if (S.tela === 'config') config(); if (S.copia?.copiando) acompanharCopia(); }
   if (t === 'midias') carregarMidias(S.mid.tipo);
   if (t === 'contatos') carregarContatos();
 };
@@ -1787,6 +1858,7 @@ $('config').onclick = e => {
   if ('novo' in b.dataset) { $('d-at').querySelector('form').reset(); $('a-erro').textContent = ''; $('d-at').showModal(); }
   if (b.dataset.senha) confirmar('Nova senha', `${g.name} sai do CRM e entra com a senha nova.`, 'Gerar senha', async () => { const r = await api('PUT', `atendentes/${g.id}`); setTimeout(credencial, 0, r); });
   if (b.dataset.tira) confirmar('Remover atendente', `${g.name} perde o acesso, e as conversas dele ficam sem atendimento.`, 'Remover', async () => { await api('DELETE', `atendentes/${g.id}`); await carregarAtendentes(); });
+  if ('copia' in b.dataset) abrirCopia();
   if ('liga' in b.dataset) conectar();
   if (b.dataset.desliga) confirmar('Desconectar o WhatsApp', 'O CRM para de receber mensagens até ler um novo QR Code.', 'Desconectar', async () => { await api('POST', `inboxes/${b.dataset.desliga}/disconnect_channel_provider`); await carregarCaixas(); });
 };

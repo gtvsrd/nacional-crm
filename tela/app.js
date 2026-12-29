@@ -71,6 +71,7 @@ const BT = {
   lapis: '<path d="M4 20l1-4L16 5l3 3L8 19zM13.500 7.500l3 3"/>',
   lixo: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   volta: '<path d="M4 9h10a6 6 0 0 1 0 12H9M8 5 4 9l4 4"/>',
+  busca: '<circle cx="11" cy="11" r="7"/><path d="m16.500 16.500 4 4"/>',
   tempo: '<path d="M4 12a8 8 0 1 0 2.500-5.800L4 8.500M4 4v4.500h4.500M12 8v4.500l3 2"/>',
   chave: '<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/>',
 };
@@ -645,9 +646,57 @@ const LIG = { open: 'Conectado', connecting: 'Conectando', close: 'Desconectado'
 // Cópia diária: verde, feita e guardada também fora do servidor. Amarelo, só no servidor.
 // Vermelho, falhou, a de fora falhou ou passou mais de um dia sem nenhuma.
 function copia(c) {
+  if (c.copiando) return '<span><i class="luz meia"></i>Copiando…</span>';
   const velha = !c.em || Date.now() / 1000 - c.em > 26 * 3600;
   const [luz, diz] = !c.em ? ['', 'Nenhuma ainda'] : !c.certo ? ['', 'Falhou'] : c.fora === 'falhou' ? ['', 'A cópia externa falhou'] : velha ? ['', 'Atrasada'] : c.fora === 'nao' ? ['meia', 'Só no servidor'] : ['on', ''];
   return `<span><i class="luz ${luz}"></i>${[diz, c.em && `${dia(c.em * 1000)} ${hora(c.em * 1000)}`].filter(Boolean).join(', ')}</span>`;
+}
+// O CRM não alcança os discos: deixa o pedido, e o servidor responde em alguns segundos.
+async function pedirCopia(corpo) {
+  const { id } = await api('POST', 'copia', corpo);
+  for (;;) {
+    await new Promise(r => setTimeout(r, 700));
+    const r = await api('GET', `copia/${id}`);
+    if (r.estado === 'erro') throw new Error(r.erro);
+    if (r.estado === 'pronto' || r.estado === 'copiando') return r;
+  }
+}
+async function acompanharCopia() {
+  clearTimeout(S.relCopia); if (!S.eu || S.tela !== 'config') return;
+  const antes = JSON.stringify(S.copia); S.copia = await api('GET', 'copia').catch(() => S.copia);
+  if (JSON.stringify(S.copia) !== antes) config();
+  if (S.copia?.copiando) S.relCopia = setTimeout(acompanharCopia, 3000);
+}
+function abrirCopia() {
+  let tipo = 'disco', r = null;
+  const ocupar = v => { ['b-ok', 'b-fora'].forEach(k => { $(k).disabled = v; }); $('b-ok').textContent = v ? 'Testando…' : 'Ativar'; };
+  const ver = () => {
+    document.querySelectorAll('#b-tipo button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tipo === tipo));
+    $('b-disco').hidden = tipo !== 'disco'; $('b-rede').hidden = tipo !== 'rede'; $('b-fora').hidden = !(r?.disco || r?.pasta);
+    $('b-ok').disabled = !r || (tipo === 'disco' && !r.discos.length);
+  };
+  const procurar = async () => {
+    r = null; $('b-erro').textContent = ''; $('b-disco').innerHTML = '<p class="vazio">Procurando…</p>'; ver();
+    try { r = await pedirCopia({ acao: 'listar' }); } catch (x) { $('b-disco').innerHTML = ''; $('b-erro').textContent = x.message; return; }
+    $('b-disco').innerHTML = r.discos.map((d, i) => `<label class="marca disco"><input type="radio" name="disco" value="${esc(d.uuid)}"${d.uuid === r.disco || (!r.disco && !i) ? ' checked' : ''}><span><b>${esc(d.rotulo || 'Disco')}</b><span class="pv">${esc(d.tamanho.replace(/([MGT])$/, ' $1B'))}</span></span></label>`).join('') || `<p class="vazio">Nenhum disco ligado ao servidor</p>`;
+    $('b-disco').insertAdjacentHTML('beforeend', bt('busca', 'Procurar de novo', 'type="button" data-procurar'));
+    if (r.pasta) { tipo = 'rede'; $('b-pasta').value = r.pasta; $('b-usuario').value = r.usuario; }
+    ver();
+  };
+  const mandar = async corpo => {
+    $('b-erro').textContent = ''; ocupar(true);
+    try { await pedirCopia(corpo); $('d-copia').close(); avisar(corpo.acao === 'desligar' ? 'Cópia externa desligada' : 'Cópia externa ativada'); acompanharCopia(); } catch (x) { $('b-erro').textContent = x.message; } finally { $('b-senha').value = ''; ocupar(false); }
+  };
+  $('b-tipo').onclick = e => { const t = e.target.closest('[data-tipo]'); if (t) { tipo = t.dataset.tipo; ver(); } };
+  $('b-disco').onclick = e => { if (e.target.closest('[data-procurar]')) procurar(); };
+  $('b-fora').onclick = () => mandar({ acao: 'desligar' });
+  $('d-copia').querySelector('form').onsubmit = e => {
+    e.preventDefault();
+    if (tipo === 'disco') return mandar({ acao: 'disco', uuid: document.querySelector('#b-disco input:checked').value });
+    if (!$('b-pasta').value.trim() || !$('b-usuario').value.trim() || !$('b-senha').value) { $('b-erro').textContent = 'Preencha a pasta, o usuário e a senha.'; return; }
+    mandar({ acao: 'rede', pasta: $('b-pasta').value.trim(), usuario: $('b-usuario').value.trim(), senha: $('b-senha').value });
+  };
+  $('d-copia').querySelector('form').reset(); ocupar(false); $('d-copia').showModal(); procurar();
 }
 // Alerta de espera: minutos até o tempo do cliente ficar vermelho.
 // Notificações: aviso do sistema quando o CRM não está à frente.
@@ -662,7 +711,7 @@ function config() {
   }).join('') || linha('WhatsApp', '', '<button class="go" data-liga="">Conectar</button>');
   const abertas = [...S.cs.values()].filter(c => c.aberta);
   $('config').innerHTML = `<h1>Configurações</h1><section>${zaps}
-  ${adm && S.copia ? linha('Cópia diária', copia(S.copia)) : ''}
+  ${adm && S.copia ? linha('Cópia diária', copia(S.copia), S.copia.copiando ? '' : '<button data-copia>Configurar</button>') : ''}
   ${op('Alerta de espera', `<span class="min"><input type="number" id="limite" min="1" max="600" value="${S.limite}"> min</span>`)}
   ${op('Tema', `<select id="tema">${Object.entries({ '': 'Automático', light: 'Claro', dark: 'Escuro' }).map(([k, v]) => `<option value="${k}"${k === guardado('crm_tema', '') ? ' selected' : ''}>${v}</option>`).join('')}</select>`)}
   ${op('Notificações', `<input type="checkbox" id="avisa" ${S.avisa && globalThis.Notification?.permission === 'granted' ? 'checked' : ''}>`)}
@@ -834,7 +883,7 @@ $('entrar').querySelector('form').onsubmit = async e => {
 $('rail').onclick = async e => {
   const t = e.target.closest('[data-tela]')?.dataset.tela; if (!t) return;
   S.tela = t; $('conversas').classList.remove('aberta'); desenhar();
-  if (t === 'config') { config(); await tentar(async () => { await carregarAtendentes(); await carregarCaixas(); await carregarEtiquetas(); await carregarRapidas(); if (admin()) S.copia = await api('GET', 'copia'); }); if (S.tela === 'config') config(); }
+  if (t === 'config') { config(); await tentar(async () => { await carregarAtendentes(); await carregarCaixas(); await carregarEtiquetas(); await carregarRapidas(); if (admin()) S.copia = await api('GET', 'copia'); }); if (S.tela === 'config') config(); if (S.copia?.copiando) acompanharCopia(); }
   if (t === 'midias') carregarMidias(S.mid.tipo);
   if (t === 'contatos') carregarContatos();
 };
@@ -867,6 +916,7 @@ $('config').onclick = e => {
   if ('novo' in b.dataset) { $('d-at').querySelector('form').reset(); $('a-erro').textContent = ''; $('d-at').showModal(); }
   if (b.dataset.senha) confirmar('Nova senha', `${g.name} sai do CRM e entra com a senha nova.`, 'Gerar senha', async () => { const r = await api('PUT', `atendentes/${g.id}`); setTimeout(credencial, 0, r); });
   if (b.dataset.tira) confirmar('Remover atendente', `${g.name} perde o acesso, e as conversas dele ficam sem atendimento.`, 'Remover', async () => { await api('DELETE', `atendentes/${g.id}`); await carregarAtendentes(); });
+  if ('copia' in b.dataset) abrirCopia();
   if ('liga' in b.dataset) conectar();
   if (b.dataset.desliga) confirmar('Desconectar o WhatsApp', 'O CRM para de receber mensagens até ler um novo QR Code.', 'Desconectar', async () => { await api('POST', `inboxes/${b.dataset.desliga}/disconnect_channel_provider`); await carregarCaixas(); });
 };
