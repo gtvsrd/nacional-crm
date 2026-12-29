@@ -111,7 +111,7 @@ const atualizar = id => { clearTimeout(fila[id]); fila[id] = setTimeout(() => { 
 function lista() {
   const todas = [...S.cs.values()], q = $('busca').value.trim().toLowerCase(), so = q.replace(/\D/g, '');
   $('qual').textContent = q ? 'Resultado da busca' : F[S.filtro][0];
-  pintar($('filtros'), Object.entries(F).map(([k, [r, f]]) => { const n = k === 'fim' ? '' : todas.filter(f).length; return `<button data-f="${k}" title="${r}" aria-label="${r}${n === '' ? '' : `, ${n}`}" aria-pressed="${!q && S.filtro === k}"><svg viewBox="0 0 24 24">${ICONE[k]}</svg>${n === '' ? '' : `<span>${n}</span>`}</button>`; }).join(''));
+  pintar($('filtros'), Object.entries(F).map(([k, [r, f]]) => { const n = k === 'fim' ? '' : todas.filter(f).length; return `<button data-f="${k}" title="${r}" aria-label="${r}${n === '' ? '' : `, ${n}`}" aria-pressed="${!q && S.filtro === k}"><svg viewBox="0 0 24 24">${ICONE[k]}</svg>${n === '' ? '' : `<span class="${n ? k : 'zero'}">${n}</span>`}</button>`; }).join(''));
   const r = q ? todas.filter(c => c.nome.toLowerCase().includes(q) || (so.length > 2 && c.tel.includes(so)) || S.achados?.has(c.id)) : todas.filter(c => F[S.filtro][1](c) && (!S.et || c.et.includes(S.et)));
   if (S.et && !S.ets.some(e => e.title === S.et)) S.et = '';
   $('f-et').hidden = !S.ets.length;

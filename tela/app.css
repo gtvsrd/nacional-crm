@@ -188,7 +188,16 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
 #midias audio{height:40px;width:min(280px,100%)}#midias .li .ir{width:auto;flex:0 1 220px;margin:0}#midias .li>.doc,#midias .li>audio{flex:1}
 .rap{white-space:pre-wrap;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
-/* Filtros da lista: ícone e quantidade; o nome do escolhido fica sob o título */
-.tit h1 small{display:block;font-size:14px;font-weight:500;color:var(--mute);line-height:1.3}
-.filtros{overflow:visible;gap:4px}.filtros button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 4px}.filtros svg{width:20px;height:20px;flex:none}
-.left{container-type:inline-size}@container(max-width:290px){.filtros button{font-size:13px;gap:3px;padding:0 1px}.filtros svg{width:16px;height:16px}}
+/* Filtros da lista: ícone e quantidade. O escolhido abre a borda de baixo e se une à faixa com o nome dele. */
+.left{container-type:inline-size}
+.filtros{overflow:visible;gap:4px;padding:2px 12px 0;position:relative;z-index:1}
+.filtros button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 2px 5px;height:44px;border-radius:10px 10px 0 0;border-color:transparent;color:var(--mute)}
+.filtros button:focus-visible{outline-offset:-3px}
+.filtros svg{width:20px;height:20px;flex:none}
+.filtros [aria-pressed=true],.filtros [aria-pressed=true]:hover{background:var(--sel);border-color:var(--blue) var(--blue) transparent;color:var(--link);margin-bottom:-1px;height:45px;background-clip:border-box}
+.filtros [aria-pressed=true]{border-bottom:0}
+#qual{flex:none;margin:0 12px 10px;padding:5px 12px;border:1px solid var(--blue);border-radius:10px;background:var(--sel);color:var(--link);font-size:14px;font-weight:600;text-align:center;line-height:1.35}
+.filtros:has(button:first-child[aria-pressed=true])+#qual{border-top-left-radius:0}.filtros:has(button:last-child[aria-pressed=true])+#qual{border-top-right-radius:0}
+.filtros span{min-width:20px;height:20px;padding:0 5px;border-radius:10px;font-size:12.5px;font-weight:700;line-height:20px;text-align:center;background:#1456d9;color:#fff}
+.filtros .sem{background:#d02a1e;color:#fff}.filtros .esp{background:#ffb020;color:#2b1a00}.filtros .zero{background:var(--line);color:var(--mute)}
+@container(max-width:290px){.filtros button{gap:2px}.filtros svg{width:16px;height:16px}.filtros span{min-width:17px;padding:0 3px;font-size:11.5px;height:18px;line-height:18px}.filtros{gap:1px}}
