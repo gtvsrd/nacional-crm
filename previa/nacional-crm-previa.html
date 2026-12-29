@@ -16,7 +16,7 @@ button:hover{background:var(--soft)}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 /* Nos campos, a própria borda muda de cor. */
 :is(input:not([type=checkbox]),textarea,select):focus{outline:0;border-color:var(--blue)!important}
-svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+svg:where(:not(.bola)){width:22px;height:22px}svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
 .ic{border:0;width:44px;height:44px;padding:11px;flex:none}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -199,7 +199,7 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
 .filtros button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 2px 5px;height:44px;border-radius:10px 10px 0 0;border-color:transparent;color:var(--mute)}
 .filtros button:focus-visible{outline-offset:-3px}
 /* A quantidade fica no canto superior direito do ícone e cresce para a direita. */
-.filtros i{position:relative;display:block;font-style:normal;flex:none;margin-top:5px}.filtros svg{width:28px;height:28px;stroke-width:1.8}
+.filtros i{position:relative;display:block;font-style:normal;flex:none;margin-top:5px}.filtros i>svg:first-child{width:28px;height:28px;stroke-width:1.8}
 .filtros [aria-pressed=true],.filtros [aria-pressed=true]:hover{background:var(--sel);border-color:var(--blue) var(--blue) transparent;color:var(--link);margin-bottom:-1px;height:45px;background-clip:border-box}
 .filtros [aria-pressed=true]{border-bottom:0;position:relative;z-index:1}
 /* Curvas que ligam a aba à faixa. A primeira e a última encostam na ponta, então só têm um lado. */
@@ -207,10 +207,10 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
 .filtros [aria-pressed=true]::before{--c:0;left:-10px}.filtros [aria-pressed=true]::after{--c:100%;right:-10px}
 #qual{flex:none;margin:0 12px 10px;padding:5px 12px;border:1px solid var(--blue);border-radius:10px;background:var(--sel);color:var(--link);font-size:14px;font-weight:600;text-align:center;line-height:1.35}
 .filtros:has(button:first-child[aria-pressed=true])+#qual{border-top-left-radius:0}.filtros:has(button:last-child[aria-pressed=true])+#qual{border-top-right-radius:0}
-.filtros span{position:absolute;left:17px;top:-6px;display:flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:8px;font-size:11px;font-weight:700;line-height:1;text-box:trim-both cap alphabetic;font-variant-numeric:tabular-nums;background:#ffb020;color:#2b1a00;box-shadow:0 0 0 2px var(--bg)}
-.filtros [aria-pressed=true] span{box-shadow:0 0 0 2px var(--sel)}
-.filtros .zero{background:var(--line);color:var(--mute)}
-@container(max-width:290px){.filtros{gap:1px}.filtros i{margin-right:10px}.filtros button:last-child i{margin-right:0}.filtros svg{width:24px;height:24px}.filtros span{left:14px;min-width:15px;height:15px;padding:0 3px;font-size:10px}}
+.bola{display:block;flex:none;overflow:visible;stroke:none;font-weight:700}.bola rect{fill:#ffb020}.bola text{fill:#2b1a00;stroke:none;text-rendering:geometricPrecision}
+.bola.nl rect{fill:var(--blue)}.bola.nl text{fill:#fff}.bola.zero rect{fill:var(--line)}.bola.zero text{fill:var(--mute)}
+.filtros .bola{position:absolute;left:17px;top:-6px}.filtros .bola rect{stroke:var(--bg);stroke-width:4px;paint-order:stroke}.filtros [aria-pressed=true] .bola rect{stroke:var(--sel)}
+@container(max-width:290px){.filtros{gap:1px}.filtros i{margin-right:10px}.filtros button:last-child i{margin-right:0}.filtros i>svg:first-child{width:24px;height:24px}.filtros .bola{left:13px}}
 
 /* Contatos */
 #contatos .topo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}#contatos .topo h1{margin:0}#contatos .topo .bts{display:flex;gap:6px;flex-wrap:wrap}
@@ -232,7 +232,7 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
   <p id="e-erro" role="alert"></p>
   <div class="fim"><button class="go" id="e-ok">Entrar</button></div>
 </form>
-<footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.2.1 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
+<footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.2.2 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
   <a href="https://github.com/gtvsrd" target="_blank" rel="noopener" title="Abrir o perfil no GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>github.com/gtvsrd</a></footer>
 </section>
 
@@ -281,7 +281,7 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
   <main id="midias" class="pag" hidden></main>
   <main id="painel" class="pag" hidden></main>
   <main id="config" class="pag" hidden></main>
-  <footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.2.1 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
+  <footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.2.2 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
   <a href="https://github.com/gtvsrd" target="_blank" rel="noopener" title="Abrir o perfil no GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>github.com/gtvsrd</a></footer>
 <div class="rod">Prévia com dados fictícios. Nada é enviado. <label>Usar como <select id="pv-quem"></select></label><button id="pv-msg">Simular mensagem</button><button id="pv-colega">Colega assume</button><button id="pv-et">Etiquetar no celular</button><button id="pv-queda">Derrubar servidor</button></div>
 </div>
@@ -944,6 +944,20 @@ const ACAO = {
   Reabrir: '<path d="M4 12a8 8 0 1 0 2.500-5.800L4 8.500M4 4v4.500h4.500"/>',
 };
 const acao = (a, nome, forte) => `<button${forte ? ' class="go"' : ''} data-a="${a}" title="${nome}" aria-label="${nome}"><svg viewBox="0 0 24 24">${ACAO[nome]}</svg></button>`;
+// Bolinha com número. A posição sai da medida do desenho dos algarismos, porque cada fonte sobra de um jeito em volta deles.
+const regua = document.createElement('canvas').getContext('2d'), bolas = new Map();
+function quantia(n, alt, corpo, classe) {
+  const t = String(n), k = `${t}/${alt}`;
+  if (!bolas.has(k)) {
+    // Medido 20 vezes maior, porque em letra pequena o navegador arredonda. A altura vem do 7, que não tem curva em cima nem embaixo.
+    regua.font = `700 ${corpo * 20}px ${getComputedStyle(document.body).fontFamily}`;
+    const m = regua.measureText(t), e = m.actualBoundingBoxLeft / 20, d = m.actualBoundingBoxRight / 20, l = Math.max(alt, 2 * Math.ceil((e + d + alt / 2) / 2));
+    // O 1 sozinho tem o peso todo na haste da direita; um pouco à esquerda, ele parece no meio.
+    bolas.set(k, { l, x: (l / 2 - (d - e) / 2 - (t === '1' ? corpo * .04 : 0)).toFixed(2), y: Math.round(alt / 2 + regua.measureText('7').actualBoundingBoxAscent / 40) });
+  }
+  const b = bolas.get(k);
+  return `<svg class="bola ${classe}" width="${b.l}" height="${alt}" viewBox="0 0 ${b.l} ${alt}"><rect width="${b.l}" height="${alt}" rx="${alt / 2}"/><text x="${b.x}" y="${b.y}" font-size="${corpo}">${t}</text></svg>`;
+}
 const F = {
   abertas: ['Abertas', c => c.aberta], sem: ['Sem atendimento', c => st(c) === 'sem'], minhas: ['Minhas', c => c.aberta && c.ag === S.eu.id],
   esp: ['Aguardando resposta', c => st(c) === 'esp'], fim: ['Encerradas', c => !c.aberta],
@@ -1001,7 +1015,7 @@ const atualizar = id => { clearTimeout(fila[id]); fila[id] = setTimeout(() => { 
 function lista() {
   const todas = [...S.cs.values()], q = $('busca').value.trim().toLowerCase(), so = q.replace(/\D/g, '');
   $('qual').textContent = q ? 'Resultado da busca' : F[S.filtro][0];
-  pintar($('filtros'), Object.entries(F).map(([k, [r, f]]) => { const n = k === 'fim' ? '' : todas.filter(f).length; return `<button data-f="${k}" title="${r}" aria-label="${r}${n === '' ? '' : `, ${n}`}" aria-pressed="${!q && S.filtro === k}"><i><svg viewBox="0 0 24 24">${ICONE[k]}</svg>${n === '' ? '' : `<span${n ? '' : ' class="zero"'}>${n}</span>`}</i></button>`; }).join(''));
+  pintar($('filtros'), Object.entries(F).map(([k, [r, f]]) => { const n = k === 'fim' ? '' : todas.filter(f).length; return `<button data-f="${k}" title="${r}" aria-label="${r}${n === '' ? '' : `, ${n}`}" aria-pressed="${!q && S.filtro === k}"><i><svg viewBox="0 0 24 24">${ICONE[k]}</svg>${n === '' ? '' : quantia(n, 16, 11, n ? '' : 'zero')}</i></button>`; }).join(''));
   const r = q ? todas.filter(c => c.nome.toLowerCase().includes(q) || (so.length > 2 && c.tel.includes(so)) || S.achados?.has(c.id)) : todas.filter(c => F[S.filtro][1](c) && (!S.et || c.et.includes(S.et)));
   if (S.et && !S.ets.some(e => e.title === S.et)) S.et = '';
   $('f-et').hidden = !S.ets.length;
@@ -1009,7 +1023,7 @@ function lista() {
   r.sort((a, b) => !q && (S.filtro === 'sem' || S.filtro === 'esp') ? porEspera(a, b) : b.t - a.t);
   pintar($('lista'), r.slice(0, S.lim).map(c => {
     const m = c.ult, nossa = m && m.message_type !== 0;
-    return `<button class="conv" data-c="${c.id}" aria-current="${c.id === S.sel}">${av(c.nome, c.contato ?? 0, c.foto)}<div><div class="lin"><b>${esc(c.nome)}</b><span class="hr">${hoje(c.t) ? hora(c.t) : dia(c.t)}</span></div><div class="lin"><span class="pv">${m?.private ? 'Nota: ' : nossa && !m.sender ? 'Celular: ' : ''}${esc(previa(m))}</span>${c.novas && c.aberta ? `<span class="n">${c.novas}</span>` : ''}</div>${rot(c)}${etiquetas(c)}</div></button>`;
+    return `<button class="conv" data-c="${c.id}" aria-current="${c.id === S.sel}">${av(c.nome, c.contato ?? 0, c.foto)}<div><div class="lin"><b>${esc(c.nome)}</b><span class="hr">${hoje(c.t) ? hora(c.t) : dia(c.t)}</span></div><div class="lin"><span class="pv">${m?.private ? 'Nota: ' : nossa && !m.sender ? 'Celular: ' : ''}${esc(previa(m))}</span>${c.novas && c.aberta ? `${quantia(c.novas, 20, 13, 'nl')}` : ''}</div>${rot(c)}${etiquetas(c)}</div></button>`;
   }).join('') || `<p class="vazio">${S.pronto ? 'Nenhuma conversa aqui.' : 'Carregando…'}</p>`);
   S.total = r.length;
   const n = todas.filter(c => st(c) === 'sem' && c.espera).length;

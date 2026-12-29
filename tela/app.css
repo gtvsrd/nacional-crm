@@ -11,7 +11,7 @@ button:hover{background:var(--soft)}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 /* Nos campos, a própria borda muda de cor. */
 :is(input:not([type=checkbox]),textarea,select):focus{outline:0;border-color:var(--blue)!important}
-svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+svg:where(:not(.bola)){width:22px;height:22px}svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
 .ic{border:0;width:44px;height:44px;padding:11px;flex:none}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -194,7 +194,7 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
 .filtros button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 2px 5px;height:44px;border-radius:10px 10px 0 0;border-color:transparent;color:var(--mute)}
 .filtros button:focus-visible{outline-offset:-3px}
 /* A quantidade fica no canto superior direito do ícone e cresce para a direita. */
-.filtros i{position:relative;display:block;font-style:normal;flex:none;margin-top:5px}.filtros svg{width:28px;height:28px;stroke-width:1.8}
+.filtros i{position:relative;display:block;font-style:normal;flex:none;margin-top:5px}.filtros i>svg:first-child{width:28px;height:28px;stroke-width:1.8}
 .filtros [aria-pressed=true],.filtros [aria-pressed=true]:hover{background:var(--sel);border-color:var(--blue) var(--blue) transparent;color:var(--link);margin-bottom:-1px;height:45px;background-clip:border-box}
 .filtros [aria-pressed=true]{border-bottom:0;position:relative;z-index:1}
 /* Curvas que ligam a aba à faixa. A primeira e a última encostam na ponta, então só têm um lado. */
@@ -202,10 +202,10 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
 .filtros [aria-pressed=true]::before{--c:0;left:-10px}.filtros [aria-pressed=true]::after{--c:100%;right:-10px}
 #qual{flex:none;margin:0 12px 10px;padding:5px 12px;border:1px solid var(--blue);border-radius:10px;background:var(--sel);color:var(--link);font-size:14px;font-weight:600;text-align:center;line-height:1.35}
 .filtros:has(button:first-child[aria-pressed=true])+#qual{border-top-left-radius:0}.filtros:has(button:last-child[aria-pressed=true])+#qual{border-top-right-radius:0}
-.filtros span{position:absolute;left:17px;top:-6px;display:flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:8px;font-size:11px;font-weight:700;line-height:1;text-box:trim-both cap alphabetic;font-variant-numeric:tabular-nums;background:#ffb020;color:#2b1a00;box-shadow:0 0 0 2px var(--bg)}
-.filtros [aria-pressed=true] span{box-shadow:0 0 0 2px var(--sel)}
-.filtros .zero{background:var(--line);color:var(--mute)}
-@container(max-width:290px){.filtros{gap:1px}.filtros i{margin-right:10px}.filtros button:last-child i{margin-right:0}.filtros svg{width:24px;height:24px}.filtros span{left:14px;min-width:15px;height:15px;padding:0 3px;font-size:10px}}
+.bola{display:block;flex:none;overflow:visible;stroke:none;font-weight:700}.bola rect{fill:#ffb020}.bola text{fill:#2b1a00;stroke:none;text-rendering:geometricPrecision}
+.bola.nl rect{fill:var(--blue)}.bola.nl text{fill:#fff}.bola.zero rect{fill:var(--line)}.bola.zero text{fill:var(--mute)}
+.filtros .bola{position:absolute;left:17px;top:-6px}.filtros .bola rect{stroke:var(--bg);stroke-width:4px;paint-order:stroke}.filtros [aria-pressed=true] .bola rect{stroke:var(--sel)}
+@container(max-width:290px){.filtros{gap:1px}.filtros i{margin-right:10px}.filtros button:last-child i{margin-right:0}.filtros i>svg:first-child{width:24px;height:24px}.filtros .bola{left:13px}}
 
 /* Contatos */
 #contatos .topo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}#contatos .topo h1{margin:0}#contatos .topo .bts{display:flex;gap:6px;flex-wrap:wrap}
