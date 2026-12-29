@@ -79,7 +79,7 @@ svg:where(:not(.bola)){width:22px;height:22px}svg{fill:none;stroke:currentColor;
 .pag>*{max-width:1160px;margin-inline:auto}
 .pag h1{font-size:30px;line-height:1.1;margin:0 auto 14px}.barra{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px!important}.barra [aria-pressed=true]{background:var(--sel);border-color:var(--blue);color:var(--link)}
 .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 12px}.grade .foto{width:100%}.grade small{display:block;font-size:14px;color:var(--mute);margin-top:4px}.grade .larga{grid-column:1/-1;border-bottom:1px solid var(--line)}
-.op{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}.op span{color:var(--mute);font-size:15px}.op>*{grid-column:1}.op>:last-child{grid-column:2;grid-row:1/3}.op input[type=number]{width:90px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--soft);padding:0 10px}.op input[type=checkbox]{width:24px;height:24px;accent-color:var(--blue)}
+.op{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;border-bottom:1px solid var(--line);padding:8px 0}.op b{font-weight:600}.op div>span{display:flex;align-items:center;gap:7px;color:var(--mute);font-size:15px}.op input[type=number]{width:90px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--soft);padding:0 10px}.op input[type=checkbox]{width:24px;height:24px;accent-color:var(--blue)}
 #d-midia{width:min(620px,calc(100vw - 32px))}
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line);padding-bottom:18px}
 .nums strong{display:block;font-size:clamp(38px,7vw,60px);line-height:1;font-weight:700}.nums span{font-size:15px}
@@ -209,8 +209,22 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
 
 /* Contatos */
 #contatos .topo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}#contatos .topo h1{margin:0}#contatos .topo .bts{display:flex;gap:6px;flex-wrap:wrap}
-#contatos .busca{margin:14px 0 10px}#contatos .onde{display:block;font-size:14px;color:var(--mute)}
+#contatos .busca{margin:14px auto 10px}#contatos .onde{display:block;font-size:14px;color:var(--mute)}
 .selo{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:0 8px;font-size:12.5px;font-weight:600;line-height:20px;color:var(--mute);margin-left:6px;vertical-align:1px}.selo.cel{border-color:var(--blue);color:var(--link)}
 #contatos .bts .ic{border:1px solid var(--line);height:40px;padding:8px 10px}
 .salvo-em div{margin-bottom:4px}.salvo-em button{margin-top:4px;min-height:36px;font-size:14px}
 #tema{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--soft);padding:0 10px;width:190px;font:inherit;color:inherit;cursor:pointer}#tema option{background:var(--bg,Canvas);color:CanvasText}
+/* Menos texto: ícone, cor e posição dizem o que o dado é. */
+.sinal{display:inline-flex;align-items:center;gap:4px}.sinal svg{width:15px;height:15px;stroke-width:2.4}
+.tag{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.conv .lin{align-items:center}.conv .lin+.lin{margin-top:2px}
+.cores{display:flex;gap:4px;flex:none}.cores i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.pe{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px}
+#nenhuma{margin:auto}#nenhuma svg{width:72px;height:72px;stroke-width:1;opacity:.35}
+.bt{width:40px;height:40px;min-height:40px!important;padding:0;display:grid;place-items:center;flex:none}.bt svg{width:19px;height:19px}.bt.fora:hover{color:var(--red)}
+.li .abre .pv{display:block}.li>.bt{margin-left:4px}
+.num{display:flex;align-items:baseline;gap:10px;font-size:17px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:4px}.num strong{font-size:46px;line-height:1}
+.at .w b{font-weight:600}.chips span{color:var(--mute);margin-left:4px}.chips .sem,.chips .esp{border-color:var(--line);color:inherit}.chips .sem span{color:var(--red)}.chips .esp span{color:var(--amber)}
+.op .min{color:var(--mute);font-size:15px}.op .min input{margin-right:4px;color:var(--ink)}
+.luz{width:9px;height:9px;border-radius:50%;background:var(--red)}.luz.on{background:light-dark(#1b8a4b,#4cc27e)}
+#contato header{justify-content:flex-end}.salvo-em{display:flex;justify-content:center;align-items:center;gap:8px;margin:10px 0 16px}.salvo-em .selo{margin:0}.salvo-em .bt{margin:0;border:0}
+#contato .ets{justify-content:center;margin-bottom:16px}#contato #obs{margin-bottom:16px}

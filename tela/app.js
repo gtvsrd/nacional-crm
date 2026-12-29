@@ -65,6 +65,14 @@ const ACAO = {
   Encerrar: '<circle cx="12" cy="12" r="9"/><path d="m8 12.500 3 3 5.500-6"/>',
   Reabrir: '<path d="M4 12a8 8 0 1 0 2.500-5.800L4 8.500M4 4v4.500h4.500"/>',
 };
+// Botões das listas: só o ícone, com o nome na dica.
+const BT = {
+  mais: '<path d="M12 5v14M5 12h14"/>',
+  lapis: '<path d="M4 20l1-4L16 5l3 3L8 19zM13.500 7.500l3 3"/>',
+  lixo: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  chave: '<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/>',
+};
+const bt = (icone, nome, dado, cor = '') => `<button class="bt ${cor}" ${dado} title="${nome}" aria-label="${nome}"><svg viewBox="0 0 24 24">${BT[icone]}</svg></button>`;
 const acao = (a, nome, forte) => `<button${forte ? ' class="go"' : ''} data-a="${a}" title="${nome}" aria-label="${nome}"><svg viewBox="0 0 24 24">${ACAO[nome]}</svg></button>`;
 // Bolinha com número. A posição sai da medida do desenho dos algarismos, porque cada fonte sobra de um jeito em volta deles.
 const regua = document.createElement('canvas').getContext('2d'), bolas = new Map();
@@ -89,13 +97,21 @@ const F = {
 const corEt = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#99b6c1';
 const etiqueta = t => { const e = S.ets.find(x => x.title === t); return `<span class="et" style="--c:${corEt(e?.color)}">${esc(e?.description || t)}</span>`; };
 const etiquetas = c => c.et.length ? `<span class="ets">${c.et.map(etiqueta).join('')}</span>` : '';
+// Na lista, só a cor, como no WhatsApp Web; o nome aparece ao passar o mouse e no topo da conversa.
+const coresEt = c => c.et.length ? `<span class="cores">${c.et.map(t => { const e = S.ets.find(x => x.title === t), n = esc(e?.description || t); return `<i style="--c:${corEt(e?.color)}" title="${n}" aria-label="${n}" role="img"></i>`; }).join('')}</span>` : '';
 async function carregarEtiquetas() { S.ets = (await api('GET', 'labels')).payload; desenhar(); }
 const porEspera = (a, b) => (a.espera || 1e15) - (b.espera || 1e15);
+// Situação da conversa, com os mesmos ícones dos filtros. A frase inteira fica só na dica do mouse.
+//   pessoa com ! e tempo em vermelho: ninguém assumiu e o cliente espera
+//   pessoa com ! em cinza: ninguém assumiu, mas já responderam (pelo celular, por exemplo)
+//   nome, relógio e tempo em amarelo: o atendente deve resposta; em vermelho, passou do alerta de espera
+//   só o nome: respondida
+const sinal = (icone, cor, frase, tempo) => `<span class="sinal ${cor}" title="${frase}" aria-label="${frase}" role="img"><svg viewBox="0 0 24 24">${ICONE[icone]}</svg>${tempo ? dur(tempo) : ''}</span>`;
 const rot = c => {
   const s = st(c);
-  if (s === 'fim') return '<span class="tag">Encerrada</span>';
-  if (s === 'sem') return `<span class="tag sem">Sem atendimento${c.espera ? ` ${ha(c.espera)}` : ', já respondida'}</span>`;
-  return `<span class="tag ${s === 'esp' ? (tarde(c) ? 'sem' : 'esp') : ''}">${esc(agente(c.ag))}${s === 'esp' ? `, aguardando ${ha(c.espera)}` : ''}</span>`;
+  if (s === 'fim') return `<span class="tag">${sinal('fim', '', 'Encerrada')}</span>`;
+  if (s === 'sem') return `<span class="tag">${c.espera ? sinal('sem', 'sem', `Sem atendimento ${ha(c.espera)}`, c.espera) : sinal('sem', '', 'Sem atendimento, já respondida')}</span>`;
+  return `<span class="tag">${esc(agente(c.ag))}${s === 'esp' ? sinal('esp', tarde(c) ? 'sem' : 'esp', `Aguardando resposta ${ha(c.espera)}`, c.espera) : ''}</span>`;
 };
 const TIPO = { image: 'Foto', audio: 'Áudio', video: 'Vídeo', file: 'Documento', location: 'Localização', contact: 'Contato' };
 const previa = m => {
@@ -137,17 +153,17 @@ const atualizar = id => { clearTimeout(fila[id]); fila[id] = setTimeout(() => { 
 /* ---------- lista ---------- */
 function lista() {
   const todas = [...S.cs.values()], q = $('busca').value.trim().toLowerCase(), so = q.replace(/\D/g, '');
-  $('qual').textContent = q ? 'Resultado da busca' : F[S.filtro][0];
+  $('qual').textContent = q ? 'Resultados' : F[S.filtro][0];
   pintar($('filtros'), Object.entries(F).map(([k, [r, f]]) => { const n = k === 'fim' ? '' : todas.filter(f).length; return `<button data-f="${k}" title="${r}" aria-label="${r}${n === '' ? '' : `, ${n}`}" aria-pressed="${!q && S.filtro === k}"><i><svg viewBox="0 0 24 24">${ICONE[k]}</svg>${n === '' ? '' : quantia(n)}</i></button>`; }).join(''));
   const r = q ? todas.filter(c => c.nome.toLowerCase().includes(q) || (so.length > 2 && c.tel.includes(so)) || S.achados?.has(c.id)) : todas.filter(c => F[S.filtro][1](c) && (!S.et || c.et.includes(S.et)));
   if (S.et && !S.ets.some(e => e.title === S.et)) S.et = '';
   $('f-et').hidden = !S.ets.length;
-  if (document.activeElement !== $('f-et')) { pintar($('f-et'), `<option value="">Todas as etiquetas</option>${S.ets.map(e => `<option value="${esc(e.title)}">${esc(e.description || e.title)}, ${todas.filter(c => c.aberta && c.et.includes(e.title)).length}</option>`).join('')}`); $('f-et').value = S.et; }
+  if (document.activeElement !== $('f-et')) { pintar($('f-et'), `<option value="">Etiquetas</option>${S.ets.map(e => `<option value="${esc(e.title)}">${esc(e.description || e.title)}, ${todas.filter(c => c.aberta && c.et.includes(e.title)).length}</option>`).join('')}`); $('f-et').value = S.et; }
   r.sort((a, b) => !q && (S.filtro === 'sem' || S.filtro === 'esp') ? porEspera(a, b) : b.t - a.t);
   pintar($('lista'), r.slice(0, S.lim).map(c => {
     const m = c.ult, nossa = m && m.message_type !== 0;
-    return `<button class="conv" data-c="${c.id}" aria-current="${c.id === S.sel}">${av(c.nome, c.contato ?? 0, c.foto)}<div><div class="lin"><b>${esc(c.nome)}</b><span class="hr">${hoje(c.t) ? hora(c.t) : dia(c.t)}</span></div><div class="lin"><span class="pv">${m?.private ? 'Nota: ' : nossa && !m.sender ? 'Celular: ' : ''}${esc(previa(m))}</span>${c.novas && c.aberta ? quantia(c.novas) : ''}</div>${rot(c)}${etiquetas(c)}</div></button>`;
-  }).join('') || `<p class="vazio">${S.pronto ? 'Nenhuma conversa aqui.' : 'Carregando…'}</p>`);
+    return `<button class="conv" data-c="${c.id}" aria-current="${c.id === S.sel}">${av(c.nome, c.contato ?? 0, c.foto)}<div><div class="lin"><b>${esc(c.nome)}</b><span class="hr">${hoje(c.t) ? hora(c.t) : dia(c.t)}</span></div><div class="lin"><span class="pv">${m?.private ? 'Nota: ' : nossa && !m.sender ? 'Celular: ' : ''}${esc(previa(m))}</span>${c.novas && c.aberta ? quantia(c.novas) : ''}</div><div class="lin">${rot(c)}${coresEt(c)}</div></div></button>`;
+  }).join('') || `<p class="vazio">${S.pronto ? 'Nenhuma conversa' : 'Carregando…'}</p>`);
   S.total = r.length;
   const n = todas.filter(c => st(c) === 'sem' && c.espera).length;
   document.title = n ? `(${n}) Nacional CRM` : 'Nacional CRM';
@@ -160,13 +176,12 @@ function cabecalho() {
   for (const i of ['cab', 'fio', 'form']) $(i).hidden = !c;
   $('nenhuma').hidden = !!c;
   if (!c) { S.sel = null; $('contato').hidden = true; $('conversas').classList.remove('info', 'aberta'); return; }
-  pintar($('cab'), `<button class="ic" id="volta" data-a="volta" aria-label="Voltar">${TEL}</button>${av(c.nome, c.contato ?? 0, c.foto)}<button class="q" data-a="info" aria-label="Dados do contato"><b>${esc(c.nome)}</b>${rot(c)}${etiquetas(c)}</button><div class="acoes">${c.aberta ? `${c.ag === S.eu.id ? '' : acao('assumir', 'Assumir', c.ag === null)}${acao('transferir', 'Transferir')}${acao('encerrar', 'Encerrar')}` : acao('assumir', 'Reabrir', true)}</div>`);
+  pintar($('cab'), `<button class="ic" id="volta" data-a="volta" aria-label="Voltar">${TEL}</button>${av(c.nome, c.contato ?? 0, c.foto)}<button class="q" data-a="info" aria-label="Dados do contato"><b>${esc(c.nome)}</b><span class="pe">${rot(c)}${etiquetas(c)}</span></button><div class="acoes">${c.aberta ? `${c.ag === S.eu.id ? '' : acao('assumir', 'Assumir', c.ag === null)}${acao('transferir', 'Transferir')}${acao('encerrar', 'Encerrar')}` : acao('assumir', 'Reabrir', true)}</div>`);
 }
 function modo() {
   $('form').classList.toggle('nota', S.nota);
   $('m-msg').setAttribute('aria-pressed', !S.nota); $('m-nota').setAttribute('aria-pressed', S.nota);
-  $('texto').placeholder = S.nota ? 'Só a equipe vê esta nota' : S.rap.length && innerWidth > 640 ? 'Mensagem ou / para atalhos' : 'Digite uma mensagem';
-  $('dica').textContent = S.nota ? 'O cliente não recebe' : `Assinando como ${S.assinatura}`;
+  $('texto').placeholder = S.nota ? 'Nota interna' : 'Mensagem';
   botoes();
 }
 const botoes = () => { const t = $('texto').value.trim(); $('mic').hidden = S.nota || !!t; $('env').hidden = !S.nota && !t; };
@@ -376,7 +391,7 @@ async function salvarEdicao(texto) {
 function apagar(m) {
   if (semZap(m)) return;
   const cv = S.sel;
-  confirmar('Apagar mensagem', m.private ? 'A nota some para toda a equipe.' : m.source_id ? 'A mensagem é apagada aqui e no WhatsApp do cliente.' : 'A mensagem não chegou ao cliente e some da conversa.', 'Apagar', async () => { await api('DELETE', `conversations/${cv}/messages/${m.id}`); if (S.sel === cv) carregarMsgs(); });
+  confirmar('Apagar mensagem', m.private ? 'Some para toda a equipe.' : m.source_id ? 'Some também no WhatsApp do cliente.' : 'O cliente não chegou a receber.', 'Apagar', async () => { await api('DELETE', `conversations/${cv}/messages/${m.id}`); if (S.sel === cv) carregarMsgs(); });
 }
 
 /* ---------- respostas rápidas ---------- */
@@ -440,8 +455,8 @@ async function carregarMidias(tipo) {
   eu.pronto = true; if (S.mid === eu && S.tela === 'midias') midias();
 }
 function midias() {
-  const M = S.mid, ir = m => `<button class="ir" data-abre="${m.conversa}"><b>${esc(m.nome || 'Sem nome')}</b><small>${m.recebida ? 'Recebida' : 'Enviada'}, ${hoje(m.quando * 1000) ? hora(m.quando * 1000) : dia(m.quando * 1000)}</small></button>`;
-  const vazio = `<p class="vazio">${M.pronto ? 'Nada por aqui ainda.' : 'Carregando…'}</p>`;
+  const M = S.mid, ir = m => `<button class="ir" data-abre="${m.conversa}"><b>${esc(m.nome || 'Sem nome')}</b><small title="${m.recebida ? 'Recebida' : 'Enviada'}">${hoje(m.quando * 1000) ? hora(m.quando * 1000) : dia(m.quando * 1000)}</small></button>`;
+  const vazio = `<p class="vazio">${M.pronto ? 'Nenhuma mídia' : 'Carregando…'}</p>`;
   const cartao = m => `<div>${m.file_type === 'video' ? `<a class="foto" href="${esc(m.data_url)}" target="_blank" rel="noopener"><video src="${esc(m.data_url)}#t=0.1" preload="metadata" muted></video></a>` : anexo(m)}${ir(m)}</div>`;
   pintar($('midias'), `<h1>Mídias</h1><div class="barra">${Object.entries(ABAS).map(([k, v]) => `<button data-midia="${k}" aria-pressed="${k === M.tipo}">${v}</button>`).join('')}</div>
   ${M.itens.length ? (M.tipo === 'fotos' ? `<div class="grade">${M.itens.map(cartao).join('')}</div>` : M.itens.map(m => `<div class="li">${anexo(m)}${ir(m)}</div>`).join('')) : vazio}${M.prox ? '<button class="mais" data-mais-midia>Mostrar mais</button>' : ''}`);
@@ -496,12 +511,11 @@ function contato() {
   $('contato').hidden = !ver; $('conversas').classList.toggle('info', ver);
   if (!ver || document.activeElement?.id === 'obs') return;
   const fotos = S.anexos.filter(a => a.file_type === 'image'), outros = S.anexos.filter(a => a.file_type !== 'image');
-  pintar($('contato'), `<header><h2>Contato</h2><button class="ic" data-a="info" aria-label="Fechar">${X}</button></header>${av(c.nome, c.contato ?? 0, c.foto)}<div class="c"><b>${esc(c.nome)}</b><br>${esc(c.tel)}</div>
-  <h3>Onde está salvo</h3><div class="salvo-em">${S.origem ? `${origem(S.origem).map(t => `<div>${esc(t)}</div>`).join('')}${S.origem.telefone ? `<button data-a="salvar-contato">${salvo(S.origem) ? 'Editar contato' : 'Salvar contato'}</button>` : ''}` : '<span class="pv">Carregando…</span>'}</div>
-  <h3>Responsável</h3><div>${c.ag === null ? 'Sem responsável' : esc(agente(c.ag))}</div>
-  <h3>Etiquetas do WhatsApp</h3>${etiquetas(c) || '<span class="pv">Nenhuma etiqueta.</span>'}
-  <h3>Observações da equipe</h3><textarea id="obs" aria-label="Observações da equipe" placeholder="Visível só para a equipe" ${S.contato ? '' : 'disabled'}>${esc(S.contato?.custom_attributes?.observacoes)}</textarea>
-  <h3>Mídias e documentos</h3>${fotos.length ? `<div class="galeria">${fotos.map(a => `<a href="${esc(a.data_url)}" target="_blank" rel="noopener"><img src="${esc(a.thumb_url || a.data_url)}" alt="Foto" loading="lazy"></a>`).join('')}</div>` : ''}${outros.map(anexo).join('')}${S.anexos.length ? '' : '<span class="pv">Nenhuma mídia nesta conversa.</span>'}`);
+  pintar($('contato'), `<header><button class="ic" data-a="info" aria-label="Fechar">${X}</button></header>${av(c.nome, c.contato ?? 0, c.foto)}<div class="c"><b>${esc(c.nome)}</b><br>${esc(c.tel)}</div>
+  <div class="salvo-em">${S.origem ? `${selos(S.origem) || '<span class="selo">Não salvo</span>'}${S.origem.telefone ? (salvo(S.origem) ? bt('lapis', 'Editar contato', 'data-a="salvar-contato"') : bt('mais', 'Salvar contato', 'data-a="salvar-contato"')) : ''}` : ''}</div>
+  ${etiquetas(c)}
+  <textarea id="obs" aria-label="Observações da equipe" title="Só a equipe vê" placeholder="Observações" ${S.contato ? '' : 'disabled'}>${esc(S.contato?.custom_attributes?.observacoes)}</textarea>
+  ${fotos.length ? `<div class="galeria">${fotos.map(a => `<a href="${esc(a.data_url)}" target="_blank" rel="noopener"><img src="${esc(a.thumb_url || a.data_url)}" alt="Foto" loading="lazy"></a>`).join('')}</div>` : ''}${outros.map(anexo).join('')}`);
 }
 
 /* ---------- contatos ---------- */
@@ -516,6 +530,9 @@ function origem(o) {
   return r.length ? r : ['Não está salvo. O nome é o do perfil do WhatsApp'];
 }
 const salvo = o => o.no_celular || o.nome_crm || o.nome_celular;
+// Onde o contato está salvo. Quem saiu do celular continua como CRM, porque o nome ficou guardado aqui.
+// Com quem salvou, quando e com que nome: na dica do mouse.
+const selos = o => { const t = esc(origem(o).join('. ')); return `${o.no_celular ? `<span class="selo cel" title="${t}">Celular</span>` : ''}${o.nome_crm || (o.nome_celular && !o.no_celular) ? `<span class="selo" title="${t}">CRM</span>` : ''}`; };
 let buscaCt = 0;
 async function carregarContatos(mais) {
   const A = S.agenda, vez = ++buscaCt; A.pagina = mais ? A.pagina + 1 : 1;
@@ -527,13 +544,13 @@ async function carregarContatos(mais) {
 function contatos() {
   const A = S.agenda;
   if (!$('q-ct')) {
-    $('contatos').innerHTML = `<div class="topo"><h1>Contatos</h1><div class="bts"><button data-ct="importar">Importar</button><button data-ct="backup">Baixar backup</button><button class="go" data-ct="novo">Novo contato</button></div></div>
-    <label class="busca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg><input id="q-ct" type="search" placeholder="Buscar nome ou telefone" aria-label="Buscar contatos"></label><div class="barra" id="ct-g"></div><div id="ct-l"></div>`;
+    $('contatos').innerHTML = `<div class="topo"><h1>Contatos</h1><div class="bts"><button data-ct="importar">Importar</button><button data-ct="backup">Backup</button>${bt('mais', 'Novo contato', 'data-ct="novo"', 'go')}</div></div>
+    <label class="busca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg><input id="q-ct" type="search" placeholder="Buscar" aria-label="Buscar contatos"></label><div class="barra" id="ct-g"></div><div id="ct-l"></div>`;
     $('q-ct').value = A.q; $('q-ct').oninput = () => { A.q = $('q-ct').value.trim(); clearTimeout(A.t); A.t = setTimeout(carregarContatos, 250); };
   }
   pintar($('ct-g'), Object.entries(GRUPO).map(([k, [r, t]]) => `<button data-onde="${k}" aria-pressed="${A.onde === k}">${r}${A.totais ? ` ${A.totais[t]}` : ''}</button>`).join(''));
-  pintar($('ct-l'), (A.itens.map((o, i) => `<div class="li pes">${av(o.nome, o.contato_id ?? i)}<div class="abre"><b>${esc(o.nome)}${o.no_celular ? '<span class="selo cel">Celular</span>' : ''}${o.nome_crm ? '<span class="selo">CRM</span>' : ''}</b>${esc(o.telefone || 'Número oculto pelo WhatsApp')}<span class="onde">${origem(o).map(esc).join('. ')}</span></div><div class="bts">${o.conversa || o.telefone ? `<button class="ic" data-fala="${i}" title="Conversar" aria-label="Conversar"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button>` : ''}${o.telefone ? `<button data-salva="${i}">${salvo(o) ? 'Editar' : 'Salvar'}</button>` : ''}</div></div>`).join('')
-    || `<p class="vazio">${A.pronto ? (A.q || A.onde ? 'Nenhum contato encontrado.' : 'Os contatos do celular aparecem aqui depois de conectar o WhatsApp.') : 'Carregando…'}</p>`) + (A.mais ? '<button class="mais" data-ct="mais">Mostrar mais</button>' : ''));
+  pintar($('ct-l'), (A.itens.map((o, i) => `<div class="li pes">${av(o.nome, o.contato_id ?? i)}<div class="abre"><b>${esc(o.nome)}${selos(o)}</b>${esc(o.telefone || 'Número oculto')}</div><div class="bts">${o.conversa || o.telefone ? `<button class="ic" data-fala="${i}" title="Conversar" aria-label="Conversar"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button>` : ''}${o.telefone ? `${salvo(o) ? bt('lapis', 'Editar', `data-salva="${i}"`) : bt('mais', 'Salvar contato', `data-salva="${i}"`)}` : ''}</div></div>`).join('')
+    || `<p class="vazio">${A.pronto ? (A.q || A.onde ? 'Nenhum contato encontrado' : 'Nenhum contato') : 'Carregando…'}</p>`) + (A.mais ? '<button class="mais" data-ct="mais">Mostrar mais</button>' : ''));
 }
 function abrirContato(o) {
   const lig = zap()?.provider_connection?.connection === 'open';
@@ -564,7 +581,7 @@ async function importarContatos(f) {
   if (!f) return;
   const { contatos: lista, sem } = lerVcf(await f.text());
   if (!lista.length) return avisar(sem ? 'Os números do arquivo não têm DDD' : 'O arquivo não tem contatos');
-  confirmar('Importar contatos', `${lista.length === 1 ? '1 número' : `${lista.length} números`} no arquivo${sem ? `, e ${sem} sem DDD ficam de fora` : ''}. Quem já tem nome salvo não muda.`, 'Importar', async () => {
+  confirmar('Importar contatos', `${lista.length === 1 ? '1 número' : `${lista.length} números`}${sem ? `, fora ${sem} sem DDD` : ''}`, 'Importar', async () => {
     let novos = 0; for (let i = 0; i < lista.length; i += 500) novos += (await api('POST', 'agenda/importar', { contatos: lista.slice(i, i + 500) })).novos;
     avisar(novos === 1 ? '1 contato novo' : `${novos} contatos novos`); carregarContatos();
   }, true);
@@ -572,23 +589,34 @@ async function importarContatos(f) {
 
 /* ---------- painel e configurações ---------- */
 function painel() {
-  const cs = [...S.cs.values()], L = k => cs.filter(c => st(c) === k).sort(porEspera), sem = L('sem'), esp = L('esp'), ok = L('ok');
-  const li = (r, cl, vz) => r.map(c => `<div class="li"><button class="abre" data-abre="${c.id}"><b>${esc(c.nome)}</b>${c.ag === null ? esc(previa(c.ult)) : `Com ${esc(agente(c.ag))}`}</button><span class="t ${c.espera ? (tarde(c) ? 'sem' : cl) : ''}">${c.espera ? dur(c.espera) : 'Respondida'}</span>${c.ag === null ? `<button data-pega="${c.id}">Assumir</button>` : ''}</div>`).join('') || `<p class="vazio">${vz}</p>`;
-  pintar($('painel'), `<h1>Painel</h1><div class="nums"><div class="sem"><strong>${sem.length}</strong><span>Sem atendimento</span></div><div class="esp"><strong>${esp.length}</strong><span>Aguardando resposta</span></div><div><strong>${ok.length}</strong><span>Respondidas</span></div></div>
-  <div class="duas"><section><h2>Sem atendimento</h2>${li(sem, 'sem', 'Todos os clientes têm um atendente.')}</section><section><h2>Aguardando resposta</h2>${li(esp, 'esp', 'Ninguém está esperando resposta.')}</section></div>
-  <section><h2>Quem atende quem</h2>${S.ags.map(g => { const r = cs.filter(c => c.aberta && c.ag === g.id).sort(porEspera); return `<div class="at"><div class="w">${av(g.name, g.id)}<div><b>${esc(g.name)}</b><span>${r.length === 1 ? '1 conversa' : `${r.length} conversas`}</span></div></div><div class="chips">${r.map(c => `<button data-abre="${c.id}" class="${st(c)}">${esc(c.nome)}${c.espera ? `, ${dur(c.espera)}` : ''}</button>`).join('') || '<span class="tag">Livre</span>'}</div></div>`; }).join('')}</section>`);
+  const cs = [...S.cs.values()], L = k => cs.filter(c => st(c) === k).sort(porEspera), sem = L('sem'), esp = L('esp');
+  const li = (r, cl) => r.map(c => `<div class="li"><button class="abre" data-abre="${c.id}"><b>${esc(c.nome)}</b><span class="pv">${esc(c.ag === null ? previa(c.ult) : agente(c.ag))}</span></button><span class="t ${tarde(c) ? 'sem' : cl}">${c.espera ? dur(c.espera) : ''}</span>${c.ag === null ? `<button class="bt" data-pega="${c.id}" title="Assumir" aria-label="Assumir"><svg viewBox="0 0 24 24">${ACAO.Assumir}</svg></button>` : ''}</div>`).join('');
+  // O número grande é o título da lista, em vez de repetir o nome em dois lugares. Lista vazia é só o zero.
+  const quadro = (nome, r, cl) => `<section><h2 class="num ${r.length ? cl : ''}"><strong>${r.length}</strong> ${nome}</h2>${li(r, cl)}</section>`;
+  pintar($('painel'), `<h1>Painel</h1><div class="duas">${quadro('Sem atendimento', sem, 'sem')}${quadro('Aguardando resposta', esp, 'esp')}</div>
+  <section><h2>Atendentes</h2>${S.ags.map(g => { const r = cs.filter(c => c.aberta && c.ag === g.id).sort(porEspera); return `<div class="at"><div class="w">${av(g.name, g.id)}<b>${esc(g.name)}</b></div><div class="chips">${r.map(c => `<button data-abre="${c.id}" class="${tarde(c) ? 'sem' : st(c)}">${esc(c.nome)}${c.espera ? ` <span>${dur(c.espera)}</span>` : ''}</button>`).join('')}</div></div>`; }).join('')}</section>`);
 }
 const LIG = { open: 'Conectado', connecting: 'Conectando', close: 'Desconectado' };
+// Alerta de espera: minutos até o tempo do cliente ficar vermelho.
+// Notificações: aviso do sistema quando o CRM não está à frente.
+// Alerta, tema, notificações e som ficam gravados no navegador, então valem só para aquele computador.
 function config() {
   const adm = S.eu.papel === 'administrator';
-  $('config').innerHTML = `<h1>Configurações</h1><section>${S.caixas.map(b => `<div class="op"><b>${esc(b.name)}</b><span>${esc(b.phone_number || 'Sem número')}${b.provider_connection ? `, ${LIG[b.provider_connection.connection] ?? 'Desconectado'}` : ''}</span>${adm && b.provider_connection ? `<div class="bts"><button ${b.provider_connection.connection === 'open' ? `data-desliga="${b.id}">Desconectar` : `class="go" data-liga="${b.id}">Conectar`}</button></div>` : '<span></span>'}</div>`).join('') || `<div class="op"><b>WhatsApp</b><span>Nenhum número conectado</span>${adm ? '<div class="bts"><button class="go" data-liga="">Conectar</button></div>' : '<span></span>'}</div>`}
-  <label class="op"><b>Alerta de espera</b><span>Minutos até o cliente aparecer em vermelho</span><input type="number" id="limite" min="1" max="600" value="${S.limite}"></label>
-  <label class="op"><b>Tema</b><span>Vale só neste computador</span><select id="tema">${Object.entries({ '': 'Igual ao Windows', light: 'Claro', dark: 'Escuro' }).map(([k, v]) => `<option value="${k}"${k === guardado('crm_tema', '') ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
-  <label class="op"><b>Aviso na tela</b><span>Mostra a mensagem quando o CRM não está à frente. Vale só neste computador</span><input type="checkbox" id="avisa" ${S.avisa && globalThis.Notification?.permission === 'granted' ? 'checked' : ''}></label>
-  <label class="op"><b>Som de nova mensagem</b><span>Vale só neste computador</span><input type="checkbox" id="som" ${S.som ? 'checked' : ''}></label></section>
-  ${S.ets.length ? `<section><h2>Etiquetas do WhatsApp</h2>${S.ets.map(e => { const n = [...S.cs.values()].filter(c => c.aberta && c.et.includes(e.title)).length; return `<div class="li"><div class="abre">${etiqueta(e.title)}</div><span class="hr">${n === 1 ? '1 conversa aberta' : `${n} conversas abertas`}</span></div>`; }).join('')}</section>` : ''}
-  <section><div class="tit2"><h2>Respostas rápidas</h2><button class="go" data-rapnova>Nova resposta</button></div>${S.rap.map(r => `<div class="li pes"><div class="abre"><b>/${esc(r.short_code)}</b><span class="rap">${esc(r.content)}</span></div><div class="bts"><button data-rapedita="${r.id}">Editar</button><button class="mal" data-raptira="${r.id}">Apagar</button></div></div>`).join('') || '<p class="tag">Textos prontos para a equipe toda, chamados com / na conversa.</p>'}</section>
-  <section><div class="tit2"><h2>Atendentes</h2>${adm ? '<button class="go" data-novo>Novo atendente</button>' : ''}</div>${S.ags.map(g => `<div class="li pes">${av(g.name, g.id)}<div class="abre"><b>${esc(g.name)}</b>${esc(usuarioDe(g.email))}, ${g.role === 'administrator' ? 'administrador' : 'atendente'}</div>${adm && g.id !== S.eu.id ? `<div class="bts"><button data-senha="${g.id}">Nova senha</button><button class="mal" data-tira="${g.id}">Remover</button></div>` : ''}</div>`).join('')}</section>`;
+  const op = (nome, campo) => `<label class="op"><b>${nome}</b>${campo}</label>`;
+  const linha = (nome, sub, botao) => `<div class="op"><div><b>${nome}</b>${sub}</div>${adm && botao ? `<div class="bts">${botao}</div>` : ''}</div>`;
+  const zaps = S.caixas.map(b => {
+    const p = b.provider_connection, l = p && (LIG[p.connection] ?? 'Desconectado'), on = p?.connection === 'open';
+    return linha(esc(b.name), `<span>${p ? `<i class="luz${on ? ' on' : ''}" title="${l}" role="img" aria-label="${l}"></i>` : ''}${esc(b.phone_number || '')}</span>`, p && (on ? `<button data-desliga="${b.id}">Desconectar</button>` : `<button class="go" data-liga="${b.id}">Conectar</button>`));
+  }).join('') || linha('WhatsApp', '', '<button class="go" data-liga="">Conectar</button>');
+  const abertas = [...S.cs.values()].filter(c => c.aberta);
+  $('config').innerHTML = `<h1>Configurações</h1><section>${zaps}
+  ${op('Alerta de espera', `<span class="min"><input type="number" id="limite" min="1" max="600" value="${S.limite}"> min</span>`)}
+  ${op('Tema', `<select id="tema">${Object.entries({ '': 'Automático', light: 'Claro', dark: 'Escuro' }).map(([k, v]) => `<option value="${k}"${k === guardado('crm_tema', '') ? ' selected' : ''}>${v}</option>`).join('')}</select>`)}
+  ${op('Notificações', `<input type="checkbox" id="avisa" ${S.avisa && globalThis.Notification?.permission === 'granted' ? 'checked' : ''}>`)}
+  ${op('Som', `<input type="checkbox" id="som" ${S.som ? 'checked' : ''}>`)}</section>
+  ${S.ets.length ? `<section><h2>Etiquetas</h2>${S.ets.map(e => `<div class="li"><div class="abre">${etiqueta(e.title)}</div><span class="hr" title="Conversas abertas">${abertas.filter(c => c.et.includes(e.title)).length || ''}</span></div>`).join('')}</section>` : ''}
+  <section><div class="tit2"><h2>Respostas rápidas</h2>${bt('mais', 'Nova resposta rápida', 'data-rapnova', 'go')}</div>${S.rap.map(r => `<div class="li pes"><div class="abre"><b>/${esc(r.short_code)}</b><span class="rap pv">${esc(r.content)}</span></div><div class="bts">${bt('lapis', 'Editar', `data-rapedita="${r.id}"`)}${bt('lixo', 'Apagar', `data-raptira="${r.id}"`, 'fora')}</div></div>`).join('')}</section>
+  <section><div class="tit2"><h2>Atendentes</h2>${adm ? bt('mais', 'Novo atendente', 'data-novo', 'go') : ''}</div>${S.ags.map(g => `<div class="li pes">${av(g.name, g.id)}<div class="abre"><b>${esc(g.name)}${g.role === 'administrator' ? '<span class="selo">Admin</span>' : ''}</b><span class="pv">${esc(usuarioDe(g.email))}</span></div>${adm && g.id !== S.eu.id ? `<div class="bts">${bt('chave', 'Nova senha', `data-senha="${g.id}"`)}${bt('lixo', 'Remover', `data-tira="${g.id}"`, 'fora')}</div>` : ''}</div>`).join('')}</section>`;
 }
 const carregarAtendentes = async () => { S.ags = await api('GET', 'agents'); };
 
@@ -781,12 +809,12 @@ $('config').onclick = e => {
   const r = S.rap.find(x => x.id === +(b.dataset.rapedita || b.dataset.raptira));
   if ('rapnova' in b.dataset) abrirRapida();
   if (b.dataset.rapedita) abrirRapida(r);
-  if (b.dataset.raptira) confirmar('Apagar resposta rápida', `/${r.short_code} deixa de aparecer para toda a equipe.`, 'Apagar', async () => { await api('DELETE', `canned_responses/${r.id}`); await carregarRapidas(); });
+  if (b.dataset.raptira) confirmar('Apagar resposta rápida', `/${r.short_code}`, 'Apagar', async () => { await api('DELETE', `canned_responses/${r.id}`); await carregarRapidas(); });
   if ('novo' in b.dataset) { $('d-at').querySelector('form').reset(); $('a-erro').textContent = ''; $('d-at').showModal(); }
-  if (b.dataset.senha) confirmar('Nova senha', `${g.name} sai do CRM em todos os computadores e entra de novo com a senha provisória.`, 'Gerar senha', async () => { const r = await api('PUT', `atendentes/${g.id}`); setTimeout(credencial, 0, r); });
-  if (b.dataset.tira) confirmar('Remover atendente', `${g.name} perde o acesso, e as conversas dele voltam para Sem atendimento. As mensagens continuam guardadas.`, 'Remover', async () => { await api('DELETE', `atendentes/${g.id}`); await carregarAtendentes(); });
+  if (b.dataset.senha) confirmar('Nova senha', `${g.name} sai do CRM e entra com a senha nova.`, 'Gerar senha', async () => { const r = await api('PUT', `atendentes/${g.id}`); setTimeout(credencial, 0, r); });
+  if (b.dataset.tira) confirmar('Remover atendente', `${g.name} perde o acesso, e as conversas dele ficam sem atendimento.`, 'Remover', async () => { await api('DELETE', `atendentes/${g.id}`); await carregarAtendentes(); });
   if ('liga' in b.dataset) conectar();
-  if (b.dataset.desliga) confirmar('Desconectar o WhatsApp', 'O CRM para de receber e enviar mensagens até alguém ler um novo QR Code. As conversas continuam guardadas.', 'Desconectar', async () => { await api('POST', `inboxes/${b.dataset.desliga}/disconnect_channel_provider`); await carregarCaixas(); });
+  if (b.dataset.desliga) confirmar('Desconectar o WhatsApp', 'O CRM para de receber mensagens até ler um novo QR Code.', 'Desconectar', async () => { await api('POST', `inboxes/${b.dataset.desliga}/disconnect_channel_provider`); await carregarCaixas(); });
 };
 const simples = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().split(/\s+/)[0].replace(/[^a-z0-9._-]/g, '');
 $('a-nome').oninput = () => { $('a-usuario').value = simples($('a-nome').value); };

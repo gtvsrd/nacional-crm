@@ -57,3 +57,19 @@ node previa/montar.mjs
 ```
 
 Na prévia, a gravação usa um som de teste, e nada sai da página.
+
+## Textos na tela
+
+- A tela mostra o dado. Ícone, cor e posição dizem o que ele é.
+- O nome por extenso de um ícone fica na dica do mouse e no `aria-label`.
+- Explicação de como ou por que algo funciona vai em comentário no código, nunca na tela.
+- Nada aparece escrito duas vezes na mesma tela. Lista vazia não ganha frase de consolo.
+- Exceção: antes de uma ação sem volta, uma frase curta diz a consequência.
+
+| Sinal na conversa | Significado |
+|---|---|
+| Pessoa com ! e tempo, vermelho | Ninguém assumiu e o cliente espera |
+| Pessoa com !, cinza | Ninguém assumiu, mas já foi respondida |
+| Nome, relógio e tempo, amarelo | O atendente deve resposta |
+| Nome, relógio e tempo, vermelho | Passou do alerta de espera |
+| Só o nome | Respondida |
