@@ -27,7 +27,7 @@ const dur = t => { const m = Math.max(0, Math.floor((Date.now() - t) / 6e4)); re
 const ha = t => { const d = dur(t); return d === 'agora' ? d : `há ${d}`; };
 const hora = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 const hoje = t => new Date(t).toDateString() === new Date().toDateString();
-const dia = t => hoje(t) ? 'Hoje' : new Date(t).toLocaleDateString('pt-BR');
+const dia = t => hoje(t) ? 'Hoje' : new Date(t).toDateString() === new Date(new Date().setDate(new Date().getDate() - 1)).toDateString() ? 'Ontem' : new Date(t).toLocaleDateString('pt-BR');
 const seg = n => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
 // Só mexe na página quando algo mudou, para não perder o foco nem interromper um áudio.
 const pintar = (el, html) => { if (el.pintado !== html) { el.pintado = html; el.innerHTML = html; } };
@@ -455,11 +455,15 @@ async function carregarMidias(tipo) {
   eu.pronto = true; if (S.mid === eu && S.tela === 'midias') midias();
 }
 function midias() {
-  const M = S.mid, ir = m => `<button class="ir" data-abre="${m.conversa}"><b>${esc(m.nome || 'Sem nome')}</b><small title="${m.recebida ? 'Recebida' : 'Enviada'}">${hoje(m.quando * 1000) ? hora(m.quando * 1000) : dia(m.quando * 1000)}</small></button>`;
+  const M = S.mid, ir = m => `<button class="ir" data-abre="${m.conversa}"><b>${esc(m.nome || 'Sem nome')}</b><small title="${m.recebida ? 'Recebida' : 'Enviada'}">${hora(m.quando * 1000)}</small></button>`;
+  // Do dia mais novo para o mais antigo. "Mostrar mais" continua o último dia, sem repetir o título.
+  const dias = new Map();
+  [...M.itens].sort((a, b) => b.quando - a.quando).forEach(m => { const d = dia(m.quando * 1000); dias.set(d, [...dias.get(d) ?? [], m]); });
+  const grade = M.tipo === 'fotos' || M.tipo === 'videos';
   const vazio = `<p class="vazio">${M.pronto ? 'Nenhuma mídia' : 'Carregando…'}</p>`;
   const cartao = m => `<div>${m.file_type === 'video' ? `<a class="foto filme" href="${esc(m.data_url)}" target="_blank" rel="noopener"><video src="${esc(m.data_url)}#t=0.1" preload="metadata" muted></video></a>` : anexo(m)}${ir(m)}</div>`;
   pintar($('midias'), `<h1>Mídias</h1><div class="barra">${Object.entries(ABAS).map(([k, v]) => `<button data-midia="${k}" aria-pressed="${k === M.tipo}">${v}</button>`).join('')}</div>
-  ${M.itens.length ? (M.tipo === 'fotos' || M.tipo === 'videos' ? `<div class="grade">${M.itens.map(cartao).join('')}</div>` : M.itens.map(m => `<div class="li">${anexo(m)}${ir(m)}</div>`).join('')) : vazio}${M.prox ? '<button class="mais" data-mais-midia>Mostrar mais</button>' : ''}`);
+  ${[...dias].map(([d, r]) => `<section><h2>${d}</h2>${grade ? `<div class="grade">${r.map(cartao).join('')}</div>` : r.map(m => `<div class="li">${anexo(m)}${ir(m)}</div>`).join('')}</section>`).join('') || vazio}${M.prox ? '<button class="mais" data-mais-midia>Mostrar mais</button>' : ''}`);
 }
 const encerrar = id => tentar(async () => {
   await api('POST', `conversations/${id}/toggle_status`, { status: 'resolved' });

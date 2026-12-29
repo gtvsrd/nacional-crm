@@ -235,6 +235,7 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
 #contato .ets{justify-content:center;margin-bottom:16px}#contato #obs{margin-bottom:16px}
 /* Vídeo na grade: triângulo de tocar sobre a imagem. */
 .filme{position:relative}.filme::after{content:"";position:absolute;inset:0;margin:auto;width:44px;height:44px;border-radius:50%;background:#000a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M17 13l15 9-15 9z' fill='%23fff'/%3E%3C/svg%3E")}
+#midias section+section{margin-top:26px}#midias h2{font-size:16px;margin:0 0 10px}
 
 .rod{font-size:13px;color:var(--mute);text-align:center;padding:4px 12px;border-top:1px solid var(--line);flex:none}.rod button,.rod select{min-height:28px;font-size:13px;padding:0 10px;margin:2px 3px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}</style>
 </head><body>
@@ -249,7 +250,7 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
   <p id="e-erro" role="alert"></p>
   <div class="fim"><button class="go" id="e-ok">Entrar</button></div>
 </form>
-<footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.3.1 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
+<footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.3.2 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
   <a href="https://github.com/gtvsrd" target="_blank" rel="noopener" title="Abrir o perfil no GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>github.com/gtvsrd</a></footer>
 </section>
 
@@ -298,7 +299,7 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
   <main id="midias" class="pag" hidden></main>
   <main id="painel" class="pag" hidden></main>
   <main id="config" class="pag" hidden></main>
-  <footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.3.1 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
+  <footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.3.2 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
   <a href="https://github.com/gtvsrd" target="_blank" rel="noopener" title="Abrir o perfil no GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>github.com/gtvsrd</a></footer>
 <div class="rod"><label>Prévia <select id="pv-quem"></select></label><button id="pv-msg">Simular mensagem</button><button id="pv-colega">Colega assume</button><button id="pv-et">Etiquetar no celular</button><button id="pv-queda">Derrubar servidor</button></div>
 </div>
@@ -717,12 +718,12 @@ const anexo = (file_type, data_url, titulo) => ({ id: seq++, file_type, data_url
     ['Oficina Dois Irmãos', '+557455501182', G, [cl(24, 'Bom dia, tem kit relação da Titan 160?'), ev(22, 'Gustavo assumiu a conversa'), de(G, 21, 'Bom dia! Temos sim, a pronta entrega. Quer quantos?'), de(G, 20, 'Este é o modelo', { attachments: [anexo('image', FOTOS[0])] }), cl(6, 'Quero 4. Consegue mandar hoje?')]],
     ['Moto Peças Sertão', '+557455503470', null, [cl(19, 'Boa tarde'), cl(18, 'Preciso de 10 pastilhas de freio da Bros 160, qual o valor?'), cl(17, 'Igual a esta', { attachments: [anexo('image', FOTOS[1])] })]],
     ['Josué Mecânica', '+557755502215', null, [cl(47, 'Meu pedido já saiu para entrega?')]],
-    ['Casa do Motociclista', '+557155509034', A, [cl(65, 'Vocês têm pneu traseiro 90/90-18?'), ev(63, 'Ana assumiu a conversa'), de(A, 62, 'Temos de duas marcas. Vou te mandar os valores.'), cl(33, 'Ok, fico aguardando')]],
+    ['Casa do Motociclista', '+557155509034', A, [cl(1500, 'Serve nesta?', { attachments: [anexo('image', FOTOS[0])] }), cel(1490, 'Serve sim.'), cl(65, 'Vocês têm pneu traseiro 90/90-18?'), ev(63, 'Ana assumiu a conversa'), de(A, 62, 'Temos de duas marcas. Vou te mandar os valores.'), cl(33, 'Ok, fico aguardando')]],
     ['Marlene Araújo', '+557455506621', B, [cl(90, 'O retrovisor veio com o lado trocado'), ev(88, 'Bruno assumiu a conversa'), [1, 'Conferir com a expedição antes de prometer a troca.', { ...h(87), private: true, sender: pessoa(usuarios[B]) }], de(B, 80, 'Peço desculpas pelo erro. A troca segue na próxima entrega.'), cl(78, 'Certo, obrigada!'), de(B, 77, 'Por nada!')]],
     ['Auto Moto Barreiras', '+557755504408', null, [cl(130, 'Vocês abrem no sábado?'), cel(121, 'Abrimos sim, até o meio-dia.')]],
     ['Centro das Motos', '+557555507719', C, [cl(150, 'Segue o pedido da semana'), ev(149, 'Carla assumiu a conversa'), de(C, 140, 'Recebido! Já estou separando.')]],
     ['Raimundo Peças', '+557455505093', C, [cl(59, 'Tem carburador da Fan 125?'), cl(58, 'A moto está assim', { attachments: [anexo('video', VIDEO)] }), ev(55, 'Carla assumiu a conversa'), de(C, 54, 'Vou verificar no estoque.'), cl(12, 'Conseguiu ver?')]],
-    ['Oficina do Tião', '+558755501346', D, [cl(200, 'Boleto venceu ontem, pode mandar outro?'), ev(198, 'Diego assumiu a conversa'), de(D, 190, 'Claro, envio agora mesmo.')]],
+    ['Oficina do Tião', '+558755501346', D, [cl(4400, 'Chegou assim', { attachments: [anexo('image', FOTOS[1])] }), cel(4390, 'Vamos trocar.'), cl(200, 'Boleto venceu ontem, pode mandar outro?'), ev(198, 'Diego assumiu a conversa'), de(D, 190, 'Claro, envio agora mesmo.')]],
     ['Vitória Motos', '+557555508850', null, [cl(300, 'Obrigado, chegou tudo certo'), de(5, 296, 'Que bom! Conte com a gente.'), ev(295, 'Elisa encerrou a conversa')], 'resolved'],
   ];
   lista.forEach(([name, phone_number, ag, msgs, status = 'open'], i) => {
@@ -926,7 +927,7 @@ const dur = t => { const m = Math.max(0, Math.floor((Date.now() - t) / 6e4)); re
 const ha = t => { const d = dur(t); return d === 'agora' ? d : `há ${d}`; };
 const hora = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 const hoje = t => new Date(t).toDateString() === new Date().toDateString();
-const dia = t => hoje(t) ? 'Hoje' : new Date(t).toLocaleDateString('pt-BR');
+const dia = t => hoje(t) ? 'Hoje' : new Date(t).toDateString() === new Date(new Date().setDate(new Date().getDate() - 1)).toDateString() ? 'Ontem' : new Date(t).toLocaleDateString('pt-BR');
 const seg = n => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
 // Só mexe na página quando algo mudou, para não perder o foco nem interromper um áudio.
 const pintar = (el, html) => { if (el.pintado !== html) { el.pintado = html; el.innerHTML = html; } };
@@ -1354,11 +1355,15 @@ async function carregarMidias(tipo) {
   eu.pronto = true; if (S.mid === eu && S.tela === 'midias') midias();
 }
 function midias() {
-  const M = S.mid, ir = m => `<button class="ir" data-abre="${m.conversa}"><b>${esc(m.nome || 'Sem nome')}</b><small title="${m.recebida ? 'Recebida' : 'Enviada'}">${hoje(m.quando * 1000) ? hora(m.quando * 1000) : dia(m.quando * 1000)}</small></button>`;
+  const M = S.mid, ir = m => `<button class="ir" data-abre="${m.conversa}"><b>${esc(m.nome || 'Sem nome')}</b><small title="${m.recebida ? 'Recebida' : 'Enviada'}">${hora(m.quando * 1000)}</small></button>`;
+  // Do dia mais novo para o mais antigo. "Mostrar mais" continua o último dia, sem repetir o título.
+  const dias = new Map();
+  [...M.itens].sort((a, b) => b.quando - a.quando).forEach(m => { const d = dia(m.quando * 1000); dias.set(d, [...dias.get(d) ?? [], m]); });
+  const grade = M.tipo === 'fotos' || M.tipo === 'videos';
   const vazio = `<p class="vazio">${M.pronto ? 'Nenhuma mídia' : 'Carregando…'}</p>`;
   const cartao = m => `<div>${m.file_type === 'video' ? `<a class="foto filme" href="${esc(m.data_url)}" target="_blank" rel="noopener"><video src="${esc(m.data_url)}#t=0.1" preload="metadata" muted></video></a>` : anexo(m)}${ir(m)}</div>`;
   pintar($('midias'), `<h1>Mídias</h1><div class="barra">${Object.entries(ABAS).map(([k, v]) => `<button data-midia="${k}" aria-pressed="${k === M.tipo}">${v}</button>`).join('')}</div>
-  ${M.itens.length ? (M.tipo === 'fotos' || M.tipo === 'videos' ? `<div class="grade">${M.itens.map(cartao).join('')}</div>` : M.itens.map(m => `<div class="li">${anexo(m)}${ir(m)}</div>`).join('')) : vazio}${M.prox ? '<button class="mais" data-mais-midia>Mostrar mais</button>' : ''}`);
+  ${[...dias].map(([d, r]) => `<section><h2>${d}</h2>${grade ? `<div class="grade">${r.map(cartao).join('')}</div>` : r.map(m => `<div class="li">${anexo(m)}${ir(m)}</div>`).join('')}</section>`).join('') || vazio}${M.prox ? '<button class="mais" data-mais-midia>Mostrar mais</button>' : ''}`);
 }
 const encerrar = id => tentar(async () => {
   await api('POST', `conversations/${id}/toggle_status`, { status: 'resolved' });

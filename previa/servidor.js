@@ -42,12 +42,12 @@ const anexo = (file_type, data_url, titulo) => ({ id: seq++, file_type, data_url
     ['Oficina Dois Irmãos', '+557455501182', G, [cl(24, 'Bom dia, tem kit relação da Titan 160?'), ev(22, 'Gustavo assumiu a conversa'), de(G, 21, 'Bom dia! Temos sim, a pronta entrega. Quer quantos?'), de(G, 20, 'Este é o modelo', { attachments: [anexo('image', FOTOS[0])] }), cl(6, 'Quero 4. Consegue mandar hoje?')]],
     ['Moto Peças Sertão', '+557455503470', null, [cl(19, 'Boa tarde'), cl(18, 'Preciso de 10 pastilhas de freio da Bros 160, qual o valor?'), cl(17, 'Igual a esta', { attachments: [anexo('image', FOTOS[1])] })]],
     ['Josué Mecânica', '+557755502215', null, [cl(47, 'Meu pedido já saiu para entrega?')]],
-    ['Casa do Motociclista', '+557155509034', A, [cl(65, 'Vocês têm pneu traseiro 90/90-18?'), ev(63, 'Ana assumiu a conversa'), de(A, 62, 'Temos de duas marcas. Vou te mandar os valores.'), cl(33, 'Ok, fico aguardando')]],
+    ['Casa do Motociclista', '+557155509034', A, [cl(1500, 'Serve nesta?', { attachments: [anexo('image', FOTOS[0])] }), cel(1490, 'Serve sim.'), cl(65, 'Vocês têm pneu traseiro 90/90-18?'), ev(63, 'Ana assumiu a conversa'), de(A, 62, 'Temos de duas marcas. Vou te mandar os valores.'), cl(33, 'Ok, fico aguardando')]],
     ['Marlene Araújo', '+557455506621', B, [cl(90, 'O retrovisor veio com o lado trocado'), ev(88, 'Bruno assumiu a conversa'), [1, 'Conferir com a expedição antes de prometer a troca.', { ...h(87), private: true, sender: pessoa(usuarios[B]) }], de(B, 80, 'Peço desculpas pelo erro. A troca segue na próxima entrega.'), cl(78, 'Certo, obrigada!'), de(B, 77, 'Por nada!')]],
     ['Auto Moto Barreiras', '+557755504408', null, [cl(130, 'Vocês abrem no sábado?'), cel(121, 'Abrimos sim, até o meio-dia.')]],
     ['Centro das Motos', '+557555507719', C, [cl(150, 'Segue o pedido da semana'), ev(149, 'Carla assumiu a conversa'), de(C, 140, 'Recebido! Já estou separando.')]],
     ['Raimundo Peças', '+557455505093', C, [cl(59, 'Tem carburador da Fan 125?'), cl(58, 'A moto está assim', { attachments: [anexo('video', VIDEO)] }), ev(55, 'Carla assumiu a conversa'), de(C, 54, 'Vou verificar no estoque.'), cl(12, 'Conseguiu ver?')]],
-    ['Oficina do Tião', '+558755501346', D, [cl(200, 'Boleto venceu ontem, pode mandar outro?'), ev(198, 'Diego assumiu a conversa'), de(D, 190, 'Claro, envio agora mesmo.')]],
+    ['Oficina do Tião', '+558755501346', D, [cl(4400, 'Chegou assim', { attachments: [anexo('image', FOTOS[1])] }), cel(4390, 'Vamos trocar.'), cl(200, 'Boleto venceu ontem, pode mandar outro?'), ev(198, 'Diego assumiu a conversa'), de(D, 190, 'Claro, envio agora mesmo.')]],
     ['Vitória Motos', '+557555508850', null, [cl(300, 'Obrigado, chegou tudo certo'), de(5, 296, 'Que bom! Conte com a gente.'), ev(295, 'Elisa encerrou a conversa')], 'resolved'],
   ];
   lista.forEach(([name, phone_number, ag, msgs, status = 'open'], i) => {
