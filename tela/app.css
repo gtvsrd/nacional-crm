@@ -236,3 +236,7 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
 #h-l{max-height:min(60vh,520px);overflow-y:auto}#h-l .li:last-child{border:0}#h-l s{opacity:.75}
 #d-copia .fim{justify-content:space-between}#d-copia #b-ok{margin-left:auto}#d-copia .barra{margin-top:4px}#b-disco .bt{margin-top:8px}
 .disco{padding:8px 0}.disco span{display:block}.disco b{font-weight:600}.disco input{width:20px;height:20px;accent-color:var(--blue);flex:none}
+/* Caixas de seleção: seta nossa, afastada da borda, no lugar da que o navegador cola no canto.
+   O cinza serve aos dois temas. O !important vence o "background" que cada caixa define para si. */
+select{appearance:none;cursor:pointer;text-overflow:ellipsis;padding-left:12px!important;padding-right:38px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23868e99' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 13px center!important;background-size:16px!important}
+select:hover:not(:focus){border-color:var(--mute)!important}
