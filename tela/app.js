@@ -67,7 +67,7 @@ const previa = m => {
   if (!m) return '';
   if (m.content_attributes?.deleted) return 'Mensagem apagada';
   const texto = resumo(m.content), tipo = TIPO[m.attachments?.[0]?.file_type] || '';
-  // Foto sem legenda leva só a assinatura; mostra "Gustavo: Foto".
+  // Arquivo sem legenda leva só a assinatura; mostra "Gustavo: Documento".
   return tipo && /^\*\*[^\n]+:\*\*\s*$/.test(m.content || '') ? `${texto} ${tipo}` : texto || tipo;
 };
 
@@ -150,11 +150,14 @@ function balao(m) {
   if (m.message_type === 2) return `<div class="ev">${esc(m.content)}, ${hora(t)}</div>`;
   const cls = m.private ? 'n' : m.message_type === 0 ? 'c' : m.sender ? 'a' : 'p', apagada = m.content_attributes?.deleted;
   const assinada = /^\*\*[^\n]+:\*\* *(\n|$)/.test(m.content || '');
-  const quem = cls === 'n' ? `<b>Nota interna de ${esc(m.sender?.name || 'atendente')}</b>` : cls === 'p' ? '<b>Celular</b>' : cls === 'a' && !assinada ? `<b>${esc(m.sender.name)}</b>` : '';
-  let corpo = apagada ? '<em>Mensagem apagada</em>' : m.content_attributes?.is_reaction ? `Reagiu com ${esc(m.content)}` : (m.attachments || []).map(anexo).join('') + formatar(m.content);
+  // Foto sem legenda aparece sem nome; o autor fica na dica do balão.
+  const foto = !apagada && m.attachments?.length > 0 && m.attachments.every(a => a.file_type === 'image');
+  const so = foto && cls !== 'n' && (!m.content?.trim() || /^\*\*[^\n]+:\*\*\s*$/.test(m.content));
+  const quem = so ? '' : cls === 'n' ? `<b>Nota interna de ${esc(m.sender?.name || 'atendente')}</b>` : cls === 'p' ? '<b>Celular</b>' : cls === 'a' && !assinada ? `<b>${esc(m.sender.name)}</b>` : '';
+  let corpo = apagada ? '<em>Mensagem apagada</em>' : m.content_attributes?.is_reaction ? `Reagiu com ${esc(m.content)}` : (m.attachments || []).map(anexo).join('') + (so || !m.content ? '' : foto ? `<div class="leg">${formatar(m.content)}</div>` : formatar(m.content));
   if (assinada && !apagada) corpo = corpo.replace(/<\/strong>\n/, '</strong><br>');
   const falha = m.status === 'failed' ? `<span class="falha">Não enviada${m.local ? '' : ` <button data-re="${m.id}">Tentar de novo</button>`}</span>` : '';
-  return `<div class="m ${cls}">${quem}${corpo}${falha}<time>${hora(t)}${cls === 'a' ? ` ${ESTADO[m.status] ?? ''}` : ''}</time></div>`;
+  return `<div class="m ${cls}${foto ? ' ft' : ''}${so ? ' so' : ''}"${so && cls !== 'c' ? ` title="${esc(m.sender?.name || 'Celular')}"` : ''}>${quem}${corpo}${falha}<time>${hora(t)}${cls === 'a' ? ` ${ESTADO[m.status] ?? ''}` : ''}</time></div>`;
 }
 function fio(rolar) {
   const el = $('fio'), noFim = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
@@ -213,7 +216,7 @@ async function assumir(id, forcar) {
 }
 async function enviar(texto, arquivo, voz) {
   const id = S.sel, c = S.cs.get(id), nota = S.nota, echo = crypto.randomUUID();
-  const corpo = nota ? proteger(texto) : voz ? '' : [assinar(S.assinatura), proteger(texto)].filter(Boolean).join('\n');
+  const corpo = nota ? proteger(texto) : voz || (arquivo?.type.startsWith('image/') && !texto) ? '' : [assinar(S.assinatura), proteger(texto)].filter(Boolean).join('\n');
   const local = { id: `local-${echo}`, echo_id: echo, local: true, content: corpo || (voz ? 'Enviando áudio…' : arquivo ? 'Enviando arquivo…' : ''), message_type: 1, private: nota, status: 'progress', created_at: Date.now() / 1000, sender: { name: S.eu.name } };
   porMsg(local); fio(true);
   try {

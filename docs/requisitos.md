@@ -52,6 +52,8 @@ Bom dia! A peça já está disponível.
 
 Mensagens enviadas pelo celular aparecem no CRM com a assinatura **Celular**, visível só para a equipe. O cliente recebe a mensagem como foi escrita. O CRM não identifica qual pessoa usou o aparelho.
 
+Fotos sem legenda vão sem assinatura. O nome de quem enviou aparece no CRM ao passar o mouse sobre a foto.
+
 Áudios não têm espaço para a assinatura. O CRM mostra à equipe quem enviou, mas o cliente não vê o nome.
 
 ## Telas
