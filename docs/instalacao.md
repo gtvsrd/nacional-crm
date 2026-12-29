@@ -35,7 +35,7 @@ Sem o certificado, o navegador mostra um aviso e pode bloquear o microfone e as 
 
 ## 4. Primeiro acesso
 
-Logo após instalar, abra `https://IP-DO-SERVIDOR` e crie o seu usuário de administrador. Até isso ser feito, qualquer pessoa na rede pode criá-lo.
+Logo após instalar, abra `https://IP-DO-SERVIDOR` e crie o seu usuário de administrador. Até isso ser feito, qualquer pessoa na rede pode criá-lo. A senha precisa ter pelo menos 6 caracteres, de qualquer tipo.
 
 Em **Configurações > Atendentes**, cadastre cada pessoa com nome e usuário. O CRM mostra uma senha provisória, que o atendente troca clicando no próprio usuário. Para quem esquecer a senha, use **Nova senha**.
 

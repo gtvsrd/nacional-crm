@@ -25,8 +25,11 @@ module NacionalCrm
 
   def usuario(pessoa) = pessoa.email.delete_suffix(DOMINIO)
 
+  # Seis números, fáceis de ditar. O servidor bloqueia quem erra várias vezes seguidas.
+  def senha_provisoria = format('%06d', SecureRandom.random_number(1_000_000))
+
   def erro(registro)
-    return 'Use pelo menos 8 caracteres, com maiúscula, minúscula, número e símbolo.' if registro.errors.include?(:password)
+    return 'A senha precisa ter pelo menos 6 caracteres.' if registro.errors.include?(:password)
     return 'Informe o nome.' if registro.errors.include?(:name)
 
     registro.errors.full_messages.first
@@ -155,7 +158,17 @@ end
 # Os avisos gravados em segundo plano também saem em português.
 Rails.application.config.after_initialize { I18n.default_locale = :pt_BR }
 
+# Senha simples: basta ter 6 caracteres, de qualquer tipo.
+Devise.setup do |config|
+  config.password_length = 6..128
+  config.password_required_uppercase_count = 0
+  config.password_required_lowercase_count = 0
+  config.password_required_number_count = 0
+  config.password_required_special_character_count = 0
+end
+
 Rails.application.config.to_prepare do
+  User.class_eval { def validate_unknown(_) = nil } # aceita espaço e acento na senha
   Account.validate(on: :create) { errors.add(:base, 'O Nacional CRM atende uma empresa só.') if Account.exists? }
 end
 

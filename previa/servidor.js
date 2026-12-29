@@ -88,7 +88,7 @@ export async function api(metodo, rota, corpo) {
   if (p[0] === 'labels') return { payload: copia(ETS) };
   if (rota === '/nacional/inicio') return { pronto: true };
   if (p[0] === 'atendentes') {
-    const senha = `Crm-${Math.random().toString(16).slice(2, 11)}`, quem = usuarios.find(x => x.id === id);
+    const senha = String(Math.floor(Math.random() * 1e6)).padStart(6, '0'), quem = usuarios.find(x => x.id === id);
     if (metodo === 'DELETE') { usuarios.splice(usuarios.indexOf(quem), 1); conversas.forEach(c => { if (c.ag === id) { c.ag = null; mudou(c); } }); return {}; }
     if (metodo === 'PUT') return { id, usuario: usuarioDe(quem.email), senha };
     if (!/^[a-z0-9][a-z0-9._-]{1,29}$/i.test(corpo.usuario)) throw new Falha(422, 'O usuário precisa ter de 2 a 30 letras ou números, sem espaços nem acentos.');

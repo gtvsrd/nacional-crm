@@ -500,7 +500,7 @@ $('d-senha').querySelector('form').onsubmit = async e => {
   try {
     await api('PUT', '/api/v1/profile', { profile: { current_password: $('s-atual').value, password: nova, password_confirmation: nova } });
     $('d-senha').querySelector('form').reset(); $('d-senha').close(); avisar('Senha trocada');
-  } catch (x) { $('s-erro').textContent = /current password/i.test(x.message) ? 'A senha atual está incorreta.' : /password/i.test(x.message) ? 'Use pelo menos 8 caracteres, com maiúscula, minúscula, número e símbolo.' : x.message; }
+  } catch (x) { $('s-erro').textContent = /current|atual/i.test(x.message) ? 'A senha atual está incorreta.' : /password|senha/i.test(x.message) ? 'A senha precisa ter pelo menos 6 caracteres.' : x.message; }
 };
 $('config').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;

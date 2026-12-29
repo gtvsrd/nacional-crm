@@ -44,7 +44,7 @@ class Nacional::AtendentesController < Api::V1::Accounts::BaseController
   private
 
   def trocar_senha(usuario)
-    senha = "Crm-#{SecureRandom.random_number(10)}#{SecureRandom.hex(4)}"
+    senha = NacionalCrm.senha_provisoria
     usuario.tokens = {}
     usuario.update!(password: senha, password_confirmation: senha)
     senha

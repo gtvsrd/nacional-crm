@@ -7,7 +7,7 @@ read -rp "Nome do atendente: " nome
 read -rp "Usuário: " usuario
 read -rp "É administrador? [s/N] " adm
 [ -n "$nome" ] && [[ "$usuario" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{1,29}$ ]] || { echo "ERRO: informe o nome e um usuário sem espaços nem acentos." >&2; exit 1; }
-senha="Crm-$(openssl rand -hex 5)"
+senha=$(printf '%06d' $((0x$(openssl rand -hex 4) % 1000000)))
 docker compose exec -T -e NOME="$nome" -e USUARIO="$usuario" -e ADM="$adm" -e SENHA="$senha" rails bundle exec rails runner - 2>/dev/null <<'RUBY' | sed -n 's/^>> //p'
 conta = Account.first or (puts '>> ERRO: crie antes a conta do administrador.'; exit 1)
 login = NacionalCrm.login!(ENV['USUARIO'])
