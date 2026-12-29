@@ -225,7 +225,7 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
 /* Etiqueta ao lado do nome do cliente. Quando não cabe, wrap-reverse a leva para a linha de cima. */
 .nome{flex:1;display:flex;flex-wrap:wrap-reverse;align-items:baseline;gap:0 8px}.lin .nome b{flex:0 1 auto;max-width:100%}.nome .ets{font-size:12.5px;gap:0 8px;font-weight:500}.nome .et::before{width:8px;height:8px;border-radius:2px}
 .conv .lin:first-child{align-items:last baseline}
-.quem,.cab .q .quem{background:#187f43;color:#fff;border-radius:10px;padding:0 8px;line-height:20px;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quem,.cab .q .quem{background:#187f43;color:#fff;border-radius:3px;padding:0 8px;line-height:20px;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pe{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px}
 #nenhuma{margin:auto}#nenhuma svg{width:72px;height:72px;stroke-width:1;opacity:.35}
 .bt{width:40px;height:40px;min-height:40px!important;padding:0;display:grid;place-items:center;flex:none}.bt svg{width:19px;height:19px}.bt.fora:hover{color:var(--red)}
@@ -249,8 +249,9 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
 select{appearance:none;cursor:pointer;text-overflow:ellipsis;padding-left:12px!important;padding-right:38px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23868e99' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 13px center!important;background-size:16px!important}
 select:hover:not(:focus){border-color:var(--mute)!important}
 /* Centraliza pela altura das maiúsculas, e não pela da fonte, que muda de um sistema para outro. */
-@supports (text-box:trim-both cap alphabetic){.quem,.cab .q .quem{text-box:trim-both cap alphabetic;line-height:1;padding:6px 8px;border-radius:11px;overflow:clip;overflow-clip-margin:4px}}
+@supports (text-box:trim-both cap alphabetic){.quem,.cab .q .quem{text-box:trim-both cap alphabetic;line-height:1;padding:6px 8px;overflow:clip;overflow-clip-margin:4px}}
 .conv .lin:last-child{margin-top:4px}
+.cab .pe{margin-top:4px}
 
 .rod{font-size:13px;color:var(--mute);text-align:center;padding:4px 12px;border-top:1px solid var(--line);flex:none}.rod button,.rod select{min-height:28px;font-size:13px;padding:0 10px;margin:2px 3px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}</style>
 </head><body>
@@ -265,7 +266,7 @@ select:hover:not(:focus){border-color:var(--mute)!important}
   <p id="e-erro" role="alert"></p>
   <div class="fim"><button class="go" id="e-ok">Entrar</button></div>
 </form>
-<footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.5.3 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
+<footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.5.4 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
   <a href="https://github.com/gtvsrd" target="_blank" rel="noopener" title="Abrir o perfil no GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>github.com/gtvsrd</a></footer>
 </section>
 
@@ -314,7 +315,7 @@ select:hover:not(:focus){border-color:var(--mute)!important}
   <main id="midias" class="pag" hidden></main>
   <main id="painel" class="pag" hidden></main>
   <main id="config" class="pag" hidden></main>
-  <footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.5.3 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
+  <footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.5.4 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
   <a href="https://github.com/gtvsrd" target="_blank" rel="noopener" title="Abrir o perfil no GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>github.com/gtvsrd</a></footer>
 <div class="rod"><label>Prévia <select id="pv-quem"></select></label><button id="pv-msg">Simular mensagem</button><button id="pv-colega">Colega assume</button><button id="pv-et">Etiquetar no celular</button><button id="pv-queda">Derrubar servidor</button></div>
 </div>
