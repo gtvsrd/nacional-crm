@@ -1,6 +1,6 @@
 // Troca a embalagem da gravação de WebM para Ogg, sem recomprimir o som.
 // O WhatsApp só mostra como mensagem de voz o Opus em Ogg, e o Chrome grava Opus em WebM.
-// (A conversão do Chatwoot 4.21 falha com "closed stream", por isso é feita aqui.)
+// (A conversão do servidor falha com "closed stream", por isso é feita aqui.)
 const CONTEINERES = new Set([0x18538067, 0x1F43B675, 0x1654AE6B, 0xAE, 0xA0]); // Segment, Cluster, Tracks, TrackEntry, BlockGroup
 
 function lerWebm(b) {

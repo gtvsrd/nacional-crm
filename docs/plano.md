@@ -5,7 +5,7 @@ Cada etapa só começa depois que a anterior for aprovada. O waTidy continua ati
 | Etapa | O que é feito | Critério para avançar |
 | --- | --- | --- |
 | 0. Protótipo | Tela navegável com dados fictícios | Aprovação da organização, das funções e das regras |
-| 1. Instalação | Servidor, HTTPS, Chatwoot, backup e conexão de um número secundário | Enviar e receber texto, foto, áudio e PDF; restaurar um backup com sucesso |
+| 1. Instalação | Servidor, HTTPS, backup e conexão de um número secundário | Enviar e receber texto, foto, áudio e PDF; restaurar um backup com sucesso |
 | 2. Piloto | 2 ou 3 atendentes usam o sistema por duas semanas | Nenhuma mensagem perdida, reconexão sem intervenção após reiniciar o servidor e aprovação dos atendentes |
 | 3. Complementos | Etiquetas, mídias de todas as conversas e ligações, conforme decidido | Os dados da tela batem com as conversas reais |
 | 4. Ajustes | Nome e logo, assinaturas, usuários e alertas | Aprovação do gerente e dos atendentes |

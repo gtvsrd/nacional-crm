@@ -1,8 +1,10 @@
+<img src="tela/logo.png" alt="Nacional Motos" width="280">
+
 # Nacional CRM
 
 CRM de WhatsApp para uso interno da Nacional Motos. Substitui a extensão waTidy e mostra quem está atendendo cada cliente, quem ainda não foi atendido e há quanto tempo cada um espera.
 
-**Situação em 28/12/2026:** primeira versão da tela funcionando com o servidor, em ambiente de teste. Falta instalar e testar a conexão com o WhatsApp.
+**Situação em 29/12/2026:** versão 1.0.0 testada em ambiente de teste. Falta testar a conexão com o WhatsApp no servidor da empresa.
 
 ## O que o sistema faz
 
@@ -42,11 +44,16 @@ Abra [`prototipo/index.html`](prototipo/index.html) no navegador. Ele usa client
 README.md
 docs/         documentação do projeto
 tela/         tela do CRM, ligada ao servidor
+servidor/     usuários, primeiro acesso e regras da empresa
 conector/     leitura das etiquetas do WhatsApp
 instalacao/   arquivos para instalar, fazer backup e restaurar
 previa/       tela real com servidor simulado, para testar no navegador
 prototipo/    tela navegável com dados fictícios
 ```
+
+## Base usada
+
+O servidor usa o [Chatwoot da fazer.ai](https://github.com/fazer-ai/chatwoot) e o [whatsapp-connector](https://github.com/fazer-ai/whatsapp-connector), projetos abertos com licença MIT.
 
 ## Cuidados
 

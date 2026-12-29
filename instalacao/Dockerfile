@@ -16,4 +16,5 @@ ARG CONECTOR_VERSAO
 # A versão do conector precisa ser a mesma que a imagem original traz.
 RUN [ "$(whatsapp-connector version)" = "${CONECTOR_VERSAO}" ]
 COPY --from=conector /connector /usr/local/bin/whatsapp-connector
-COPY conector/nacional_crm.rb /app/config/initializers/zz_nacional_crm.rb
+COPY servidor/nacional_crm.rb /app/config/initializers/zz_nacional_crm.rb
+COPY servidor/inicio_controller.rb servidor/atendentes_controller.rb /app/app/controllers/nacional/

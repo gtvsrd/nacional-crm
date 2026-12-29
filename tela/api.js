@@ -1,4 +1,4 @@
-// Conversa com o Chatwoot: sessão, chamadas à API e eventos em tempo real.
+// Conversa com o servidor: sessão, chamadas à API e eventos em tempo real.
 const CHAVE = 'crm_sessao';
 const CAMPOS = ['access-token', 'client', 'uid', 'token-type', 'expiry'];
 let sessao = null;
@@ -41,8 +41,13 @@ export async function api(metodo, rota, corpo) {
   return dados;
 }
 
-export async function entrar(email, password) {
-  const d = await api('POST', '/auth/sign_in', { email, password });
+// Por dentro, o servidor guarda cada usuário como um endereço interno.
+const DOMINIO = '@nacional.local';
+export const usuarioDe = email => (email || '').replace(DOMINIO, '');
+export const primeiroAcesso = async () => !(await api('GET', '/nacional/inicio')).pronto;
+export async function entrar(usuario, password) {
+  const nome = usuario.trim().toLowerCase();
+  const d = await api('POST', '/auth/sign_in', { email: nome.includes('@') ? nome : nome + DOMINIO, password });
   if (!d?.data?.id) throw new Falha(0, 'Esta conta usa verificação em duas etapas, que esta tela ainda não aceita');
   return d.data;
 }

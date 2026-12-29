@@ -35,17 +35,20 @@ Sem o certificado, o navegador mostra um aviso e pode bloquear o microfone e as 
 
 ## 4. Primeiro acesso
 
-1. Abra `https://IP-DO-SERVIDOR/installation/onboarding` logo após instalar e crie a conta do administrador. Até isso ser feito, qualquer pessoa na rede pode criá-la.
-2. A administração do Chatwoot fica em `https://IP-DO-SERVIDOR/app`. Só o administrador precisa dela.
-3. No terminal do servidor, cadastre cada atendente com `sudo ./atendente.sh`. O script mostra uma senha provisória, que a pessoa troca clicando no usuário do CRM. O mesmo comando serve para quem esquecer a senha.
+Logo após instalar, abra `https://IP-DO-SERVIDOR` e crie o seu usuário de administrador. Até isso ser feito, qualquer pessoa na rede pode criá-lo.
+
+Em **Configurações > Atendentes**, cadastre cada pessoa com nome e usuário. O CRM mostra uma senha provisória, que o atendente troca clicando no próprio usuário. Para quem esquecer a senha, use **Nova senha**.
+
+Se o próprio administrador esquecer a senha, rode `sudo ./atendente.sh` no servidor.
 
 ## 5. Conectar o WhatsApp
 
-Na administração do Chatwoot, com o **chip secundário** e o WhatsApp Business instalado:
+Comece com o **chip secundário** e o WhatsApp Business instalado:
 
-1. Vá a **Configurações > Caixas de Entrada > Adicionar > WhatsApp > WhatsApp (Nativo)**.
-2. Informe o nome e o número e escolha os atendentes.
-3. Clique em **Conectar** e leia o QR Code em **Aparelhos conectados**, no celular.
+1. Em **Configurações**, clique em **Conectar** e informe o número com DDD.
+2. No celular, vá em **Aparelhos conectados > Conectar aparelho** e leia o QR Code da tela.
+
+Para trocar de número depois, desconecte, clique em **Conectar** e informe o novo. As conversas continuam guardadas.
 
 O CRM ajusta o resto sozinho em alguns segundos: desliga a distribuição automática, mantém o histórico do cliente numa conversa só e dá acesso a todos os atendentes.
 
@@ -53,7 +56,15 @@ As etiquetas já existentes no WhatsApp Business chegam no primeiro pareamento. 
 
 ## 6. Usar o CRM
 
-Cada atendente abre `https://IP-DO-SERVIDOR`, entra com e-mail e senha e confirma o nome da assinatura, que aparece no primeiro acesso.
+Cada atendente abre `https://IP-DO-SERVIDOR`, entra com usuário e senha e confirma o nome da assinatura, que aparece no primeiro acesso.
+
+## Atualizar
+
+```bash
+cd ~/nacional-crm && git pull && cd instalacao && sudo ./instalar.sh
+```
+
+As conversas, os usuários e a conexão do WhatsApp continuam como estavam.
 
 ## Backup e restauração
 
@@ -68,7 +79,7 @@ Não deixe duas instalações restauradas do mesmo backup ligadas ao mesmo tempo
 
 ## O que já foi testado
 
-Em 28/12/2026, com a versão `v4.21.0-fazer-ai.169`, num ambiente de teste, com dados fictícios e dois atendentes conectados ao mesmo tempo:
+Em 28 e 29/12/2026, com a versão `v4.21.0-fazer-ai.169`, num ambiente de teste, com dados fictícios e dois atendentes conectados ao mesmo tempo:
 
 - [x] Instalação do zero, HTTPS, backup, restauração e reinício
 - [x] Login, lista, filtros, busca, assumir, transferir, encerrar e reabrir
@@ -77,12 +88,9 @@ Em 28/12/2026, com a versão `v4.21.0-fazer-ai.169`, num ambiente de teste, com 
 - [x] Envio de foto e de áudio gravado, em Opus/Ogg
 - [x] Notas internas, observações do contato e painel
 - [x] Etiquetas: marcar, desmarcar, renomear, apagar e conversa nova, com os dados do celular simulados
-- [x] Cadastro de atendente e troca de senha
+- [x] Primeiro acesso, cadastro, nova senha e remoção de atendente pela tela
+- [x] Tela do QR Code, com a resposta do WhatsApp simulada
 - [ ] Etiquetas vindas de um WhatsApp Business real
 - [ ] Leitura do QR Code e troca de mensagens reais: o ambiente de teste não alcança o WhatsApp
 - [ ] Instalação do Docker pelo script num Ubuntu limpo
 - [ ] Instalação do certificado no Windows
-
-## Pendências
-
-- Nome e logo da Nacional Motos.

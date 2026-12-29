@@ -33,6 +33,8 @@ echo "Baixando e iniciando o sistema. A primeira vez leva vários minutos..."
 docker compose pull -q --ignore-buildable
 docker compose build -q rails
 docker compose up -d --wait --wait-timeout 900
+# Um Caddyfile atualizado só é lido quando a entrada do sistema reinicia.
+docker compose restart caddy >/dev/null 2>&1
 
 # Limpa o que sobrou da montagem.
 docker builder prune -f >/dev/null
@@ -51,6 +53,6 @@ cat <<FIM
 Nacional CRM no ar.
 
 1. Em cada computador, baixe e instale o certificado: http://$ip/certificado.crt
-2. Crie a conta do administrador: https://$ip/installation/onboarding
-3. Depois disso, a equipe usa o CRM em: https://$ip
+2. Abra https://$ip e crie o seu usuário de administrador.
+3. Em Configurações, cadastre os atendentes e conecte o WhatsApp.
 FIM

@@ -1,4 +1,4 @@
-// Formatação de textos. O Chatwoot guarda Markdown; o WhatsApp usa os próprios sinais.
+// Formatação de textos. O servidor guarda Markdown; o WhatsApp usa os próprios sinais.
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
 
 // Protege o que foi digitado para chegar ao WhatsApp exatamente igual.

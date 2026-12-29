@@ -27,13 +27,21 @@ flowchart LR
 
 A tela do CRM é separada e conversa com o Chatwoot pela API dele, sem alterar o código da base. Isso facilita atualizar.
 
+A pasta [`servidor/`](../servidor/) acrescenta o que é só nosso:
+
+- **Uma empresa só:** o primeiro acesso cria a Nacional Motos, e o servidor recusa uma segunda empresa.
+- **Login por usuário:** a base exige um e-mail, então cada usuário é guardado como `usuario@nacional.local`. Esse endereço não existe e não recebe nada.
+- **Cadastro de atendentes** com senha provisória, sem convite por e-mail.
+
+O Caddy só deixa passar os endereços que a nossa tela usa. As telas da base ficam inacessíveis.
+
 ## Etiquetas
 
 O conector original ignora as etiquetas. A pasta [`conector/`](../conector/) acrescenta essa leitura:
 
 1. `aplicar.sh` inclui o nosso código no conector, durante a montagem da imagem. Se o conector mudar e o código não encaixar, a montagem para com um aviso.
 2. O conector grava as etiquetas e as marcações em duas tabelas, no mesmo banco do Chatwoot.
-3. `nacional_crm.rb`, dentro do Sidekiq, confere mudanças a cada 4 segundos e as leva para as conversas.
+3. [`servidor/nacional_crm.rb`](../servidor/nacional_crm.rb) confere mudanças a cada 4 segundos e as leva para as conversas.
 4. A tela recebe a mudança em tempo real.
 
 Ao trocar a versão do Chatwoot, atualize também `CONECTOR_VERSAO` no `.env`.

@@ -12,7 +12,8 @@
 | O atendente assume a conversa | Conversas novas ficam em Sem atendimento até alguém pegar |
 | Grupos fora do CRM | Só conversas com clientes |
 | Assinatura em negrito, com dois pontos e quebra de linha | O próprio atendente escreve o nome |
-| Tela própria | A equipe usa a nossa tela; o Chatwoot fica por trás |
+| Tela própria | A equipe usa só a nossa tela; a base (Chatwoot) fica por trás e as telas dela são bloqueadas |
+| Uma empresa, login por usuário | O sistema é só da Nacional Motos; não pede e-mail nem nome de empresa |
 | Assinatura **Celular** | Identifica, dentro do CRM, o que foi enviado pelo aparelho |
 | Áudios pelo navegador | Pedido durante a revisão |
 | Ligações na coluna da esquerda | A conversa continua aberta ao lado |

@@ -1,4 +1,4 @@
-import { api, entrar, quemSou, sair, ouvir, usarConta, aoPerderSessao, temSessao } from './api.js';
+import { api, entrar, primeiroAcesso, usuarioDe, quemSou, sair, ouvir, usarConta, aoPerderSessao, temSessao } from './api.js';
 import { esc, proteger, assinar, nomeDaAssinatura, resumo, formatar } from './texto.js';
 import { paraOgg } from './ogg.js';
 import { recortar } from './cortar.js';
@@ -33,7 +33,7 @@ const tentar = async f => { try { return await f(); } catch (e) { avisar(e.messa
 /* ---------- conversas ---------- */
 const ler = j => {
   const ult = j.last_non_activity_message ?? j.messages?.at(-1);
-  // Resposta dada pelo celular também encerra a espera, embora o Chatwoot não a conte.
+  // Resposta dada pelo celular também encerra a espera, embora o servidor não a conte.
   const respondida = ult && ult.message_type !== 0 && !ult.private;
   const p = j.meta?.sender ?? {}, a = j.meta?.assignee_type === 'AgentBot' ? null : j.meta?.assignee;
   return {
@@ -322,11 +322,61 @@ function painel() {
 const LIG = { open: 'Conectado', connecting: 'Conectando', close: 'Desconectado' };
 function config() {
   const adm = S.eu.papel === 'administrator';
-  $('config').innerHTML = `<h1>Configurações</h1><section>${S.caixas.map(b => `<div class="op"><b>${esc(b.name)}</b><span>${esc(b.phone_number || 'Sem número')}${b.provider_connection ? `, ${LIG[b.provider_connection.connection] ?? 'Desconectado'}` : ''}</span>${adm ? `<a href="/app/accounts/${S.eu.conta}/settings/inboxes/${b.id}" target="_blank" rel="noopener">Gerenciar conexão</a>` : '<span></span>'}</div>`).join('') || '<p class="vazio">Nenhum número conectado.</p>'}
+  $('config').innerHTML = `<h1>Configurações</h1><section>${S.caixas.map(b => `<div class="op"><b>${esc(b.name)}</b><span>${esc(b.phone_number || 'Sem número')}${b.provider_connection ? `, ${LIG[b.provider_connection.connection] ?? 'Desconectado'}` : ''}</span>${adm && b.provider_connection ? `<div class="bts"><button ${b.provider_connection.connection === 'open' ? `data-desliga="${b.id}">Desconectar` : `class="go" data-liga="${b.id}">Conectar`}</button></div>` : '<span></span>'}</div>`).join('') || `<div class="op"><b>WhatsApp</b><span>Nenhum número conectado</span>${adm ? '<div class="bts"><button class="go" data-liga="">Conectar</button></div>' : '<span></span>'}</div>`}
   <label class="op"><b>Alerta de espera</b><span>Minutos até o cliente aparecer em vermelho</span><input type="number" id="limite" min="1" max="600" value="${S.limite}"></label>
   <label class="op"><b>Som de nova mensagem</b><span>Vale só neste computador</span><input type="checkbox" id="som" ${S.som ? 'checked' : ''}></label></section>
   ${S.ets.length ? `<section><h2>Etiquetas do WhatsApp</h2>${S.ets.map(e => { const n = [...S.cs.values()].filter(c => c.aberta && c.et.includes(e.title)).length; return `<div class="li"><div class="abre">${etiqueta(e.title)}</div><span class="hr">${n === 1 ? '1 conversa aberta' : `${n} conversas abertas`}</span></div>`; }).join('')}</section>` : ''}
-  <section><h2>Atendentes</h2>${S.ags.map(g => `<div class="li">${av(g.name, g.id)}<div class="abre"><b>${esc(g.name)}</b>${g.role === 'administrator' ? 'Administrador' : 'Atendente'}</div></div>`).join('')}${adm ? `<p><a href="/app/accounts/${S.eu.conta}/settings/agents/list" target="_blank" rel="noopener">Gerenciar atendentes</a></p>` : ''}</section>`;
+  <section><div class="tit2"><h2>Atendentes</h2>${adm ? '<button class="go" data-novo>Novo atendente</button>' : ''}</div>${S.ags.map(g => `<div class="li pes">${av(g.name, g.id)}<div class="abre"><b>${esc(g.name)}</b>${esc(usuarioDe(g.email))}, ${g.role === 'administrator' ? 'administrador' : 'atendente'}</div>${adm && g.id !== S.eu.id ? `<div class="bts"><button data-senha="${g.id}">Nova senha</button><button class="mal" data-tira="${g.id}">Remover</button></div>` : ''}</div>`).join('')}</section>`;
+}
+const carregarAtendentes = async () => { S.ags = await api('GET', 'agents'); };
+
+/* ---------- atendentes e conexão, só para o administrador ---------- */
+function confirmar(titulo, texto, botao, fazer) {
+  $('k-tit').textContent = titulo; $('k-txt').textContent = texto; $('k-ok').textContent = botao; $('k-erro').textContent = ''; $('k-ok').disabled = false;
+  $('d-conf').querySelector('form').onsubmit = async e => {
+    e.preventDefault(); $('k-ok').disabled = true;
+    try { await fazer(); $('d-conf').close(); } catch (x) { $('k-erro').textContent = x.message; $('k-ok').disabled = false; }
+    if (S.tela === 'config') config();
+  };
+  $('d-conf').showModal();
+}
+function credencial(r) {
+  $('c-dados').innerHTML = `Usuário: <b>${esc(r.usuario)}</b><br>Senha provisória: <b>${esc(r.senha)}</b>`;
+  $('d-cred').showModal();
+}
+// Um número só: cria a caixa na primeira vez e depois só reconecta ou troca o número.
+const zap = () => S.caixas.find(b => b.provider_connection);
+function verZap() {
+  const c = zap()?.provider_connection ?? {}, ligado = c.connection === 'open';
+  if (ligado) { S.pareando = false; $('d-zap').close(); avisar('WhatsApp conectado'); return; }
+  if (S.pareando && c.connection === 'close' && (c.error || S.viuQr)) S.pareando = false;
+  if (c.qr_data_url) S.viuQr = true;
+  $('z-qr').innerHTML = c.qr_data_url && S.pareando ? `<img src="${esc(c.qr_data_url)}" alt="QR Code">No celular, abra o WhatsApp Business e vá em Aparelhos conectados, Conectar aparelho.` : S.pareando ? 'Gerando o QR Code…' : '';
+  $('z-erro').textContent = S.pareando ? '' : c.error || (S.viuQr ? 'O QR Code venceu. Gere outro para tentar de novo.' : '');
+  $('z-ok').hidden = S.pareando; $('z-num').disabled = S.pareando;
+}
+function conectar() {
+  S.pareando = S.viuQr = false; $('z-num').value = (zap()?.phone_number || '').replace(/^\+55/, ''); $('z-qr').innerHTML = ''; $('z-erro').textContent = ''; $('z-ok').hidden = false; $('z-num').disabled = false;
+  $('d-zap').showModal();
+}
+async function parear(e) {
+  e.preventDefault();
+  let n = $('z-num').value.replace(/\D/g, ''); if (n.length === 10 || n.length === 11) n = `55${n}`;
+  if (!/^55\d{10,11}$/.test(n)) { $('z-erro').textContent = 'Informe o número com DDD.'; return; }
+  S.pareando = true; S.viuQr = false;
+  if (zap()) zap().provider_connection = { connection: 'connecting' };
+  verZap();
+  try {
+    const numero = `+${n}`;
+    if (!zap()) await api('POST', 'inboxes', { name: 'WhatsApp da empresa', channel: { type: 'whatsapp', phone_number: numero, provider: 'native', provider_config: {} } });
+    else if (zap().phone_number !== numero) await api('PATCH', `inboxes/${zap().id}`, { channel: { phone_number: numero } });
+    await carregarCaixas();
+    await api('POST', `inboxes/${zap().id}/setup_channel_provider`);
+    await carregarCaixas(); if (S.pareando && $('d-zap').open) verZap();
+  } catch (x) {
+    await carregarCaixas().catch(() => {}); S.pareando = false; verZap();
+    $('z-erro').textContent = (x.status === 503 && zap()?.provider_connection.error) || (x.status === 503 ? 'O servidor não conseguiu falar com o WhatsApp. Confira a internet e tente de novo.' : x.message);
+  }
 }
 const carregarCaixas = async () => { S.caixas = (await api('GET', 'inboxes')).payload; };
 
@@ -367,6 +417,13 @@ function evento(nome, d) {
   } else if (nome === 'assignee.changed' || nome.startsWith('conversation.')) {
     if (/typing|recording|pinned|mentioned/.test(nome)) return;
     if (d.id) atualizar(d.id);
+    const quem = d.meta?.assignee?.id;
+    if (quem && !S.ags.some(g => g.id === quem)) carregarAtendentes().then(desenhar).catch(() => {}); // atendente cadastrado há pouco
+  } else if (nome === 'inbox.provider_connection_updated') {
+    const b = S.caixas.find(x => x.id === d.inbox_id); if (!b) return;
+    b.provider_connection = d.provider_connection;
+    if ($('d-zap').open && S.pareando) verZap();
+    if (S.tela === 'config' && !$('config').contains(document.activeElement)) config();
   } else if (nome === 'contact.updated') {
     for (const c of S.cs.values()) if (c.contato === d.id) { c.nome = d.name || c.nome; c.tel = d.phone_number || c.tel; c.foto = d.thumbnail || c.foto; }
     desenhar();
@@ -392,13 +449,18 @@ async function iniciar() {
   S.assinatura = nomeDaAssinatura(u.message_signature) || S.eu.name;
   $('entrar').hidden = true; $('rede').hidden = true;
   desligar(); jaConectou = false;
-  await tentar(async () => { S.ags = await api('GET', 'agents'); await carregarCaixas(); await carregarEtiquetas(); });
+  await tentar(async () => { await carregarAtendentes(); await carregarCaixas(); await carregarEtiquetas(); });
   desligar = ouvir({ token: u.pubsub_token, usuario: u.id }, evento, estado);
   await tentar(carregarAbertas);
   S.pronto = true; desenhar();
   if (!u.message_signature) abrirPerfil();
 }
-function mostrarLogin(erro = '') { desligar(); document.querySelectorAll('dialog[open]').forEach(d => d.close()); S.eu = null; S.cs.clear(); Object.assign(S, { sel: null, pronto: false, pagFim: 0, fimAcabou: false, filtro: 'abertas', tela: 'conversas', rascunhos: {}, msgs: [], contato: null, anexos: [], ets: [], et: '' }); $('texto').value = ''; $('busca').value = ''; $('entrar').hidden = false; $('e-erro').textContent = erro; $('e-mail').focus(); }
+function mostrarLogin(erro = '') { desligar(); document.querySelectorAll('dialog[open]').forEach(d => d.close()); S.eu = null; S.cs.clear(); Object.assign(S, { sel: null, pronto: false, pagFim: 0, fimAcabou: false, filtro: 'abertas', tela: 'conversas', rascunhos: {}, msgs: [], contato: null, anexos: [], ets: [], et: '' }); $('texto').value = ''; $('busca').value = ''; $('entrar').hidden = false; $('e-erro').textContent = erro; modoEntrar(false); $('e-usuario').focus(); primeiroAcesso().then(modoEntrar).catch(() => {}); }
+function modoEntrar(inicio) {
+  $('entrar').classList.toggle('inicio', inicio); $('e-ok').textContent = inicio ? 'Criar usuário' : 'Entrar';
+  $('e-nome').required = $('e-repete').required = inicio; $('e-senha').autocomplete = inicio ? 'new-password' : 'current-password';
+  if (inicio) $('e-nome').focus();
+}
 aoPerderSessao(() => mostrarLogin('Sua sessão terminou. Entre de novo.'));
 
 const mostrarPrevia = () => { $('previa').innerHTML = `<b>${esc($('ass').value || 'Nome')}:</b>Bom dia! A peça já está disponível.`; };
@@ -407,13 +469,19 @@ function abrirPerfil() { $('p-quem').textContent = S.eu.name; $('ass').value = S
 /* ---------- cliques ---------- */
 $('entrar').querySelector('form').onsubmit = async e => {
   e.preventDefault(); $('e-ok').disabled = true; $('e-erro').textContent = '';
-  try { await entrar($('e-mail').value.trim(), $('e-senha').value); $('e-senha').value = ''; await iniciar(); } catch (x) { $('e-erro').textContent = x.status === 401 ? 'E-mail ou senha incorretos.' : x.message; }
+  try {
+    if ($('entrar').classList.contains('inicio')) {
+      if ($('e-senha').value !== $('e-repete').value) throw new Error('As duas senhas não são iguais.');
+      await api('POST', '/nacional/inicio', { nome: $('e-nome').value, usuario: $('e-usuario').value, senha: $('e-senha').value });
+    }
+    await entrar($('e-usuario').value, $('e-senha').value); $('e-senha').value = $('e-repete').value = ''; modoEntrar(false); await iniciar();
+  } catch (x) { $('e-erro').textContent = x.status === 401 ? 'Usuário ou senha incorretos.' : x.message; if (x.status === 409) modoEntrar(false); }
   $('e-ok').disabled = false;
 };
 $('rail').onclick = async e => {
   const t = e.target.closest('[data-tela]')?.dataset.tela; if (!t) return;
   S.tela = t; $('conversas').classList.remove('aberta'); desenhar();
-  if (t === 'config') { config(); await tentar(async () => { await carregarCaixas(); await carregarEtiquetas(); }); if (S.tela === 'config') config(); }
+  if (t === 'config') { config(); await tentar(async () => { await carregarAtendentes(); await carregarCaixas(); await carregarEtiquetas(); }); if (S.tela === 'config') config(); }
 };
 $('perfil').onclick = abrirPerfil; $('ass').oninput = mostrarPrevia;
 $('d-perfil').onclose = async () => {
@@ -434,6 +502,31 @@ $('d-senha').querySelector('form').onsubmit = async e => {
     $('d-senha').querySelector('form').reset(); $('d-senha').close(); avisar('Senha trocada');
   } catch (x) { $('s-erro').textContent = /current password/i.test(x.message) ? 'A senha atual está incorreta.' : /password/i.test(x.message) ? 'Use pelo menos 8 caracteres, com maiúscula, minúscula, número e símbolo.' : x.message; }
 };
+$('config').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const g = S.ags.find(x => x.id === +(b.dataset.senha || b.dataset.tira));
+  if ('novo' in b.dataset) { $('d-at').querySelector('form').reset(); $('a-erro').textContent = ''; $('d-at').showModal(); }
+  if (b.dataset.senha) confirmar('Nova senha', `${g.name} sai do CRM em todos os computadores e entra de novo com a senha provisória.`, 'Gerar senha', async () => { const r = await api('PUT', `atendentes/${g.id}`); setTimeout(credencial, 0, r); });
+  if (b.dataset.tira) confirmar('Remover atendente', `${g.name} perde o acesso, e as conversas dele voltam para Sem atendimento. As mensagens continuam guardadas.`, 'Remover', async () => { await api('DELETE', `atendentes/${g.id}`); await carregarAtendentes(); });
+  if ('liga' in b.dataset) conectar();
+  if (b.dataset.desliga) confirmar('Desconectar o WhatsApp', 'O CRM para de receber e enviar mensagens até alguém ler um novo QR Code. As conversas continuam guardadas.', 'Desconectar', async () => { await api('POST', `inboxes/${b.dataset.desliga}/disconnect_channel_provider`); await carregarCaixas(); });
+};
+const simples = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().split(/\s+/)[0].replace(/[^a-z0-9._-]/g, '');
+$('a-nome').oninput = () => { $('a-usuario').value = simples($('a-nome').value); };
+$('d-at').querySelector('form').onsubmit = async e => {
+  e.preventDefault(); $('a-erro').textContent = '';
+  try {
+    const r = await api('POST', 'atendentes', { nome: $('a-nome').value, usuario: $('a-usuario').value, admin: $('a-adm').checked });
+    $('d-at').close(); credencial(r); await carregarAtendentes(); config();
+  } catch (x) { $('a-erro').textContent = x.message; }
+};
+$('d-cred').querySelector('form').onsubmit = async e => {
+  e.preventDefault();
+  try { await navigator.clipboard.writeText($('c-dados').innerText); avisar('Acesso copiado'); $('d-cred').close(); } catch { avisar('Selecione o texto e copie com Ctrl+C'); }
+};
+$('d-zap').querySelector('form').onsubmit = parear; $('d-zap').onclose = () => { S.pareando = false; if (S.tela === 'config') config(); };
+document.querySelectorAll('[data-fecha]').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
+document.querySelectorAll('.ano').forEach(n => { n.textContent = new Date().getFullYear(); });
 $('f-et').onchange = () => { S.et = $('f-et').value; S.lim = 60; $('f-et').blur(); lista(); };
 let buscaT;
 $('busca').oninput = () => {

@@ -1,7 +1,13 @@
-# Nacional CRM: roda dentro do Sidekiq do Chatwoot (config/initializers).
+# Nacional CRM: ajustes do servidor (config/initializers).
+# 0. Uma empresa só, login por nome de usuário e as rotas próprias da nossa tela.
+# No Sidekiq, a cada poucos segundos:
 # 1. Leva as etiquetas do WhatsApp, guardadas pelo conector, para as conversas.
 # 2. Mantém as caixas do WhatsApp com as regras da empresa.
 module NacionalCrm
+  EMPRESA = 'Nacional Motos'.freeze
+  # O servidor exige um e-mail em cada usuário. O nome de usuário vira um endereço interno, que não existe fora daqui.
+  DOMINIO = '@nacional.local'.freeze
+  UsuarioInvalido = Class.new(StandardError)
   ESQUEMA = 'whatsapp_connector'.freeze
   INTERVALO = 4
   # Cores das etiquetas do WhatsApp Business, na ordem em que ele as numera.
@@ -9,6 +15,22 @@ module NacionalCrm
              #00d0e2 #ffc5c7 #93ceac #f74848 #00a0f2 #83e422 #ffaf04 #b5ebff #9ba6ff #9368cf].freeze
 
   module_function
+
+  def login!(nome)
+    nome = nome.to_s.strip.downcase
+    return nome + DOMINIO if nome.match?(/\A[a-z0-9][a-z0-9._-]{1,29}\z/)
+
+    raise UsuarioInvalido, 'O usuário precisa ter de 2 a 30 letras ou números, sem espaços nem acentos.'
+  end
+
+  def usuario(pessoa) = pessoa.email.delete_suffix(DOMINIO)
+
+  def erro(registro)
+    return 'Use pelo menos 8 caracteres, com maiúscula, minúscula, número e símbolo.' if registro.errors.include?(:password)
+    return 'Informe o nome.' if registro.errors.include?(:name)
+
+    registro.errors.full_messages.first
+  end
 
   def ciclo
     Channel::Whatsapp.where(provider: 'native').find_each do |canal|
@@ -127,6 +149,23 @@ module NacionalCrm
         sleep INTERVALO
       end
     end
+  end
+end
+
+# Os avisos gravados em segundo plano também saem em português.
+Rails.application.config.after_initialize { I18n.default_locale = :pt_BR }
+
+Rails.application.config.to_prepare do
+  Account.validate(on: :create) { errors.add(:base, 'O Nacional CRM atende uma empresa só.') if Account.exists? }
+end
+
+Rails.application.routes.prepend do
+  get 'nacional/inicio', to: 'nacional/inicio#show'
+  post 'nacional/inicio', to: 'nacional/inicio#create'
+  scope 'api/v1/accounts/:account_id', defaults: { format: 'json' } do
+    post 'atendentes', to: 'nacional/atendentes#create'
+    put 'atendentes/:id', to: 'nacional/atendentes#update'
+    delete 'atendentes/:id', to: 'nacional/atendentes#destroy'
   end
 end
 

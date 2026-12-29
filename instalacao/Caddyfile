@@ -8,7 +8,7 @@ https://{$CRM_IP} {
 	tls internal
 	encode gzip
 
-	# A nossa tela fica na página inicial; o Chatwoot atende todo o resto.
+	# A nossa tela é a única. Do servidor, só passa o que ela usa; qualquer outro endereço volta para ela.
 	@tela path / /crm/*
 	handle @tela {
 		root * /srv
@@ -18,8 +18,12 @@ https://{$CRM_IP} {
 		header X-Content-Type-Options nosniff
 		file_server
 	}
-	handle {
+	@servidor path /api/* /auth/* /cable /nacional/* /rails/active_storage/*
+	handle @servidor {
 		reverse_proxy rails:3000
+	}
+	handle {
+		redir * /
 	}
 }
 

@@ -21,4 +21,4 @@ O arquivo [`prototipo/index.html`](../prototipo/index.html) abre direto no naveg
 - As alterações somem ao recarregar a página.
 - A gravação e as ligações não usam o microfone.
 - O som, os áudios, os documentos e a conexão por QR Code são só demonstrativos.
-- Não há ligação com o Chatwoot nem com o WhatsApp.
+- Não há ligação com o servidor nem com o WhatsApp.

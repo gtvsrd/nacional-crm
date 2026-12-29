@@ -1,4 +1,4 @@
-// Servidor de mentira da prévia: responde como o Chatwoot, só na memória da página.
+// Servidor de mentira da prévia: responde como o servidor real, só na memória da página.
 // Tem as mesmas funções de tela/api.js, para a prévia usar o código real da tela.
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const agora = () => Date.now() / 1000;
@@ -12,10 +12,13 @@ const FOTOS = [
 ];
 
 const usuarios = [['Gustavo', 'administrator'], ['Ana', 'agent'], ['Bruno', 'agent'], ['Carla', 'agent'], ['Diego', 'agent'], ['Elisa', 'agent']]
-  .map(([name, role], i) => ({ id: i + 1, name, role, email: `${name.toLowerCase()}@exemplo.com`, message_signature: `**${name}:**` }));
+  .map(([name, role], i) => ({ id: i + 1, name, role, email: `${name.toLowerCase()}@nacional.local`, message_signature: `**${name}:**` }));
 const ETS = [['novo-cliente', 'Novo cliente', '#64c4ff'], ['novo-pedido', 'Novo pedido', '#ffd429'], ['pagamento-pendente', 'Pagamento pendente', '#ff9dff'], ['pago', 'Pago', '#6d7cce'], ['pedido-finalizado', 'Pedido finalizado', '#55ccb3']].map(([title, description, color], id) => ({ id: id + 1, title, description, color }));
 const DE = [['novo-pedido'], ['novo-cliente'], [], ['novo-pedido'], ['pedido-finalizado'], [], ['novo-pedido', 'pagamento-pendente'], [], ['pagamento-pendente'], ['pago']];
 const contatos = [], conversas = [], ouvintes = new Set();
+const caixa = { id: 1, name: 'WhatsApp da empresa', phone_number: '+557455500100', provider_connection: { connection: 'open' } };
+// Desenho de exemplo: não é um QR Code que funcione.
+const QR = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 25 25" width="300" height="300"><rect width="25" height="25" fill="#fff"/>${[...Array(625)].map((_, i) => { const x = i % 25, y = (i / 25) | 0, c = (a, b) => Math.max(Math.abs(x - a), Math.abs(y - b)), d = Math.min(c(3, 3), c(21, 3), c(3, 21)); return (d <= 4 ? d !== 2 && d !== 4 : (i * 7919 + x * y * 31) % 5 < 2) ? `<path d="M${x} ${y}h1v1h-1z"/>` : ''; }).join('')}</svg>`)}`;
 let seq = 1, eu = usuarios[0], caiu = false, logado = true, perder = () => {};
 const pessoa = u => ({ id: u.id, name: u.name, type: 'user' });
 
@@ -83,7 +86,24 @@ export async function api(metodo, rota, corpo) {
   const u = new URL(rota, 'https://previa/'), q = u.searchParams, p = u.pathname.slice(1).split('/'), id = +p[1];
   if (p[0] === 'agents') return copia(usuarios);
   if (p[0] === 'labels') return { payload: copia(ETS) };
-  if (p[0] === 'inboxes') return { payload: [{ id: 1, name: 'WhatsApp da empresa', phone_number: '+55 74 5550-0100', provider_connection: { connection: 'open' } }] };
+  if (rota === '/nacional/inicio') return { pronto: true };
+  if (p[0] === 'atendentes') {
+    const senha = `Crm-${Math.random().toString(16).slice(2, 11)}`, quem = usuarios.find(x => x.id === id);
+    if (metodo === 'DELETE') { usuarios.splice(usuarios.indexOf(quem), 1); conversas.forEach(c => { if (c.ag === id) { c.ag = null; mudou(c); } }); return {}; }
+    if (metodo === 'PUT') return { id, usuario: usuarioDe(quem.email), senha };
+    if (!/^[a-z0-9][a-z0-9._-]{1,29}$/i.test(corpo.usuario)) throw new Falha(422, 'O usuário precisa ter de 2 a 30 letras ou números, sem espaços nem acentos.');
+    const email = `${corpo.usuario.toLowerCase()}@nacional.local`;
+    if (usuarios.some(x => x.email === email)) throw new Falha(422, 'Já existe um atendente com esse usuário.');
+    usuarios.push({ id: Math.max(...usuarios.map(x => x.id)) + 1, name: corpo.nome, role: corpo.admin ? 'administrator' : 'agent', email });
+    return { usuario: usuarioDe(email), senha };
+  }
+  if (p[0] === 'inboxes') {
+    const liga = c => { caixa.provider_connection = c; emitir('inbox.provider_connection_updated', { inbox_id: 1, provider_connection: c }); };
+    if (metodo === 'PATCH') caixa.phone_number = corpo.channel.phone_number;
+    if (p[2] === 'disconnect_channel_provider') liga({ connection: 'close' });
+    if (p[2] === 'setup_channel_provider') { liga({ connection: 'connecting' }); setTimeout(liga, 1200, { connection: 'connecting', qr_data_url: QR }); setTimeout(liga, 7000, { connection: 'open' }); }
+    return { payload: [copia(caixa)] };
+  }
   if (rota === '/api/v1/profile') { if (corpo.profile.message_signature) eu.message_signature = corpo.profile.message_signature; return {}; }
   if (p[0] === 'contacts') { const c = contatos[id - 1]; if (metodo === 'PUT') Object.assign(c.custom_attributes, corpo.custom_attributes); return { payload: copia(c) }; }
   const acha = t => cv => cv.msgs.some(m => (m.content || '').toLowerCase().includes(t)) || contatos[cv.contato - 1].name.toLowerCase().includes(t);
@@ -117,9 +137,12 @@ export const usarConta = () => {};
 export const aoPerderSessao = f => { perder = f; };
 export const temSessao = () => logado;
 export const esquecer = () => { logado = false; };
-export async function entrar(email) { await espera(150); eu = usuarios.find(u => u.email === email) ?? usuarios[0]; logado = true; return eu; }
+export const usuarioDe = email => (email || '').replace('@nacional.local', '');
+export const primeiroAcesso = async () => false;
+export async function entrar(usuario) { await espera(150); eu = usuarios.find(u => usuarioDe(u.email) === usuario.trim().toLowerCase()); if (!eu) { eu = usuarios[0]; throw new Falha(401, ''); } logado = true; return eu; }
 export async function quemSou() { await espera(90); return { ...eu, account_id: 1, pubsub_token: 'previa', accounts: [{ id: 1, role: eu.role }] }; }
-export async function sair() { logado = false; }
+// Na prévia, qualquer senha serve; os campos já voltam preenchidos.
+export async function sair() { logado = false; $('e-usuario').value = usuarioDe(eu.email); $('e-senha').value = 'previa'; }
 export function ouvir(_, evento, estado) { const o = { evento, estado }; ouvintes.add(o); setTimeout(() => estado(true), 100); return () => ouvintes.delete(o); }
 
 /* Controles da prévia, no rodapé */
@@ -136,10 +159,10 @@ $('pv-colega').onclick = () => {
 $('pv-et').onclick = () => { const cv = conversas.find(c => c.status === 'open' && !c.et.length) ?? conversas[0]; cv.et = cv.et.length ? [] : ['novo-cliente']; mudou(cv); };
 $('pv-queda').onclick = () => { caiu = !caiu; $('pv-queda').textContent = caiu ? 'Religar servidor' : 'Derrubar servidor'; ouvintes.forEach(o => o.estado(!caiu)); };
 $('pv-quem').innerHTML = usuarios.map(u => `<option value="${u.email}">${u.name}</option>`).join('');
-$('pv-quem').onchange = () => { perder(); $('e-mail').value = $('pv-quem').value; $('e-senha').value = 'previa'; $('entrar').querySelector('form').requestSubmit(); };
+$('pv-quem').onchange = () => { perder(); $('e-usuario').value = usuarioDe($('pv-quem').value); $('e-senha').value = 'previa'; $('entrar').querySelector('form').requestSubmit(); };
 // Ao sair, a prévia já deixa o login preenchido: nenhuma senha é pedida.
-new MutationObserver(() => { if (!$('entrar').hidden && !$('e-mail').value) { $('e-mail').value = eu.email; $('e-senha').value = 'previa'; } }).observe($('entrar'), { attributes: true });
-$('e-mail').readOnly = $('e-senha').readOnly = true;
+new MutationObserver(() => { if (!$('entrar').hidden && !$('e-usuario').value) { $('e-usuario').value = eu.email; $('e-senha').value = 'previa'; } }).observe($('entrar'), { attributes: true });
+$('e-usuario').readOnly = $('e-senha').readOnly = true;
 document.addEventListener('click', e => { if (e.target.closest?.('a[href^="/app"]')) { e.preventDefault(); $('aviso').textContent = 'Na prévia não há administração do servidor'; $('aviso').hidden = false; setTimeout(() => { $('aviso').hidden = true; }, 3000); } }, true);
 // O microfone é bloqueado em páginas publicadas: a prévia grava um som de teste.
 Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: async () => {
