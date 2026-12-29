@@ -195,7 +195,10 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
 .filtros button:focus-visible{outline-offset:-3px}
 .filtros svg{width:20px;height:20px;flex:none}
 .filtros [aria-pressed=true],.filtros [aria-pressed=true]:hover{background:var(--sel);border-color:var(--blue) var(--blue) transparent;color:var(--link);margin-bottom:-1px;height:45px;background-clip:border-box}
-.filtros [aria-pressed=true]{border-bottom:0}
+.filtros [aria-pressed=true]{border-bottom:0;position:relative;z-index:1}
+/* Curvas que ligam a aba à faixa. A primeira e a última encostam na ponta, então só têm um lado. */
+.filtros [aria-pressed=true]:not(:first-child)::before,.filtros [aria-pressed=true]:not(:last-child)::after{content:"";position:absolute;bottom:0;width:10px;height:10px;pointer-events:none;background:radial-gradient(circle at var(--c) 0,transparent 8.75px,var(--blue) 9.25px 9.75px,var(--sel) 10.25px)}
+.filtros [aria-pressed=true]::before{--c:0;left:-10px}.filtros [aria-pressed=true]::after{--c:100%;right:-10px}
 #qual{flex:none;margin:0 12px 10px;padding:5px 12px;border:1px solid var(--blue);border-radius:10px;background:var(--sel);color:var(--link);font-size:14px;font-weight:600;text-align:center;line-height:1.35}
 .filtros:has(button:first-child[aria-pressed=true])+#qual{border-top-left-radius:0}.filtros:has(button:last-child[aria-pressed=true])+#qual{border-top-right-radius:0}
 .filtros span{min-width:20px;height:20px;padding:0 5px;border-radius:10px;font-size:12.5px;font-weight:700;line-height:20px;text-align:center;background:#1456d9;color:#fff}
