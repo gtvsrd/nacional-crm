@@ -50,7 +50,7 @@ const st = c => !c.aberta ? 'fim' : c.ag === null ? 'sem' : c.espera ? 'esp' : '
 const tarde = c => c.espera && Date.now() - c.espera >= S.limite * 6e4;
 const ICONE = {
   abertas: '<path d="M4 5h16v11H9l-5 4z"/>',
-  sem: '<circle cx="10" cy="8" r="4"/><path d="M3 20c.5-4 3.500-6 7-6 1.500 0 2.800.3 4 1M19 10v5M19 18.500v.01"/>',
+  sem: '<circle cx="10" cy="8" r="4"/><path d="M3 20c.5-4 3.500-6 7-6 1.500 0 2.800.3 4 1M19.500 12.500v4M19.500 20v.01"/>',
   minhas: '<circle cx="12" cy="8" r="4"/><path d="M5 20c.5-4 3.500-6 7-6s6.500 2 7 6"/>',
   esp: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>',
   fim: '<path d="m4 12.500 5 5L20 6.500"/>',
@@ -120,7 +120,7 @@ const atualizar = id => { clearTimeout(fila[id]); fila[id] = setTimeout(() => { 
 function lista() {
   const todas = [...S.cs.values()], q = $('busca').value.trim().toLowerCase(), so = q.replace(/\D/g, '');
   $('qual').textContent = q ? 'Resultado da busca' : F[S.filtro][0];
-  pintar($('filtros'), Object.entries(F).map(([k, [r, f]]) => { const n = k === 'fim' ? '' : todas.filter(f).length; return `<button data-f="${k}" title="${r}" aria-label="${r}${n === '' ? '' : `, ${n}`}" aria-pressed="${!q && S.filtro === k}"><svg viewBox="0 0 24 24">${ICONE[k]}</svg>${n === '' ? '' : `<span${n ? '' : ' class="zero"'}>${n}</span>`}</button>`; }).join(''));
+  pintar($('filtros'), Object.entries(F).map(([k, [r, f]]) => { const n = k === 'fim' ? '' : todas.filter(f).length; return `<button data-f="${k}" title="${r}" aria-label="${r}${n === '' ? '' : `, ${n}`}" aria-pressed="${!q && S.filtro === k}"><i><svg viewBox="0 0 24 24">${ICONE[k]}</svg>${n === '' ? '' : `<span${n ? '' : ' class="zero"'}>${n}</span>`}</i></button>`; }).join(''));
   const r = q ? todas.filter(c => c.nome.toLowerCase().includes(q) || (so.length > 2 && c.tel.includes(so)) || S.achados?.has(c.id)) : todas.filter(c => F[S.filtro][1](c) && (!S.et || c.et.includes(S.et)));
   if (S.et && !S.ets.some(e => e.title === S.et)) S.et = '';
   $('f-et').hidden = !S.ets.length;
