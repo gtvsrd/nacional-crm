@@ -446,7 +446,7 @@ async function novaConversa(e) {
 }
 
 /* ---------- mídias de todas as conversas ---------- */
-const ABAS = { fotos: 'Fotos e vídeos', documentos: 'Documentos', audios: 'Áudios' };
+const ABAS = { fotos: 'Fotos', videos: 'Vídeos', documentos: 'Documentos', audios: 'Áudios' };
 async function carregarMidias(tipo) {
   const M = S.mid; if (tipo) S.mid = { tipo, itens: [], prox: null, pronto: false };
   const eu = S.mid; if (!tipo && !M.prox) return;
@@ -457,9 +457,9 @@ async function carregarMidias(tipo) {
 function midias() {
   const M = S.mid, ir = m => `<button class="ir" data-abre="${m.conversa}"><b>${esc(m.nome || 'Sem nome')}</b><small title="${m.recebida ? 'Recebida' : 'Enviada'}">${hoje(m.quando * 1000) ? hora(m.quando * 1000) : dia(m.quando * 1000)}</small></button>`;
   const vazio = `<p class="vazio">${M.pronto ? 'Nenhuma mídia' : 'Carregando…'}</p>`;
-  const cartao = m => `<div>${m.file_type === 'video' ? `<a class="foto" href="${esc(m.data_url)}" target="_blank" rel="noopener"><video src="${esc(m.data_url)}#t=0.1" preload="metadata" muted></video></a>` : anexo(m)}${ir(m)}</div>`;
+  const cartao = m => `<div>${m.file_type === 'video' ? `<a class="foto filme" href="${esc(m.data_url)}" target="_blank" rel="noopener"><video src="${esc(m.data_url)}#t=0.1" preload="metadata" muted></video></a>` : anexo(m)}${ir(m)}</div>`;
   pintar($('midias'), `<h1>Mídias</h1><div class="barra">${Object.entries(ABAS).map(([k, v]) => `<button data-midia="${k}" aria-pressed="${k === M.tipo}">${v}</button>`).join('')}</div>
-  ${M.itens.length ? (M.tipo === 'fotos' ? `<div class="grade">${M.itens.map(cartao).join('')}</div>` : M.itens.map(m => `<div class="li">${anexo(m)}${ir(m)}</div>`).join('')) : vazio}${M.prox ? '<button class="mais" data-mais-midia>Mostrar mais</button>' : ''}`);
+  ${M.itens.length ? (M.tipo === 'fotos' || M.tipo === 'videos' ? `<div class="grade">${M.itens.map(cartao).join('')}</div>` : M.itens.map(m => `<div class="li">${anexo(m)}${ir(m)}</div>`).join('')) : vazio}${M.prox ? '<button class="mais" data-mais-midia>Mostrar mais</button>' : ''}`);
 }
 const encerrar = id => tentar(async () => {
   await api('POST', `conversations/${id}/toggle_status`, { status: 'resolved' });

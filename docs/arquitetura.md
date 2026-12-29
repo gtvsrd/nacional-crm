@@ -31,7 +31,7 @@ A pasta [`servidor/`](../servidor/) acrescenta o que é só nosso:
 
 - **Uma empresa só:** o primeiro acesso cria a Nacional Motos, e o servidor recusa uma segunda empresa.
 - **Login por usuário:** a base exige um e-mail, então cada usuário é guardado como `usuario@nacional.local`. Esse endereço não existe e não recebe nada.
-- **Mídias:** consulta de fotos, documentos e áudios de todas as conversas.
+- **Mídias:** consulta de fotos, vídeos, documentos e áudios de todas as conversas.
 - **Cadastro de atendentes** com senha provisória, sem convite por e-mail.
 
 O Caddy só deixa passar os endereços que a nossa tela usa. As telas da base ficam inacessíveis.

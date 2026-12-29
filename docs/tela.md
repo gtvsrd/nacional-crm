@@ -19,7 +19,7 @@ A tela em [`tela/`](../tela/) é a definitiva, com o visual aprovado no [protót
 - Aviso na tela do computador quando chega mensagem de cliente seu ou sem atendimento.
 - Dados do contato, observações da equipe e mídias da conversa.
 - Contatos: lista única com os do celular e os salvos pela equipe, onde cada um está gravado, cadastro no CRM e no celular, importação e backup em `.vcf`.
-- Mídias de todas as conversas: fotos e vídeos, documentos e áudios.
+- Mídias de todas as conversas: fotos, vídeos, documentos e áudios, cada tipo em sua aba.
 - Painel de quem atende quem.
 - Etiquetas do WhatsApp na lista, na conversa e no contato, com filtro. São marcadas no celular.
 - Troca de senha pelo próprio atendente.

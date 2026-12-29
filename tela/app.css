@@ -228,3 +228,5 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
 .luz{width:9px;height:9px;border-radius:50%;background:var(--red)}.luz.on{background:light-dark(#1b8a4b,#4cc27e)}
 #contato header{justify-content:flex-end}.salvo-em{display:flex;justify-content:center;align-items:center;gap:8px;margin:10px 0 16px}.salvo-em .selo{margin:0}.salvo-em .bt{margin:0;border:0}
 #contato .ets{justify-content:center;margin-bottom:16px}#contato #obs{margin-bottom:16px}
+/* Vídeo na grade: triângulo de tocar sobre a imagem. */
+.filme{position:relative}.filme::after{content:"";position:absolute;inset:0;margin:auto;width:44px;height:44px;border-radius:50%;background:#000a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M17 13l15 9-15 9z' fill='%23fff'/%3E%3C/svg%3E")}

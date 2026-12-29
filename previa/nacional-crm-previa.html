@@ -233,6 +233,8 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
 .luz{width:9px;height:9px;border-radius:50%;background:var(--red)}.luz.on{background:light-dark(#1b8a4b,#4cc27e)}
 #contato header{justify-content:flex-end}.salvo-em{display:flex;justify-content:center;align-items:center;gap:8px;margin:10px 0 16px}.salvo-em .selo{margin:0}.salvo-em .bt{margin:0;border:0}
 #contato .ets{justify-content:center;margin-bottom:16px}#contato #obs{margin-bottom:16px}
+/* Vídeo na grade: triângulo de tocar sobre a imagem. */
+.filme{position:relative}.filme::after{content:"";position:absolute;inset:0;margin:auto;width:44px;height:44px;border-radius:50%;background:#000a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M17 13l15 9-15 9z' fill='%23fff'/%3E%3C/svg%3E")}
 
 .rod{font-size:13px;color:var(--mute);text-align:center;padding:4px 12px;border-top:1px solid var(--line);flex:none}.rod button,.rod select{min-height:28px;font-size:13px;padding:0 10px;margin:2px 3px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}</style>
 </head><body>
@@ -247,7 +249,7 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
   <p id="e-erro" role="alert"></p>
   <div class="fim"><button class="go" id="e-ok">Entrar</button></div>
 </form>
-<footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.3.0 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
+<footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.3.1 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
   <a href="https://github.com/gtvsrd" target="_blank" rel="noopener" title="Abrir o perfil no GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>github.com/gtvsrd</a></footer>
 </section>
 
@@ -296,7 +298,7 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
   <main id="midias" class="pag" hidden></main>
   <main id="painel" class="pag" hidden></main>
   <main id="config" class="pag" hidden></main>
-  <footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.3.0 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
+  <footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.3.1 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
   <a href="https://github.com/gtvsrd" target="_blank" rel="noopener" title="Abrir o perfil no GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>github.com/gtvsrd</a></footer>
 <div class="rod"><label>Prévia <select id="pv-quem"></select></label><button id="pv-msg">Simular mensagem</button><button id="pv-colega">Colega assume</button><button id="pv-et">Etiquetar no celular</button><button id="pv-queda">Derrubar servidor</button></div>
 </div>
@@ -684,6 +686,7 @@ const FOTOS = [
   desenho('<rect width="160" height="120" fill="#e3d8c8"/><path d="M34 34q46-18 92 0l-6 32q-40-12-80 0z" fill="#3b3f45"/><path d="M42 40q38-13 76 0l-3 17q-35-9-70 0z" fill="#8a5a3c"/><path d="M34 78q46-18 92 0l-6 24q-40-12-80 0z" fill="#3b3f45"/>'),
 ];
 
+const VIDEO = URL.createObjectURL(new Blob([Uint8Array.from(atob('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'), c => c.charCodeAt(0))], { type: 'video/webm' }));
 const usuarios = [['Gustavo', 'administrator'], ['Ana', 'agent'], ['Bruno', 'agent'], ['Carla', 'agent'], ['Diego', 'agent'], ['Elisa', 'agent']]
   .map(([name, role], i) => ({ id: i + 1, name, role, email: `${name.toLowerCase()}@nacional.local`, message_signature: `**${name}:**` }));
 const ETS = [['novo-cliente', 'Novo cliente', '#64c4ff'], ['novo-pedido', 'Novo pedido', '#ffd429'], ['pagamento-pendente', 'Pagamento pendente', '#ff9dff'], ['pago', 'Pago', '#6d7cce'], ['pedido-finalizado', 'Pedido finalizado', '#55ccb3']].map(([title, description, color], id) => ({ id: id + 1, title, description, color }));
@@ -718,7 +721,7 @@ const anexo = (file_type, data_url, titulo) => ({ id: seq++, file_type, data_url
     ['Marlene Araújo', '+557455506621', B, [cl(90, 'O retrovisor veio com o lado trocado'), ev(88, 'Bruno assumiu a conversa'), [1, 'Conferir com a expedição antes de prometer a troca.', { ...h(87), private: true, sender: pessoa(usuarios[B]) }], de(B, 80, 'Peço desculpas pelo erro. A troca segue na próxima entrega.'), cl(78, 'Certo, obrigada!'), de(B, 77, 'Por nada!')]],
     ['Auto Moto Barreiras', '+557755504408', null, [cl(130, 'Vocês abrem no sábado?'), cel(121, 'Abrimos sim, até o meio-dia.')]],
     ['Centro das Motos', '+557555507719', C, [cl(150, 'Segue o pedido da semana'), ev(149, 'Carla assumiu a conversa'), de(C, 140, 'Recebido! Já estou separando.')]],
-    ['Raimundo Peças', '+557455505093', C, [cl(58, 'Tem carburador da Fan 125?'), ev(55, 'Carla assumiu a conversa'), de(C, 54, 'Vou verificar no estoque.'), cl(12, 'Conseguiu ver?')]],
+    ['Raimundo Peças', '+557455505093', C, [cl(59, 'Tem carburador da Fan 125?'), cl(58, 'A moto está assim', { attachments: [anexo('video', VIDEO)] }), ev(55, 'Carla assumiu a conversa'), de(C, 54, 'Vou verificar no estoque.'), cl(12, 'Conseguiu ver?')]],
     ['Oficina do Tião', '+558755501346', D, [cl(200, 'Boleto venceu ontem, pode mandar outro?'), ev(198, 'Diego assumiu a conversa'), de(D, 190, 'Claro, envio agora mesmo.')]],
     ['Vitória Motos', '+557555508850', null, [cl(300, 'Obrigado, chegou tudo certo'), de(5, 296, 'Que bom! Conte com a gente.'), ev(295, 'Elisa encerrou a conversa')], 'resolved'],
   ];
@@ -795,7 +798,7 @@ async function api(metodo, rota, corpo) {
     return copia({ payload: r.filter(g[q.get('onde')] || (() => true)).sort((a, b) => a.nome.localeCompare(b.nome)), totais: { todos: r.length, ...Object.fromEntries(Object.entries(g).map(([k, f]) => [k, r.filter(f).length])) }, mais: false });
   }
   if (p[0] === 'midias') {
-    const tipos = { fotos: ['image', 'video'], documentos: ['file'], audios: ['audio'] }[q.get('tipo')];
+    const tipos = { fotos: ['image'], videos: ['video'], documentos: ['file'], audios: ['audio'] }[q.get('tipo')];
     return { payload: copia(conversas.flatMap(cv => cv.msgs.filter(m => !m.private).flatMap(m => m.attachments.filter(a => tipos.includes(a.file_type)).map(a => ({ ...a, conversa: cv.id, nome: contatos[cv.contato - 1].name, recebida: m.message_type === 0, quando: m.created_at })))).sort((a, b) => b.quando - a.quando)), proxima: null };
   }
   if (p[0] === 'inboxes') {
@@ -1342,7 +1345,7 @@ async function novaConversa(e) {
 }
 
 /* ---------- mídias de todas as conversas ---------- */
-const ABAS = { fotos: 'Fotos e vídeos', documentos: 'Documentos', audios: 'Áudios' };
+const ABAS = { fotos: 'Fotos', videos: 'Vídeos', documentos: 'Documentos', audios: 'Áudios' };
 async function carregarMidias(tipo) {
   const M = S.mid; if (tipo) S.mid = { tipo, itens: [], prox: null, pronto: false };
   const eu = S.mid; if (!tipo && !M.prox) return;
@@ -1353,9 +1356,9 @@ async function carregarMidias(tipo) {
 function midias() {
   const M = S.mid, ir = m => `<button class="ir" data-abre="${m.conversa}"><b>${esc(m.nome || 'Sem nome')}</b><small title="${m.recebida ? 'Recebida' : 'Enviada'}">${hoje(m.quando * 1000) ? hora(m.quando * 1000) : dia(m.quando * 1000)}</small></button>`;
   const vazio = `<p class="vazio">${M.pronto ? 'Nenhuma mídia' : 'Carregando…'}</p>`;
-  const cartao = m => `<div>${m.file_type === 'video' ? `<a class="foto" href="${esc(m.data_url)}" target="_blank" rel="noopener"><video src="${esc(m.data_url)}#t=0.1" preload="metadata" muted></video></a>` : anexo(m)}${ir(m)}</div>`;
+  const cartao = m => `<div>${m.file_type === 'video' ? `<a class="foto filme" href="${esc(m.data_url)}" target="_blank" rel="noopener"><video src="${esc(m.data_url)}#t=0.1" preload="metadata" muted></video></a>` : anexo(m)}${ir(m)}</div>`;
   pintar($('midias'), `<h1>Mídias</h1><div class="barra">${Object.entries(ABAS).map(([k, v]) => `<button data-midia="${k}" aria-pressed="${k === M.tipo}">${v}</button>`).join('')}</div>
-  ${M.itens.length ? (M.tipo === 'fotos' ? `<div class="grade">${M.itens.map(cartao).join('')}</div>` : M.itens.map(m => `<div class="li">${anexo(m)}${ir(m)}</div>`).join('')) : vazio}${M.prox ? '<button class="mais" data-mais-midia>Mostrar mais</button>' : ''}`);
+  ${M.itens.length ? (M.tipo === 'fotos' || M.tipo === 'videos' ? `<div class="grade">${M.itens.map(cartao).join('')}</div>` : M.itens.map(m => `<div class="li">${anexo(m)}${ir(m)}</div>`).join('')) : vazio}${M.prox ? '<button class="mais" data-mais-midia>Mostrar mais</button>' : ''}`);
 }
 const encerrar = id => tentar(async () => {
   await api('POST', `conversations/${id}/toggle_status`, { status: 'resolved' });

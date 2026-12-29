@@ -1,6 +1,6 @@
-# Fotos, documentos e áudios de todas as conversas, do mais novo para o mais antigo.
+# Fotos, vídeos, documentos e áudios de todas as conversas, do mais novo para o mais antigo.
 class Nacional::MidiasController < Api::V1::Accounts::BaseController
-  TIPOS = { 'fotos' => %w[image video], 'documentos' => %w[file], 'audios' => %w[audio] }.freeze
+  TIPOS = { 'fotos' => %w[image], 'videos' => %w[video], 'documentos' => %w[file], 'audios' => %w[audio] }.freeze
   POR_PAGINA = 40
 
   def index
