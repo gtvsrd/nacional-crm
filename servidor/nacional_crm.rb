@@ -176,6 +176,7 @@ Rails.application.routes.prepend do
   get 'nacional/inicio', to: 'nacional/inicio#show'
   post 'nacional/inicio', to: 'nacional/inicio#create'
   scope 'api/v1/accounts/:account_id', defaults: { format: 'json' } do
+    get 'midias', to: 'nacional/midias#index'
     post 'atendentes', to: 'nacional/atendentes#create'
     put 'atendentes/:id', to: 'nacional/atendentes#update'
     delete 'atendentes/:id', to: 'nacional/atendentes#destroy'

@@ -90,6 +90,8 @@ Em 28 e 29/12/2026, com a versão `v4.21.0-fazer-ai.169`, num ambiente de teste,
 - [x] Etiquetas: marcar, desmarcar, renomear, apagar e conversa nova, com os dados do celular simulados
 - [x] Primeiro acesso, cadastro, nova senha e remoção de atendente pela tela
 - [x] Tela do QR Code, com a resposta do WhatsApp simulada
+- [x] Conversa nova, citação, edição, exclusão, reação, respostas rápidas, várias fotos e mídias, entre dois atendentes
+- [ ] Essas mesmas ações chegando ao WhatsApp do cliente
 - [ ] Etiquetas vindas de um WhatsApp Business real
 - [ ] Leitura do QR Code e troca de mensagens reais: o ambiente de teste não alcança o WhatsApp
 - [ ] Instalação do Docker pelo script num Ubuntu limpo

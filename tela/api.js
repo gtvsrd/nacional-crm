@@ -36,6 +36,7 @@ export async function api(metodo, rota, corpo) {
   const dados = await r.json().catch(() => null);
   if (r.status === 401 && rota !== '/auth/sign_in') { esquecer(); aoPerder(); }
   if (r.status === 429) throw new Falha(429, `Muitas tentativas. Espere ${dados?.retry_after ?? 60} segundos e tente de novo.`);
+  if (r.status >= 500 && r.status !== 503) throw new Falha(r.status, 'O servidor não conseguiu concluir. Tente de novo em instantes.');
   if (!r.ok) throw new Falha(r.status, [].concat(dados?.errors ?? dados?.error ?? dados?.message ?? `Erro ${r.status}`)[0]);
   guardar(r.headers);
   return dados;

@@ -23,7 +23,7 @@ function moldura() {
 }
 async function resultado() {
   // Sem alteração, vai o arquivo original, com a qualidade que tinha.
-  if (inteira() && !E.giro) return E.arquivo;
+  if (!E.r || (inteira() && !E.giro)) return E.arquivo;
   const x = Math.round(E.r.x), y = Math.round(E.r.y), c = document.createElement('canvas');
   c.width = Math.max(1, Math.round(E.r.x + E.r.w) - x); c.height = Math.max(1, Math.round(E.r.y + E.r.h) - y);
   const ctx = c.getContext('2d'), png = E.arquivo.type === 'image/png';
@@ -34,26 +34,40 @@ async function resultado() {
   return new File([b], `${E.arquivo.name.replace(/\.[^.]+$/, '') || 'foto'}.${png ? 'png' : 'jpg'}`, { type: b.type });
 }
 
-// Devolve { arquivo, texto, enviar }. Formato que o navegador não abre segue como veio.
-export async function recortar(arquivo, texto, titulo) {
-  let bmp;
-  try { bmp = await createImageBitmap(arquivo); } catch { return { arquivo, texto, enviar: true }; }
-  E = { arquivo, bmp, giro: 0 };
-  foto(); E.r = { x: 0, y: 0, w: E.L, h: E.A }; moldura();
-  $('i-tit').textContent = titulo; $('i-leg').value = texto; $('i-env').disabled = false; $('i-erro').textContent = '';
+let F = [], tirar = () => {}; // fotos abertas nesta janela
+function mostrar(n) {
+  E = F[n]; foto(); E.r ??= { x: 0, y: 0, w: E.L, h: E.A }; moldura();
+  const varias = F.length > 1;
+  $('d-img').classList.toggle('varias', varias); $('i-tiras').hidden = $('i-tira').hidden = !varias;
+  $('i-tiras').replaceChildren(...F.map((f, k) => {
+    const b = document.createElement('button'), i = new Image();
+    b.type = 'button'; b.setAttribute('aria-label', `Foto ${k + 1} de ${F.length}`); b.setAttribute('aria-current', f === E); i.src = f.url; i.alt = ''; b.append(i); b.onclick = () => mostrar(k); return b;
+  }));
+}
+// Devolve { arquivos, texto, enviar }. Formato que o navegador não abre segue como veio.
+export async function recortar(arquivos, texto, titulo) {
+  const crus = []; F = [];
+  for (const arquivo of arquivos) {
+    try { F.push({ arquivo, bmp: await createImageBitmap(arquivo), giro: 0, url: URL.createObjectURL(arquivo) }); } catch { crus.push(arquivo); }
+  }
+  if (!F.length) return { arquivos: crus, texto, enviar: true };
+  mostrar(0);
+  $('i-tit').textContent = F.length > 1 ? `${titulo}, ${F.length} fotos` : titulo; $('i-leg').value = texto; $('i-env').disabled = false; $('i-erro').textContent = '';
+  tirar = () => { const n = F.indexOf(E), [f] = F.splice(n, 1); f.bmp.close(); URL.revokeObjectURL(f.url); $('i-tit').textContent = F.length > 1 ? `${titulo}, ${F.length} fotos` : titulo; mostrar(Math.min(n, F.length - 1)); };
   return new Promise(fim => {
     let saida = null;
     $('i-form').onsubmit = async e => {
       e.preventDefault();
       if ($('i-env').disabled) return;
       $('i-env').disabled = true;
-      try { saida = await resultado(); $('d-img').close(); } catch (x) { $('i-erro').textContent = x.message; $('i-env').disabled = false; }
+      try { const prontas = []; for (E of F) prontas.push(await resultado()); saida = [...prontas, ...crus]; $('d-img').close(); } catch (x) { $('i-erro').textContent = x.message; $('i-env').disabled = false; }
     };
-    $('d-img').onclose = () => { bmp.close(); E = null; fim({ arquivo: saida, texto: $('i-leg').value.trim(), enviar: !!saida }); };
+    $('d-img').onclose = () => { F.forEach(f => { f.bmp.close(); URL.revokeObjectURL(f.url); }); F = []; E = null; fim({ arquivos: saida, texto: $('i-leg').value.trim(), enviar: !!saida }); };
     $('d-img').showModal(); $('i-leg').focus();
   });
 }
 
+$('i-tira').onclick = () => tirar();
 $('i-x').onclick = () => $('d-img').close();
 $('i-leg').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('i-form').requestSubmit(); } };
 $('i-gira').onclick = () => {

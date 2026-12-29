@@ -23,6 +23,8 @@ x-chatwoot: &chatwoot
     INTERNAL_HOST_URL: http://rails:3000
     ENABLE_ACCOUNT_SIGNUP: 'false'
     DISABLE_TELEMETRY: 'true'
+    # O conector tem 20 s para responder; antes disso o servidor não corta o pedido, para poder desfazer uma edição que falhou.
+    RACK_TIMEOUT_SERVICE_TIMEOUT: '30'
     INSTALLATION_NAME: Nacional CRM
     BRAND_NAME: Nacional CRM
     SECRET_KEY_BASE: ${SECRET_KEY_BASE:?defina SECRET_KEY_BASE no .env}

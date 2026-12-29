@@ -16,6 +16,7 @@ const usuarios = [['Gustavo', 'administrator'], ['Ana', 'agent'], ['Bruno', 'age
 const ETS = [['novo-cliente', 'Novo cliente', '#64c4ff'], ['novo-pedido', 'Novo pedido', '#ffd429'], ['pagamento-pendente', 'Pagamento pendente', '#ff9dff'], ['pago', 'Pago', '#6d7cce'], ['pedido-finalizado', 'Pedido finalizado', '#55ccb3']].map(([title, description, color], id) => ({ id: id + 1, title, description, color }));
 const DE = [['novo-pedido'], ['novo-cliente'], [], ['novo-pedido'], ['pedido-finalizado'], [], ['novo-pedido', 'pagamento-pendente'], [], ['pagamento-pendente'], ['pago']];
 const contatos = [], conversas = [], ouvintes = new Set();
+const rapidas = [['pix', 'Nossa chave Pix é o CNPJ da empresa. Assim que pagar, envie o comprovante por aqui.'], ['horario', 'Atendemos de segunda a sexta, das 8h às 18h, e no sábado até o meio-dia.'], ['entrega', 'Seu pedido sai na próxima rota. Avisamos quando o caminhão estiver a caminho.']].map(([short_code, content], id) => ({ id: id + 1, short_code, content }));
 const caixa = { id: 1, name: 'WhatsApp da empresa', phone_number: '+557455500100', provider_connection: { connection: 'open' } };
 // Desenho de exemplo: não é um QR Code que funcione.
 const QR = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 25 25" width="300" height="300"><rect width="25" height="25" fill="#fff"/>${[...Array(625)].map((_, i) => { const x = i % 25, y = (i / 25) | 0, c = (a, b) => Math.max(Math.abs(x - a), Math.abs(y - b)), d = Math.min(c(3, 3), c(21, 3), c(3, 21)); return (d <= 4 ? d !== 2 && d !== 4 : (i * 7919 + x * y * 31) % 5 < 2) ? `<path d="M${x} ${y}h1v1h-1z"/>` : ''; }).join('')}</svg>`)}`;
@@ -23,7 +24,7 @@ let seq = 1, eu = usuarios[0], caiu = false, logado = true, perder = () => {};
 const pessoa = u => ({ id: u.id, name: u.name, type: 'user' });
 
 function mensagem(cv, tipo, content, extra = {}) {
-  const m = { id: seq++, content, message_type: tipo, private: false, status: 'sent', created_at: agora(), conversation_id: cv.id, content_attributes: {}, attachments: [], ...extra };
+  const m = { id: seq, source_id: `PV${seq++}`, content, message_type: tipo, private: false, status: 'sent', created_at: agora(), conversation_id: cv.id, content_attributes: {}, attachments: [], ...extra };
   cv.msgs.push(m); cv.last_activity_at = m.created_at;
   if (tipo === 0) { cv.unread_count++; cv.waiting_since ||= m.created_at; }
   if (tipo === 1 && !m.private) { cv.waiting_since = 0; }
@@ -59,7 +60,7 @@ const ficha = cv => {
   const c = contatos[cv.contato - 1], a = usuarios.find(u => u.id === cv.ag);
   return copia({
     id: cv.id, inbox_id: 1, status: cv.status, group_type: 'individual', labels: cv.et, unread_count: cv.unread_count, waiting_since: cv.waiting_since, created_at: cv.created_at,
-    last_activity_at: cv.last_activity_at, last_non_activity_message: cv.msgs.findLast(m => m.message_type !== 2), messages: [cv.msgs.at(-1)],
+    last_activity_at: cv.last_activity_at, last_non_activity_message: cv.msgs.findLast(m => m.message_type !== 2), messages: cv.msgs.slice(-1),
     meta: { sender: c, assignee: a ? pessoa(a) : null, assignee_type: a ? 'User' : null },
   });
 };
@@ -97,7 +98,18 @@ export async function api(metodo, rota, corpo) {
     usuarios.push({ id: Math.max(...usuarios.map(x => x.id)) + 1, name: corpo.nome, role: corpo.admin ? 'administrator' : 'agent', email });
     return { usuario: usuarioDe(email), senha };
   }
+  if (p[0] === 'canned_responses') {
+    if (metodo === 'GET') return copia(rapidas);
+    if (metodo === 'DELETE') { rapidas.splice(rapidas.findIndex(r => r.id === id), 1); return {}; }
+    if (metodo === 'PATCH') return Object.assign(rapidas.find(r => r.id === id), corpo.canned_response);
+    const r = { id: seq++, ...corpo.canned_response }; rapidas.push(r); return r;
+  }
+  if (p[0] === 'midias') {
+    const tipos = { fotos: ['image', 'video'], documentos: ['file'], audios: ['audio'] }[q.get('tipo')];
+    return { payload: copia(conversas.flatMap(cv => cv.msgs.filter(m => !m.private).flatMap(m => m.attachments.filter(a => tipos.includes(a.file_type)).map(a => ({ ...a, conversa: cv.id, nome: contatos[cv.contato - 1].name, recebida: m.message_type === 0, quando: m.created_at })))).sort((a, b) => b.quando - a.quando)), proxima: null };
+  }
   if (p[0] === 'inboxes') {
+    if (p[2] === 'on_whatsapp') return { exists: !corpo.phone_number.endsWith('0000'), jid: `${corpo.phone_number.slice(1)}@s.whatsapp.net` };
     const liga = c => { caixa.provider_connection = c; emitir('inbox.provider_connection_updated', { inbox_id: 1, provider_connection: c }); };
     if (metodo === 'PATCH') caixa.phone_number = corpo.channel.phone_number;
     if (p[2] === 'disconnect_channel_provider') liga({ connection: 'close' });
@@ -105,10 +117,16 @@ export async function api(metodo, rota, corpo) {
     return { payload: [copia(caixa)] };
   }
   if (rota === '/api/v1/profile') { if (corpo.profile.message_signature) eu.message_signature = corpo.profile.message_signature; return {}; }
-  if (p[0] === 'contacts') { const c = contatos[id - 1]; if (metodo === 'PUT') Object.assign(c.custom_attributes, corpo.custom_attributes); return { payload: copia(c) }; }
+  if (p[0] === 'contacts' && p[1] === 'search') return { payload: copia(contatos.filter(c => c.phone_number.includes(q.get('q')))) };
+  if (p[0] === 'contacts' && metodo === 'POST') { const c = { id: contatos.length + 1, thumbnail: '', custom_attributes: {}, ...corpo }; contatos.push(c); return { payload: { contact: copia(c) } }; }
+  if (p[0] === 'contacts') { const c = contatos[id - 1]; if (metodo === 'PUT') { if (corpo.name) c.name = corpo.name; Object.assign(c.custom_attributes, corpo.custom_attributes); } return { payload: copia(c) }; }
   const acha = t => cv => cv.msgs.some(m => (m.content || '').toLowerCase().includes(t)) || contatos[cv.contato - 1].name.toLowerCase().includes(t);
   if (p[0] === 'search') return { payload: { conversations: conversas.filter(acha(q.get('q').toLowerCase())).map(c => ({ id: c.id })) } };
   if (p[0] !== 'conversations') throw new Falha(404, 'Não disponível na prévia');
+  if (!id && metodo === 'POST') {
+    const cv = { id: conversas.length + 1, contato: corpo.contact_id, ag: corpo.assignee_id, status: 'open', et: [], msgs: [], unread_count: 0, waiting_since: 0, created_at: agora(), last_activity_at: agora() };
+    conversas.push(cv); return ficha(cv);
+  }
   if (!id) {
     const r = conversas.filter(q.get('q') ? acha(q.get('q').toLowerCase()) : c => c.status === q.get('status')).sort((a, b) => b.last_activity_at - a.last_activity_at);
     const n = 25 * ((+q.get('page') || 1) - 1);
@@ -126,9 +144,22 @@ export async function api(metodo, rota, corpo) {
     return {};
   }
   if (metodo === 'GET') { const a = +q.get('before') || Infinity; return { payload: copia(cv.msgs.filter(m => m.id < a).slice(-20)) }; }
+  if (p[3]) {
+    const m = cv.msgs.find(x => x.id === +p[3]);
+    if (p[4] === 'reactions') {
+      const r = cv.msgs.find(x => x.message_type === 1 && x.content_attributes.is_reaction && x.content_attributes.in_reply_to === m.id);
+      if (!r) nova(cv, mensagem(cv, 1, corpo.emoji, { sender: pessoa(eu), content_attributes: { is_reaction: true, in_reply_to: m.id } }));
+      else { r.content = r.content === corpo.emoji ? '' : corpo.emoji; emitir('message.updated', r); }
+      return {};
+    }
+    if (p[4] === 'edit_content') { m.content = corpo.content; m.content_attributes.is_edited = true; }
+    if (metodo === 'DELETE') Object.assign(m, { content: 'Mensagem apagada', attachments: [], content_attributes: { deleted: true } });
+    emitir('message.updated', m); mudou(cv); return copia(m);
+  }
   const form = corpo instanceof FormData, le = k => form ? corpo.get(k) : corpo[k], arq = form && corpo.get('attachments[]');
   const nota = le('private') === true || le('private') === 'true';
-  const m = mensagem(cv, 1, le('content'), { private: nota, echo_id: le('echo_id'), sender: pessoa(eu), attachments: arq ? [anexo(/^(image|audio|video)\//.exec(arq.type)?.[1] ?? 'file', URL.createObjectURL(arq), arq.name)] : [] });
+  const extras = le('content_attributes');
+  const m = mensagem(cv, 1, le('content'), { content_attributes: typeof extras === 'string' ? JSON.parse(extras) : extras ?? {}, private: nota, echo_id: le('echo_id'), sender: pessoa(eu), attachments: arq ? [anexo(/^(image|audio|video)\//.exec(arq.type)?.[1] ?? 'file', URL.createObjectURL(arq), arq.name)] : [] });
   nova(cv, m); if (!nota) { entregar(cv, m); clienteResponde(cv); }
   return copia(m);
 }

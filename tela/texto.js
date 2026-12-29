@@ -15,6 +15,9 @@ export const nomeDaAssinatura = s => limpar(s || '').replace(/^\*+|\*+$/g, '').r
 const limpar = s => String(s ?? '').replace(/\*\*/g, '*').replace(/ +\n/g, '\n').replace(/\\([!-/:-@[-`{-~])/g, '$1');
 export const resumo = s => limpar(s).replace(/(^|\s)[*_~](\S(?:[^\n]*?\S)?)[*_~](?=$|[\s.,!?:;])/g, '$1$2').replace(/\s+/g, ' ').trim();
 
+// Igual ao que foi digitado, com as quebras de linha.
+export const resumoFiel = s => limpar(s).trim();
+
 export function formatar(s) {
   const links = [];
   let t = esc(limpar(s)).replace(/https?:\/\/[^\s]+/g, u => {

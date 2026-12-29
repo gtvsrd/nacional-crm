@@ -10,7 +10,14 @@ A tela em [`tela/`](../tela/) é a definitiva, com o visual aprovado no [protót
 - Conversa ao vivo, com texto, fotos, arquivos, áudio gravado e notas internas.
 - Assumir, transferir com recado, encerrar e reabrir. Responder a uma conversa sem responsável a atribui a quem respondeu.
 - Corte, giro e legenda da foto antes de enviar. Aceita foto escolhida, colada com Ctrl+V ou arrastada para a conversa.
+- Várias fotos de uma vez, até 30, cada uma com seu corte. A legenda vai na primeira.
+- Conversa nova pelo número, conferindo antes se ele tem WhatsApp. O nono dígito não duplica o cliente.
+- Responder citando, copiar, editar, apagar e reagir. Cada atendente edita só as próprias mensagens, por até 15 minutos, e apaga por até 60 horas; o administrador também apaga as da equipe.
+- Emojis, com os recentes na frente.
+- Respostas rápidas da equipe, chamadas com `/` na conversa e cadastradas nas Configurações.
+- Aviso na tela do computador quando chega mensagem de cliente seu ou sem atendimento.
 - Dados do contato, observações da equipe e mídias da conversa.
+- Mídias de todas as conversas: fotos e vídeos, documentos e áudios.
 - Painel de quem atende quem.
 - Etiquetas do WhatsApp na lista, na conversa e no contato, com filtro. São marcadas no celular.
 - Troca de senha pelo próprio atendente.
@@ -22,7 +29,6 @@ A tela em [`tela/`](../tela/) é a definitiva, com o visual aprovado no [protót
 | Função | Situação |
 | --- | --- |
 | Ligações | Dependem de licença paga ou de desenvolvimento próprio |
-| Mídias de todas as conversas | O servidor não tem essa consulta pronta; por enquanto, só por conversa |
 
 ## Arquivos
 
@@ -33,6 +39,7 @@ A tela em [`tela/`](../tela/) é a definitiva, com o visual aprovado no [protót
 | `app.js` | Funcionamento da tela |
 | `api.js` | Sessão, chamadas ao servidor e tempo real |
 | `texto.js` | Formatação do WhatsApp |
+| `emoji.js` | Painel de emojis |
 | `cortar.js` | Corte da foto antes de enviar |
 | `ogg.js` | Prepara o áudio gravado como mensagem de voz |
 

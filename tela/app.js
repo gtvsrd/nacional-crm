@@ -1,16 +1,17 @@
 import { api, entrar, primeiroAcesso, usuarioDe, quemSou, sair, ouvir, usarConta, aoPerderSessao, temSessao } from './api.js';
-import { esc, proteger, assinar, nomeDaAssinatura, resumo, formatar } from './texto.js';
+import { esc, proteger, assinar, nomeDaAssinatura, resumo, resumoFiel, formatar } from './texto.js';
 import { paraOgg } from './ogg.js';
 import { recortar } from './cortar.js';
+import { escolher, posicionar } from './emoji.js';
 
 const $ = i => document.getElementById(i);
 const guardado = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) ?? v; } catch { return v; } };
 const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sem armazenamento, vale só até fechar */ } };
-const TELAS = ['conversas', 'painel', 'config'];
+const TELAS = ['conversas', 'midias', 'painel', 'config'];
 const S = {
   eu: null, ags: [], caixas: [], cs: new Map(), sel: null, msgs: [], antigas: false, contato: null, anexos: [],
   tela: 'conversas', filtro: 'abertas', lim: 60, nota: false, rascunhos: {}, info: innerWidth > 1180,
-  ets: [], et: '', limite: guardado('crm_limite', 30), som: guardado('crm_som', true), pagFim: 0, fimAcabou: false, achados: null, pronto: false,
+  ets: [], et: '', limite: guardado('crm_limite', 30), som: guardado('crm_som', true), avisa: guardado('crm_avisa', false), resp: null, edit: null, citadas: new Map(), rap: [], mid: { tipo: 'fotos', itens: [], prox: null, pronto: false }, pagFim: 0, fimAcabou: false, achados: null, pronto: false,
 };
 let desligar = () => {};
 
@@ -66,6 +67,7 @@ const TIPO = { image: 'Foto', audio: 'Áudio', video: 'Vídeo', file: 'Documento
 const previa = m => {
   if (!m) return '';
   if (m.content_attributes?.deleted) return 'Mensagem apagada';
+  if (m.content_attributes?.is_reaction) return m.content ? `Reagiu com ${m.content}` : 'Retirou a reação';
   const texto = resumo(m.content), tipo = TIPO[m.attachments?.[0]?.file_type] || '';
   // Arquivo sem legenda leva só a assinatura; mostra "Gustavo: Documento".
   return tipo && /^\*\*[^\n]+:\*\*\s*$/.test(m.content || '') ? `${texto} ${tipo}` : texto || tipo;
@@ -128,7 +130,7 @@ function cabecalho() {
 function modo() {
   $('form').classList.toggle('nota', S.nota);
   $('m-msg').setAttribute('aria-pressed', !S.nota); $('m-nota').setAttribute('aria-pressed', S.nota);
-  $('texto').placeholder = S.nota ? 'Só a equipe vê esta nota' : 'Digite uma mensagem';
+  $('texto').placeholder = S.nota ? 'Só a equipe vê esta nota' : S.rap.length && innerWidth > 640 ? 'Mensagem ou / para atalhos' : 'Digite uma mensagem';
   $('dica').textContent = S.nota ? 'O cliente não recebe' : `Assinando como ${S.assinatura}`;
   botoes();
 }
@@ -144,6 +146,26 @@ const anexo = a => {
   if (a.file_type === 'contact') return `Contato: ${nome}`;
   return `<a class="doc" href="${u}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5"/></svg>${nome}</a>`;
 };
+const SETA = '<svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg>';
+const viva = m => m.content_attributes?.is_reaction && m.content && !m.content_attributes.deleted;
+const alvoDe = m => { const a = m.content_attributes || {}; return S.msgs.find(x => (a.in_reply_to && x.id === a.in_reply_to) || (a.in_reply_to_external_id && x.source_id === a.in_reply_to_external_id)); };
+const reacoes = m => S.msgs.filter(r => viva(r) && alvoDe(r) === m);
+const autor = m => m.private ? 'Nota interna' : m.message_type === 0 ? S.cs.get(S.sel)?.nome || 'Cliente' : m.sender?.name || 'Celular';
+// Texto sem a assinatura, para citar, copiar e editar.
+const ASS = /^\*\*[^\n]+:\*\* *(\n|$)/;
+const semAss = m => m.message_type === 0 || m.private ? m.content || '' : (m.content || '').replace(ASS, '');
+const curto = m => m.content_attributes?.deleted ? 'Mensagem apagada' : resumo(semAss(m)) || TIPO[m.attachments?.[0]?.file_type] || 'Mensagem';
+function citacao(m) {
+  const a = m.content_attributes || {}; if (!a.in_reply_to && !a.in_reply_to_external_id) return '';
+  const o = alvoDe(m) || S.citadas.get(a.in_reply_to);
+  if (!o && a.in_reply_to && !S.citadas.has(a.in_reply_to)) buscarCitada(a.in_reply_to);
+  return `<button class="cita" ${o ? `data-ir="${o.id}"` : ''}>${o ? `<b>${esc(autor(o))}</b><span>${esc(curto(o))}</span>` : '<span>Mensagem anterior</span>'}</button>`;
+}
+// A mensagem citada pode ser mais antiga do que as carregadas.
+async function buscarCitada(id) {
+  S.citadas.set(id, null); const cv = S.sel;
+  try { const r = await api('GET', `conversations/${cv}/messages?before=${id + 1}`), m = r.payload.find(x => x.id === id); if (m) { S.citadas.set(id, m); if (S.sel === cv) fio(); } } catch { /* fica como "Mensagem anterior" */ }
+}
 const ESTADO = { progress: 'Enviando', sent: '✓', delivered: '✓✓', read: '<span class="lida">✓✓</span>' };
 function balao(m) {
   const t = m.created_at * 1000;
@@ -154,16 +176,21 @@ function balao(m) {
   const foto = !apagada && m.attachments?.length > 0 && m.attachments.every(a => a.file_type === 'image');
   const so = foto && cls !== 'n' && (!m.content?.trim() || /^\*\*[^\n]+:\*\*\s*$/.test(m.content));
   const quem = so ? '' : cls === 'n' ? `<b>Nota interna de ${esc(m.sender?.name || 'atendente')}</b>` : cls === 'p' ? '<b>Celular</b>' : cls === 'a' && !assinada ? `<b>${esc(m.sender.name)}</b>` : '';
-  let corpo = apagada ? '<em>Mensagem apagada</em>' : m.content_attributes?.is_reaction ? `Reagiu com ${esc(m.content)}` : (m.attachments || []).map(anexo).join('') + (so || !m.content ? '' : foto ? `<div class="leg">${formatar(m.content)}</div>` : formatar(m.content));
+  const cit = apagada ? '' : citacao(m), re = reacoes(m);
+  let corpo = apagada ? '<em>Mensagem apagada</em>' : m.content_attributes?.is_reaction ? esc(previa(m)) : (m.attachments || []).map(anexo).join('') + (so || !m.content ? '' : foto ? `<div class="leg">${formatar(m.content)}</div>` : formatar(m.content));
   if (assinada && !apagada) corpo = corpo.replace(/<\/strong>\n/, '</strong><br>');
   const falha = m.status === 'failed' ? `<span class="falha">Não enviada${m.local ? '' : ` <button data-re="${m.id}">Tentar de novo</button>`}</span>` : '';
-  return `<div class="m ${cls}${foto ? ' ft' : ''}${so ? ' so' : ''}"${so && cls !== 'c' ? ` title="${esc(m.sender?.name || 'Celular')}"` : ''}>${quem}${corpo}${falha}<time>${hora(t)}${cls === 'a' ? ` ${ESTADO[m.status] ?? ''}` : ''}</time></div>`;
+  const acoes = m.local || apagada || m.content_attributes?.is_reaction ? '' : `<button class="mb" data-menu="${m.id}" aria-label="Opções da mensagem">${SETA}</button>`;
+  const emo = re.length ? `<div class="reac">${re.map(r => `<span title="${esc(autor(r))}">${esc(r.content)}</span>`).join('')}</div>` : '';
+  return `<div class="m ${cls}${foto ? ' ft' : ''}${so ? ' so' : ''}${emo ? ' re' : ''}"${so && cls !== 'c' ? ` title="${esc(m.sender?.name || 'Celular')}"` : ''}>${quem}${cit}${corpo}${falha}<time>${m.content_attributes?.is_edited && !apagada ? '<span class="ed">Editada</span>' : ''}${hora(t)}${cls === 'a' ? ` ${ESTADO[m.status] ?? ''}` : ''}</time>${acoes}${emo}</div>`;
 }
 function fio(rolar) {
   const el = $('fio'), noFim = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
   const partes = S.antigas ? [['mais', '<button class="mais" id="mais">Mensagens anteriores</button>']] : [];
   let d = '';
   for (const m of S.msgs) {
+    // A reação aparece no balão a que pertence, não como mensagem.
+    if (m.content_attributes?.is_reaction && (!viva(m) || alvoDe(m))) continue;
     const x = dia(m.created_at * 1000);
     if (x !== d) partes.push([`dia-${x}`, `<div class="ev">${x}</div>`]);
     d = x; partes.push([String(m.id), balao(m)]);
@@ -195,7 +222,7 @@ async function carregarMsgs(antes) {
   if (antes) el.scrollTop = el.scrollHeight - alt;
 }
 async function abrir(id) {
-  if (S.sel !== id) { parar(false); if (S.sel) S.rascunhos[S.sel] = $('texto').value; S.msgs = []; S.antigas = false; S.contato = null; S.anexos = []; S.nota = false; $('texto').value = S.rascunhos[id] || ''; if (innerWidth <= 1180) S.info = false; }
+  if (S.sel !== id) { parar(false); if (S.sel) S.rascunhos[S.sel] = $('texto').value; S.msgs = []; S.antigas = false; S.contato = null; S.anexos = []; S.nota = false; S.citadas.clear(); if (S.edit) S.rascunhos[S.sel] = S.edit.antes; S.resp = S.edit = null; citar(); $('texto').value = S.rascunhos[id] || ''; if (innerWidth <= 1180) S.info = false; }
   S.sel = id; S.tela = 'conversas'; $('conversas').classList.add('aberta');
   if (!S.cs.has(id)) await buscarConversa(id);
   marcarLida(id); desenhar(); fio(true); modo(); altura();
@@ -214,17 +241,18 @@ async function assumir(id, forcar) {
   await buscarConversa(id);
   return true;
 }
-async function enviar(texto, arquivo, voz) {
+async function enviar(texto, arquivo, voz, resp = S.resp) {
   const id = S.sel, c = S.cs.get(id), nota = S.nota, echo = crypto.randomUUID();
   const corpo = nota ? proteger(texto) : voz || (arquivo?.type.startsWith('image/') && !texto) ? '' : [assinar(S.assinatura), proteger(texto)].filter(Boolean).join('\n');
   const local = { id: `local-${echo}`, echo_id: echo, local: true, content: corpo || (voz ? 'Enviando áudio…' : arquivo ? 'Enviando arquivo…' : ''), message_type: 1, private: nota, status: 'progress', created_at: Date.now() / 1000, sender: { name: S.eu.name } };
+  if (resp) { local.content_attributes = { in_reply_to: resp.id }; S.resp = null; citar(); }
   porMsg(local); fio(true);
   try {
     if (!nota && (!c.aberta || c.ag === null)) await assumir(id, false);
-    let dados = { content: corpo, private: nota, echo_id: echo };
+    let dados = { content: corpo, private: nota, echo_id: echo, ...(resp && { content_attributes: { in_reply_to: resp.id } }) };
     if (arquivo) {
       const f = new FormData();
-      Object.entries(dados).forEach(([k, v]) => f.append(k, v));
+      Object.entries(dados).forEach(([k, v]) => f.append(k, typeof v === 'object' ? JSON.stringify(v) : v));
       f.append('attachments[]', arquivo, arquivo.name);
       if (voz) { f.append('is_voice_message', 'true'); f.append('is_recorded_audio', 'true'); }
       dados = f;
@@ -234,25 +262,153 @@ async function enviar(texto, arquivo, voz) {
     return true;
   } catch (e) {
     avisar(`Mensagem não enviada: ${e.message}`);
-    if (S.sel === id) { S.msgs = S.msgs.filter(x => x.echo_id !== echo); fio(true); if (texto && !$('texto').value) { $('texto').value = texto; altura(); botoes(); } } else if (texto) S.rascunhos[id] ||= texto;
+    if (S.sel === id) { S.msgs = S.msgs.filter(x => x.echo_id !== echo); fio(true); if (resp && !S.resp) { S.resp = resp; citar(); } if (texto && !$('texto').value) { $('texto').value = texto; altura(); botoes(); } } else if (texto) S.rascunhos[id] ||= texto;
     return false;
   }
 }
-// A foto passa pelo corte antes de ir; os outros arquivos vão direto.
-async function anexar(f) {
+// As fotos passam pelo corte antes de ir; os outros arquivos vão direto. Cada arquivo vira uma mensagem.
+async function anexar(lista) {
   const id = S.sel, escrever = x => { $('texto').value = x; altura(); botoes(); };
-  if (!f || !id || G || document.querySelector('dialog[open]')) return;
-  if (f.size > 40 * 1048576) return avisar('O arquivo passa de 40 MB');
+  let fs = [...(lista || [])];
+  if (!fs.length || !id || G || document.querySelector('dialog[open]')) return;
+  if (S.edit) largar();
+  if (fs.some(f => f.size > 40 * 1048576)) return avisar('Há um arquivo com mais de 40 MB');
+  if (fs.length > 30) return avisar('Envie até 30 arquivos por vez');
   let x = $('texto').value.trim();
-  if (f.type.startsWith('image/')) {
-    const r = await recortar(f, x, S.nota ? 'Foto na nota interna' : 'Enviar foto');
+  const fotos = fs.filter(f => f.type.startsWith('image/')), resto = fs.filter(f => !fotos.includes(f));
+  if (fotos.length) {
+    const r = await recortar(fotos, x, S.nota ? 'Foto na nota interna' : 'Enviar foto');
     if (S.sel !== id) return;
     if (!r.enviar) { escrever(r.texto); return $('texto').focus(); }
-    ({ arquivo: f, texto: x } = r);
+    fs = [...r.arquivos, ...resto]; x = r.texto;
   }
   escrever(''); $('texto').focus();
-  // Se não foi, a foto volta já cortada para tentar de novo.
-  if (!await enviar(x, f) && S.sel === id && f.type.startsWith('image/')) anexar(f);
+  // A legenda e a citação vão na primeira. Se alguma não for, ela e as seguintes voltam para tentar de novo.
+  for (let n = 0; n < fs.length; n++) {
+    if (S.sel !== id) { avisar(`${fs.length - n} de ${fs.length} arquivos não foram enviados: a conversa mudou`); return; }
+    if (!await enviar(n ? '' : x, fs[n])) { if (S.sel === id && fs[n].type.startsWith('image/')) anexar(fs.slice(n)); return; }
+  }
+}
+
+/* ---------- responder, editar, apagar e reagir ---------- */
+function citar() {
+  const m = S.edit?.m || S.resp; $('cit').hidden = !m; if (!m) return;
+  $('cit').innerHTML = `<div><b>${S.edit ? 'Editando mensagem' : `Respondendo a ${esc(autor(m))}`}</b><span>${esc(curto(m))}</span></div><button type="button" class="ic" aria-label="Cancelar">${X}</button>`;
+}
+function largar() {
+  if (S.edit) { $('texto').value = S.edit.antes; altura(); botoes(); }
+  S.resp = S.edit = null; citar();
+}
+const minha = m => m.message_type === 1 && (m.sender?.id === S.eu.id || (S.eu.papel === 'administrator' && !!m.sender));
+const idade = m => Date.now() / 1000 - m.created_at;
+// Prazos do WhatsApp: 15 minutos para editar e pouco mais de 2 dias para apagar.
+const podeEditar = m => m.message_type === 1 && m.sender?.id === S.eu.id && !m.attachments?.length && m.status !== 'failed' && (m.private || (m.source_id && idade(m) < 15 * 60));
+const podeApagar = m => minha(m) && (m.private || !m.source_id || idade(m) < 60 * 3600);
+function menu(id, botao) {
+  const m = S.msgs.find(x => x.id === id); if (!m) return;
+  const p = $('menu'), minhaR = reacoes(m).find(r => r.message_type === 1)?.content;
+  const reage = !m.private && m.source_id && m.status !== 'failed';
+  p.innerHTML = `${reage ? `<div class="rr">${['👍', '❤️', '😂', '😮', '🙏', '✅'].map(e => `<button data-r="${e}" aria-pressed="${e === minhaR}">${e}</button>`).join('')}<button data-mais aria-label="Outros emojis"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>` : ''}
+  ${!m.private && m.source_id ? '<button data-f="responder">Responder</button>' : ''}${semAss(m) ? '<button data-f="copiar">Copiar texto</button>' : ''}${podeEditar(m) ? '<button data-f="editar">Editar</button>' : ''}${podeApagar(m) ? '<button data-f="apagar" class="perigo">Apagar</button>' : ''}`;
+  if (!p.textContent.trim() && !reage) return avisar('Espere a mensagem ser enviada');
+  p.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    p.hidePopover();
+    if (b.dataset.r) reagir(m, b.dataset.r);
+    if ('mais' in b.dataset) escolher(botao.isConnected ? botao : $('emo'), x => reagir(m, x));
+    ({ responder, copiar, editar, apagar })[b.dataset.f]?.(m);
+  };
+  p.showPopover(); posicionar(p, botao.getBoundingClientRect());
+}
+const semZap = m => { const c = !m.private && m.source_id && zap()?.provider_connection; return c && c.connection !== 'open' && (avisar('O WhatsApp está desconectado'), true); };
+const reagir = (m, emoji) => semZap(m) || tentar(() => api('POST', `conversations/${S.sel}/messages/${m.id}/reactions`, { emoji }));
+function responder(m) { if (S.edit) largar(); S.nota = false; modo(); S.resp = m; citar(); $('texto').focus(); }
+const paraEditar = m => resumoFiel(semAss(m));
+async function copiar(m) { try { await navigator.clipboard.writeText(paraEditar(m)); avisar('Texto copiado'); } catch { avisar('O navegador não deixou copiar'); } }
+function editar(m) {
+  if (semZap(m)) return;
+  S.resp = null; S.edit = { m, antes: S.edit ? S.edit.antes : $('texto').value };
+  $('texto').value = paraEditar(m); citar(); altura(); botoes(); $('texto').focus();
+}
+async function salvarEdicao(texto) {
+  const { m } = S.edit, cv = S.sel, cabeca = m.private ? '' : (m.content.match(ASS)?.[0] ?? '');
+  largar();
+  if (texto === paraEditar(m) || semZap(m)) return;
+  try { const r = await api('PATCH', `conversations/${cv}/messages/${m.id}/edit_content`, { content: cabeca + proteger(texto) }); if (S.sel === cv && r?.id) { porMsg(r); fio(); } }
+  catch (x) { avisar(`Edição não enviada: ${x.message}`); if (S.sel === cv && !$('texto').value) { editar(m); $('texto').value = texto; altura(); botoes(); } }
+}
+function apagar(m) {
+  if (semZap(m)) return;
+  const cv = S.sel;
+  confirmar('Apagar mensagem', m.private ? 'A nota some para toda a equipe.' : m.source_id ? 'A mensagem é apagada aqui e no WhatsApp do cliente.' : 'A mensagem não chegou ao cliente e some da conversa.', 'Apagar', async () => { await api('DELETE', `conversations/${cv}/messages/${m.id}`); if (S.sel === cv) carregarMsgs(); });
+}
+
+/* ---------- respostas rápidas ---------- */
+const carregarRapidas = async () => { S.rap = (await api('GET', 'canned_responses')).sort((a, b) => a.short_code.localeCompare(b.short_code)); };
+let rapN = 0;
+function rapidas() {
+  const t = $('texto').value, q = /^\/([^\n]*)$/.exec(t)?.[1].toLowerCase(), el = $('rapidas');
+  const r = q === undefined || S.edit ? [] : S.rap.filter(x => x.short_code.toLowerCase().startsWith(q)).concat(S.rap.filter(x => !x.short_code.toLowerCase().startsWith(q) && `${x.short_code} ${x.content}`.toLowerCase().includes(q))).slice(0, 8);
+  el.hidden = !r.length; rapN = Math.min(rapN, Math.max(0, r.length - 1));
+  el.innerHTML = r.map((x, i) => `<button type="button" role="option" data-rap="${x.id}" aria-selected="${i === rapN}"><b>/${esc(x.short_code)}</b><span>${esc(x.content)}</span></button>`).join('');
+  el.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest' });
+}
+function usarRapida(id) { $('texto').value = S.rap.find(x => x.id === id).content; $('rapidas').hidden = true; altura(); botoes(); $('texto').focus(); }
+function abrirRapida(r) {
+  $('r-tit').textContent = r ? 'Editar resposta rápida' : 'Nova resposta rápida'; $('r-cod').value = r?.short_code ?? ''; $('r-txt').value = r?.content ?? ''; $('r-erro').textContent = '';
+  $('d-rap').querySelector('form').onsubmit = async e => {
+    e.preventDefault();
+    const canned_response = { short_code: $('r-cod').value.trim().replace(/^\/+/, '').replace(/\s+/g, '-').toLowerCase(), content: $('r-txt').value.trim() };
+    if (!canned_response.short_code || !canned_response.content) { $('r-erro').textContent = 'Preencha o atalho e a mensagem.'; return; }
+    if (S.rap.some(x => x.short_code === canned_response.short_code && x.id !== r?.id)) { $('r-erro').textContent = 'Já existe uma resposta com esse atalho.'; return; }
+    try { await api(r ? 'PATCH' : 'POST', `canned_responses${r ? `/${r.id}` : ''}`, { canned_response }); await carregarRapidas(); $('d-rap').close(); modo(); config(); } catch (x) { $('r-erro').textContent = x.message; }
+  };
+  $('d-rap').showModal();
+}
+
+/* ---------- conversa nova ---------- */
+const soNumero = v => { const n = v.replace(/\D/g, ''); return n.length === 10 || n.length === 11 ? `55${n}` : n; };
+// Com ou sem o nono dígito, é o mesmo cliente.
+const semNono = n => /^55\d{2}9\d{8}$/.test(n) ? n.slice(0, 4) + n.slice(5) : n;
+async function novaConversa(e) {
+  e.preventDefault();
+  const n = soNumero($('n-num').value), nome = $('n-nome').value.trim(), erro = t => { $('n-erro').textContent = t; };
+  if (n.length < 12 || n.length > 15) return erro('Informe o número com DDD.');
+  const igual = t => semNono((t || '').replace(/\D/g, '')) === semNono(n), ja = () => [...S.cs.values()].find(c => igual(c.tel));
+  if (ja()) { $('d-nova').close(); return abrir(ja().id); }
+  const cx = zap() || S.caixas[0];
+  if (!cx || (cx.provider_connection && cx.provider_connection.connection !== 'open')) return erro('O WhatsApp está desconectado.');
+  $('n-ok').disabled = true; erro('');
+  try {
+    let tel = `+${n}`;
+    if (cx.provider_connection) {
+      const r = await api('POST', `inboxes/${cx.id}/on_whatsapp`, { phone_number: tel });
+      if (r && r.exists === false) return erro('Esse número não tem WhatsApp.');
+      const certo = String(r?.jid || '').split('@')[0].split(':')[0]; if (/^\d{10,15}$/.test(certo) && /@s\.whatsapp\.net/.test(r.jid)) tel = `+${certo}`;
+    }
+    const achar = async t => (await api('GET', `contacts/search?q=${encodeURIComponent(t)}`)).payload.find(c => igual(c.phone_number));
+    const p = await achar(semNono(n).slice(-8)) || (await api('POST', 'contacts', { name: nome || tel, phone_number: tel })).payload.contact;
+    if (nome && nome !== p.name) await api('PUT', `contacts/${p.id}`, { name: nome });
+    const c = await api('POST', 'conversations', { inbox_id: cx.id, contact_id: p.id, status: 'open', assignee_id: S.eu.id });
+    $('d-nova').close(); await abrir(c.id); $('texto').focus();
+  } catch (x) { erro(x.message); } finally { $('n-ok').disabled = false; }
+}
+
+/* ---------- mídias de todas as conversas ---------- */
+const ABAS = { fotos: 'Fotos e vídeos', documentos: 'Documentos', audios: 'Áudios' };
+async function carregarMidias(tipo) {
+  const M = S.mid; if (tipo) S.mid = { tipo, itens: [], prox: null, pronto: false };
+  const eu = S.mid; if (!tipo && !M.prox) return;
+  midias();
+  await tentar(async () => { const r = await api('GET', `midias?tipo=${eu.tipo}${eu.prox ? `&antes=${eu.prox}` : ''}`); eu.itens.push(...r.payload); eu.prox = r.proxima; });
+  eu.pronto = true; if (S.mid === eu && S.tela === 'midias') midias();
+}
+function midias() {
+  const M = S.mid, ir = m => `<button class="ir" data-abre="${m.conversa}"><b>${esc(m.nome || 'Sem nome')}</b><small>${m.recebida ? 'Recebida' : 'Enviada'}, ${hoje(m.quando * 1000) ? hora(m.quando * 1000) : dia(m.quando * 1000)}</small></button>`;
+  const vazio = `<p class="vazio">${M.pronto ? 'Nada por aqui ainda.' : 'Carregando…'}</p>`;
+  const cartao = m => `<div>${m.file_type === 'video' ? `<a class="foto" href="${esc(m.data_url)}" target="_blank" rel="noopener"><video src="${esc(m.data_url)}#t=0.1" preload="metadata" muted></video></a>` : anexo(m)}${ir(m)}</div>`;
+  pintar($('midias'), `<h1>Mídias</h1><div class="barra">${Object.entries(ABAS).map(([k, v]) => `<button data-midia="${k}" aria-pressed="${k === M.tipo}">${v}</button>`).join('')}</div>
+  ${M.itens.length ? (M.tipo === 'fotos' ? `<div class="grade">${M.itens.map(cartao).join('')}</div>` : M.itens.map(m => `<div class="li">${anexo(m)}${ir(m)}</div>`).join('')) : vazio}${M.prox ? '<button class="mais" data-mais-midia>Mostrar mais</button>' : ''}`);
 }
 const encerrar = id => tentar(async () => {
   await api('POST', `conversations/${id}/toggle_status`, { status: 'resolved' });
@@ -324,8 +480,10 @@ function config() {
   const adm = S.eu.papel === 'administrator';
   $('config').innerHTML = `<h1>Configurações</h1><section>${S.caixas.map(b => `<div class="op"><b>${esc(b.name)}</b><span>${esc(b.phone_number || 'Sem número')}${b.provider_connection ? `, ${LIG[b.provider_connection.connection] ?? 'Desconectado'}` : ''}</span>${adm && b.provider_connection ? `<div class="bts"><button ${b.provider_connection.connection === 'open' ? `data-desliga="${b.id}">Desconectar` : `class="go" data-liga="${b.id}">Conectar`}</button></div>` : '<span></span>'}</div>`).join('') || `<div class="op"><b>WhatsApp</b><span>Nenhum número conectado</span>${adm ? '<div class="bts"><button class="go" data-liga="">Conectar</button></div>' : '<span></span>'}</div>`}
   <label class="op"><b>Alerta de espera</b><span>Minutos até o cliente aparecer em vermelho</span><input type="number" id="limite" min="1" max="600" value="${S.limite}"></label>
+  <label class="op"><b>Aviso na tela</b><span>Mostra a mensagem quando o CRM não está à frente. Vale só neste computador</span><input type="checkbox" id="avisa" ${S.avisa && globalThis.Notification?.permission === 'granted' ? 'checked' : ''}></label>
   <label class="op"><b>Som de nova mensagem</b><span>Vale só neste computador</span><input type="checkbox" id="som" ${S.som ? 'checked' : ''}></label></section>
   ${S.ets.length ? `<section><h2>Etiquetas do WhatsApp</h2>${S.ets.map(e => { const n = [...S.cs.values()].filter(c => c.aberta && c.et.includes(e.title)).length; return `<div class="li"><div class="abre">${etiqueta(e.title)}</div><span class="hr">${n === 1 ? '1 conversa aberta' : `${n} conversas abertas`}</span></div>`; }).join('')}</section>` : ''}
+  <section><div class="tit2"><h2>Respostas rápidas</h2><button class="go" data-rapnova>Nova resposta</button></div>${S.rap.map(r => `<div class="li pes"><div class="abre"><b>/${esc(r.short_code)}</b><span class="rap">${esc(r.content)}</span></div><div class="bts"><button data-rapedita="${r.id}">Editar</button><button class="mal" data-raptira="${r.id}">Apagar</button></div></div>`).join('') || '<p class="tag">Textos prontos para a equipe toda, chamados com / na conversa.</p>'}</section>
   <section><div class="tit2"><h2>Atendentes</h2>${adm ? '<button class="go" data-novo>Novo atendente</button>' : ''}</div>${S.ags.map(g => `<div class="li pes">${av(g.name, g.id)}<div class="abre"><b>${esc(g.name)}</b>${esc(usuarioDe(g.email))}, ${g.role === 'administrator' ? 'administrador' : 'atendente'}</div>${adm && g.id !== S.eu.id ? `<div class="bts"><button data-senha="${g.id}">Nova senha</button><button class="mal" data-tira="${g.id}">Remover</button></div>` : ''}</div>`).join('')}</section>`;
 }
 const carregarAtendentes = async () => { S.ags = await api('GET', 'agents'); };
@@ -389,6 +547,7 @@ function desenharJa() {
   document.querySelectorAll('[data-tela]').forEach(b => b.setAttribute('aria-current', b.dataset.tela === S.tela));
   pintar($('perfil'), av(S.eu.name, S.eu.id)); $('perfil').title = `Usuário do CRM: ${S.eu.name}`; $('perfil').setAttribute('aria-label', $('perfil').title);
   if (S.tela === 'painel') painel();
+  else if (S.tela === 'midias') midias();
   else if (S.tela === 'conversas') { lista(); cabecalho(); contato(); }
 }
 
@@ -403,6 +562,10 @@ function tocar() {
     o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.35);
   } catch { /* o navegador só libera som depois do primeiro clique */ }
 }
+function notificar(titulo, body, id) {
+  if (!S.avisa || globalThis.Notification?.permission !== 'granted') return;
+  try { const n = new Notification(titulo, { body, icon: '/crm/icone.svg', tag: id ? `conversa-${id}` : 'crm' }); n.onclick = () => { window.focus(); n.close(); if (id) abrir(id); }; } catch { /* celular: o navegador não aceita este tipo de aviso */ }
+}
 function evento(nome, d) {
   if (nome.startsWith('message.')) {
     const id = d.conversation_id;
@@ -413,7 +576,10 @@ function evento(nome, d) {
     }
     atualizar(id);
     const c = S.cs.get(id);
-    if (nome === 'message.created' && d.message_type === 0 && (id !== S.sel || !document.hasFocus()) && (!c || c.ag === null || c.ag === S.eu.id)) tocar();
+    if (nome === 'message.created' && d.message_type === 0 && (id !== S.sel || !document.hasFocus()) && (!c || c.ag === null || c.ag === S.eu.id)) {
+      tocar();
+      if (!document.hasFocus()) notificar(d.sender?.name || c?.nome || 'Cliente', previa(d) || 'Mensagem nova', id);
+    }
   } else if (nome === 'assignee.changed' || nome.startsWith('conversation.')) {
     if (/typing|recording|pinned|mentioned/.test(nome)) return;
     if (d.id) atualizar(d.id);
@@ -449,13 +615,13 @@ async function iniciar() {
   S.assinatura = nomeDaAssinatura(u.message_signature) || S.eu.name;
   $('entrar').hidden = true; $('rede').hidden = true;
   desligar(); jaConectou = false;
-  await tentar(async () => { await carregarAtendentes(); await carregarCaixas(); await carregarEtiquetas(); });
+  await tentar(async () => { await carregarAtendentes(); await carregarCaixas(); await carregarEtiquetas(); await carregarRapidas(); });
   desligar = ouvir({ token: u.pubsub_token, usuario: u.id }, evento, estado);
   await tentar(carregarAbertas);
   S.pronto = true; desenhar();
   if (!u.message_signature) abrirPerfil();
 }
-function mostrarLogin(erro = '') { desligar(); document.querySelectorAll('dialog[open]').forEach(d => d.close()); S.eu = null; S.cs.clear(); Object.assign(S, { sel: null, pronto: false, pagFim: 0, fimAcabou: false, filtro: 'abertas', tela: 'conversas', rascunhos: {}, msgs: [], contato: null, anexos: [], ets: [], et: '' }); $('texto').value = ''; $('busca').value = ''; $('entrar').hidden = false; $('e-erro').textContent = erro; modoEntrar(false); $('e-usuario').focus(); primeiroAcesso().then(modoEntrar).catch(() => {}); }
+function mostrarLogin(erro = '') { desligar(); document.querySelectorAll('dialog[open]').forEach(d => d.close()); S.eu = null; S.cs.clear(); Object.assign(S, { sel: null, pronto: false, pagFim: 0, fimAcabou: false, filtro: 'abertas', tela: 'conversas', rascunhos: {}, msgs: [], contato: null, anexos: [], ets: [], et: '', resp: null, edit: null, rap: [], mid: { tipo: 'fotos', itens: [], prox: null, pronto: false } }); citar(); S.citadas.clear(); $('texto').value = ''; $('busca').value = ''; $('entrar').hidden = false; $('e-erro').textContent = erro; modoEntrar(false); $('e-usuario').focus(); primeiroAcesso().then(modoEntrar).catch(() => {}); }
 function modoEntrar(inicio) {
   $('entrar').classList.toggle('inicio', inicio); $('e-ok').textContent = inicio ? 'Criar usuário' : 'Entrar';
   $('e-nome').required = $('e-repete').required = inicio; $('e-senha').autocomplete = inicio ? 'new-password' : 'current-password';
@@ -481,7 +647,8 @@ $('entrar').querySelector('form').onsubmit = async e => {
 $('rail').onclick = async e => {
   const t = e.target.closest('[data-tela]')?.dataset.tela; if (!t) return;
   S.tela = t; $('conversas').classList.remove('aberta'); desenhar();
-  if (t === 'config') { config(); await tentar(async () => { await carregarAtendentes(); await carregarCaixas(); await carregarEtiquetas(); }); if (S.tela === 'config') config(); }
+  if (t === 'config') { config(); await tentar(async () => { await carregarAtendentes(); await carregarCaixas(); await carregarEtiquetas(); await carregarRapidas(); }); if (S.tela === 'config') config(); }
+  if (t === 'midias') carregarMidias(S.mid.tipo);
 };
 $('perfil').onclick = abrirPerfil; $('ass').oninput = mostrarPrevia;
 $('d-perfil').onclose = async () => {
@@ -505,6 +672,10 @@ $('d-senha').querySelector('form').onsubmit = async e => {
 $('config').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   const g = S.ags.find(x => x.id === +(b.dataset.senha || b.dataset.tira));
+  const r = S.rap.find(x => x.id === +(b.dataset.rapedita || b.dataset.raptira));
+  if ('rapnova' in b.dataset) abrirRapida();
+  if (b.dataset.rapedita) abrirRapida(r);
+  if (b.dataset.raptira) confirmar('Apagar resposta rápida', `/${r.short_code} deixa de aparecer para toda a equipe.`, 'Apagar', async () => { await api('DELETE', `canned_responses/${r.id}`); await carregarRapidas(); });
   if ('novo' in b.dataset) { $('d-at').querySelector('form').reset(); $('a-erro').textContent = ''; $('d-at').showModal(); }
   if (b.dataset.senha) confirmar('Nova senha', `${g.name} sai do CRM em todos os computadores e entra de novo com a senha provisória.`, 'Gerar senha', async () => { const r = await api('PUT', `atendentes/${g.id}`); setTimeout(credencial, 0, r); });
   if (b.dataset.tira) confirmar('Remover atendente', `${g.name} perde o acesso, e as conversas dele voltam para Sem atendimento. As mensagens continuam guardadas.`, 'Remover', async () => { await api('DELETE', `atendentes/${g.id}`); await carregarAtendentes(); });
@@ -566,6 +737,9 @@ $('d-transf').onclose = () => {
   });
 };
 $('fio').onclick = e => {
+  const mb = e.target.closest('[data-menu]'); if (mb) return menu(+mb.dataset.menu, mb);
+  const ir = e.target.closest('[data-ir]')?.dataset.ir;
+  if (ir) { const n = [...$('fio').children].find(x => x.dataset.k === ir); if (n) { n.scrollIntoView({ block: 'center' }); n.classList.remove('pisca'); void n.offsetWidth; n.classList.add('pisca'); } else avisar('A mensagem está mais acima. Use Mensagens anteriores'); return; }
   if (e.target.id === 'mais') { e.target.disabled = true; carregarMsgs(S.msgs.find(m => !m.local)?.id); }
   const re = e.target.dataset.re; if (re) { e.target.disabled = true; tentar(() => api('POST', `conversations/${S.sel}/messages/${re}/retry`)); }
 };
@@ -577,24 +751,54 @@ $('contato').addEventListener('change', e => {
 });
 $('config').onchange = e => {
   if (e.target.id === 'limite') { S.limite = Math.min(600, Math.max(1, Math.round(+e.target.value) || 30)); e.target.value = S.limite; guardar('crm_limite', S.limite); }
+  if (e.target.id === 'avisa') {
+    const c = e.target;
+    if (!c.checked) { S.avisa = false; guardar('crm_avisa', false); return; }
+    c.checked = false;
+    if (!globalThis.Notification) return avisar('Este navegador não mostra avisos');
+    Notification.requestPermission().then(p => {
+      if (p !== 'granted') return avisar('O navegador bloqueou os avisos deste endereço');
+      S.avisa = true; guardar('crm_avisa', true); if (c.isConnected) c.checked = true;
+      notificar('Nacional CRM', 'Os avisos vão aparecer assim.');
+    });
+  }
   if (e.target.id === 'som') { S.som = e.target.checked; guardar('crm_som', S.som); tocar(); }
 };
-$('m-msg').onclick = () => { S.nota = false; modo(); }; $('m-nota').onclick = () => { S.nota = true; parar(false); modo(); };
-$('texto').oninput = () => { altura(); botoes(); };
-$('texto').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('form').requestSubmit(); } };
-$('form').onsubmit = e => { e.preventDefault(); if (G) return; const x = $('texto').value.trim(); if (!x) return; $('texto').value = ''; altura(); botoes(); enviar(x); $('texto').focus(); };
+$('m-msg').onclick = () => { S.nota = false; modo(); }; $('m-nota').onclick = () => { if (S.resp || S.edit) largar(); S.nota = true; parar(false); modo(); };
+$('texto').oninput = () => { altura(); botoes(); rapN = 0; rapidas(); };
+$('rapidas').onclick = e => { const id = e.target.closest('[data-rap]')?.dataset.rap; if (id) usarRapida(+id); };
+$('texto').onblur = () => setTimeout(() => { if (!$('form').contains(document.activeElement)) $('rapidas').hidden = true; }, 150);
+$('cit').onclick = e => { if (e.target.closest('button')) { largar(); $('texto').focus(); } };
+$('emo').onclick = () => escolher($('emo'), x => { const t = $('texto'); t.setRangeText(x, t.selectionStart, t.selectionEnd, 'end'); altura(); botoes(); t.focus(); });
+$('nova').onclick = () => { $('d-nova').querySelector('form').reset(); $('n-erro').textContent = ''; $('d-nova').showModal(); };
+$('d-nova').querySelector('form').onsubmit = novaConversa;
+$('midias').onclick = e => {
+  const a = e.target.closest('[data-midia]')?.dataset.midia; if (a) carregarMidias(a);
+  if (e.target.closest('[data-mais-midia]')) carregarMidias();
+  const c = e.target.closest('[data-abre]')?.dataset.abre; if (c) abrir(+c);
+};
+$('texto').onkeydown = e => {
+  if (!$('rapidas').hidden) {
+    const op = $('rapidas').querySelectorAll('[data-rap]');
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); rapN = (rapN + (e.key === 'ArrowDown' ? 1 : op.length - 1)) % op.length; return rapidas(); }
+    if ((e.key === 'Enter' && !e.shiftKey) || e.key === 'Tab') { e.preventDefault(); return usarRapida(+op[rapN].dataset.rap); }
+    if (e.key === 'Escape') { $('rapidas').hidden = true; return; }
+  }
+  if (e.key === 'Escape' && (S.resp || S.edit)) return largar();
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('form').requestSubmit(); } };
+$('form').onsubmit = e => { e.preventDefault(); if (G) return; const x = $('texto').value.trim(); if (!x) return; if (S.edit) return salvarEdicao(x); $('rapidas').hidden = true; $('texto').value = ''; altura(); botoes(); enviar(x); $('texto').focus(); };
 $('anexo').onclick = () => $('arq').click();
-$('arq').onchange = () => { const f = $('arq').files[0]; $('arq').value = ''; anexar(f); };
+$('arq').onchange = () => { const f = [...$('arq').files]; $('arq').value = ''; anexar(f); };
 // Copiar do Excel ou do Word traz texto e imagem juntos; nesse caso vale o texto.
 document.addEventListener('paste', e => {
-  const f = e.clipboardData?.files[0];
-  if (!f || e.clipboardData.getData('text/plain') || S.tela !== 'conversas' || !S.sel || (e.target.closest?.('input,textarea') && e.target.id !== 'texto')) return;
+  const f = [...(e.clipboardData?.files || [])];
+  if (!f.length || e.clipboardData.getData('text/plain') || S.tela !== 'conversas' || !S.sel || (e.target.closest?.('input,textarea') && e.target.id !== 'texto')) return;
   e.preventDefault(); anexar(f);
 });
 const comArquivo = e => e.dataTransfer?.types.includes('Files'), alvo = document.querySelector('.right');
 document.addEventListener('dragover', e => { if (!comArquivo(e)) return; e.preventDefault(); const aqui = !!S.sel && !G && alvo.contains(e.target) && !document.querySelector('dialog[open]'); alvo.classList.toggle('solta', aqui); if (!aqui) e.dataTransfer.dropEffect = 'none'; });
 document.addEventListener('dragleave', e => { if (!e.relatedTarget) alvo.classList.remove('solta'); });
-document.addEventListener('drop', e => { if (!comArquivo(e)) return; e.preventDefault(); alvo.classList.remove('solta'); if (alvo.contains(e.target)) anexar(e.dataTransfer.files[0]); });
+document.addEventListener('drop', e => { if (!comArquivo(e)) return; e.preventDefault(); alvo.classList.remove('solta'); if (alvo.contains(e.target)) anexar(e.dataTransfer.files); });
 $('mic').onclick = gravar; $('g-fora').onclick = () => parar(false); $('g-env').onclick = () => parar(true);
 // O servidor pode anunciar a foto antes de terminar de gravá-la; tenta de novo por alguns segundos.
 document.addEventListener('error', e => {
