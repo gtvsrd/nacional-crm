@@ -47,6 +47,7 @@ services:
     restart: always
     environment:
       CRM_IP: ${CRM_IP}
+      CRM_NOME: ${CRM_NOME:-nacional-crm.local}
     ports:
       - '80:80'
       - '443:443'

@@ -28,6 +28,8 @@ if [ ! -f .env ]; then
   echo "Configuração criada para o IP $ip."
 fi
 ip=$(sed -n 's/^CRM_IP=//p' .env)
+grep -q '^CRM_NOME=' .env || printf '\nCRM_NOME=nacional-crm.local\n' >> .env
+nome=$(sed -n 's/^CRM_NOME=//p' .env)
 
 echo "Baixando e iniciando o sistema. A primeira vez leva vários minutos..."
 docker compose pull -q --ignore-buildable
@@ -48,11 +50,30 @@ if command -v ufw >/dev/null && ufw status | grep -q '^Status: active'; then
   ufw allow 80/tcp; ufw allow 443/tcp
 fi
 
+# Anuncia o nome .local na rede. Só na placa da empresa: as redes internas do Docker dariam endereços errados.
+anunciar() {
+  local placa conf=/etc/avahi/avahi-daemon.conf
+  placa=$(ip -o -4 addr show | awk -v ip="$ip/" 'index($4, ip) == 1 {print $2; exit}')
+  [ -n "$placa" ] || return 1
+  [ -f "$conf" ] || { apt-get update -q && apt-get install -yq avahi-daemon; } || return 1
+  sed -i -E "s|^#?host-name=.*|host-name=${nome%.local}|; s|^#?allow-interfaces=.*|allow-interfaces=$placa|; s|^#?use-ipv6=.*|use-ipv6=no|; s|^#?publish-aaaa-on-ipv4=.*|publish-aaaa-on-ipv4=no|" "$conf"
+  { systemctl enable -q avahi-daemon && systemctl restart avahi-daemon; } || return 1
+  if command -v ufw >/dev/null && ufw status | grep -q '^Status: active'; then ufw allow 5353/udp; fi
+}
+endereco=$ip
+if [[ "$nome" == *.local ]]; then
+  if anunciar >/dev/null; then endereco=$nome; else echo "AVISO: não consegui anunciar $nome na rede. Use o IP: https://$ip" >&2; fi
+else
+  endereco=$nome
+fi
+
 cat <<FIM
 
 Nacional CRM no ar.
 
 1. Em cada computador, baixe e instale o certificado: http://$ip/certificado.crt
-2. Abra https://$ip e crie o seu usuário de administrador.
+2. Abra https://$endereco e crie o seu usuário de administrador.
 3. Em Configurações, cadastre os atendentes e conecte o WhatsApp.
+
+Se o nome não abrir em algum computador, use https://$ip
 FIM

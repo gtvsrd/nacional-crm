@@ -4,7 +4,8 @@
 	skip_install_trust
 }
 
-https://{$CRM_IP} {
+# O CRM atende pelo nome e pelo IP. Se o nome falhar em algum computador, o IP continua valendo.
+https://{$CRM_NOME}, https://{$CRM_IP} {
 	tls internal
 	encode gzip
 
@@ -14,20 +15,23 @@ https://{$CRM_IP} {
 		root * /srv
 		rewrite / /crm/index.html
 		header Cache-Control "no-cache"
-		header Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' wss://{$CRM_IP}; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		header Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' wss://{host}; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 		header X-Content-Type-Options nosniff
 		file_server
 	}
 	@servidor path /api/* /auth/* /cable /nacional/* /rails/active_storage/*
 	handle @servidor {
-		reverse_proxy rails:3000
+		reverse_proxy rails:3000 {
+			# O servidor só conhece o IP; os arquivos seguem no endereço que a pessoa abriu.
+			header_down Location ^https://{$CRM_IP}/ https://{host}/
+		}
 	}
 	handle {
 		redir * /
 	}
 }
 
-http://{$CRM_IP} {
+http://{$CRM_NOME}, http://{$CRM_IP} {
 	# Certificado público, para instalar nos computadores dos atendentes.
 	handle /certificado.crt {
 		root * /data/caddy/pki/authorities/local
@@ -36,6 +40,6 @@ http://{$CRM_IP} {
 		file_server
 	}
 	handle {
-		redir https://{$CRM_IP}{uri}
+		redir https://{host}{uri}
 	}
 }

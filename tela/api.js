@@ -21,6 +21,9 @@ export class Falha extends Error {
   constructor(status, msg) { super(msg); this.status = status; }
 }
 
+// O servidor monta os links dos arquivos com o IP. Aqui eles passam a seguir o endereço aberto, seja o nome ou o IP.
+const ler = texto => JSON.parse(texto, (_, v) => typeof v === 'string' ? v.replace(/^https?:\/\/[^/]+(?=\/rails\/active_storage\/)/, '') : v);
+
 // Rotas que começam com "/" são globais; as outras ficam dentro da conta.
 export async function api(metodo, rota, corpo) {
   const url = rota[0] === '/' ? rota : `/api/v1/accounts/${conta}/${rota}`;
@@ -33,7 +36,7 @@ export async function api(metodo, rota, corpo) {
       body: corpo && !form ? JSON.stringify(corpo) : corpo,
     });
   } catch { throw new Falha(0, 'Sem conexão com o servidor'); }
-  const dados = await r.json().catch(() => null);
+  const dados = await r.text().then(ler).catch(() => null);
   if (r.status === 401 && rota !== '/auth/sign_in') { esquecer(); aoPerder(); }
   if (r.status === 429) throw new Falha(429, `Muitas tentativas. Espere ${dados?.retry_after ?? 60} segundos e tente de novo.`);
   if (r.status >= 500 && r.status !== 503) throw new Falha(r.status, 'O servidor não conseguiu concluir. Tente de novo em instantes.');
@@ -64,7 +67,7 @@ export function ouvir({ token, usuario }, aoEvento, aoEstado) {
     ws = new WebSocket(`wss://${location.host}/cable`, ['actioncable-v1-json', 'actioncable-unsupported']);
     ws.onmessage = e => {
       vivo = Date.now();
-      const m = JSON.parse(e.data);
+      const m = ler(e.data);
       if (m.type === 'welcome') ws.send(JSON.stringify({ command: 'subscribe', identifier: id }));
       else if (m.type === 'confirm_subscription') { espera = 1000; aoEstado(true); }
       else if (m.message?.event) aoEvento(m.message.event, m.message.data);

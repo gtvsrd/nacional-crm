@@ -23,9 +23,15 @@ O script instala o Docker, cria as senhas, baixa e monta o sistema e agenda o ba
 
 **Copie o arquivo `instalacao/.env` para um local seguro.** Ele guarda as chaves do sistema e não vai para o GitHub.
 
+### Endereço
+
+O CRM abre em `https://nacional-crm.local` e também pelo IP do servidor. O instalador anuncia o nome na rede, então normalmente não é preciso configurar os computadores.
+
+O nome só funciona na mesma rede do servidor. Se ele não abrir em algum computador, use o IP. Para trocar o nome, altere `CRM_NOME` no `.env` e rode `sudo ./instalar.sh` de novo; mantenha o final `.local`.
+
 ## 3. Instalar o certificado nos computadores
 
-1. Abra `http://IP-DO-SERVIDOR/certificado.crt` e baixe o arquivo.
+1. Abra `http://nacional-crm.local/certificado.crt` e baixe o arquivo.
 2. Abra o arquivo e clique em **Instalar Certificado**.
 3. Escolha **Máquina Local** e **Colocar todos os certificados no repositório a seguir**.
 4. Selecione **Autoridades de Certificação Raiz Confiáveis** e conclua.
@@ -35,7 +41,7 @@ Sem o certificado, o navegador mostra um aviso e pode bloquear o microfone e as 
 
 ## 4. Primeiro acesso
 
-Logo após instalar, abra `https://IP-DO-SERVIDOR` e crie o seu usuário de administrador. Até isso ser feito, qualquer pessoa na rede pode criá-lo. A senha precisa ter pelo menos 6 caracteres, de qualquer tipo.
+Logo após instalar, abra `https://nacional-crm.local` e crie o seu usuário de administrador. Até isso ser feito, qualquer pessoa na rede pode criá-lo. A senha precisa ter pelo menos 6 caracteres, de qualquer tipo.
 
 Em **Configurações > Atendentes**, cadastre cada pessoa com nome e usuário. O CRM mostra uma senha provisória, que o atendente troca clicando no próprio usuário. Para quem esquecer a senha, use **Nova senha**.
 
@@ -56,7 +62,7 @@ As etiquetas já existentes no WhatsApp Business chegam no primeiro pareamento. 
 
 ## 6. Usar o CRM
 
-Cada atendente abre `https://IP-DO-SERVIDOR`, entra com usuário e senha e confirma o nome da assinatura, que aparece no primeiro acesso.
+Cada atendente abre `https://nacional-crm.local`, entra com usuário e senha e confirma o nome da assinatura, que aparece no primeiro acesso.
 
 ## Atualizar
 
@@ -95,4 +101,6 @@ Em 28 e 29/12/2026, com a versão `v4.21.0-fazer-ai.169`, num ambiente de teste,
 - [ ] Etiquetas vindas de um WhatsApp Business real
 - [ ] Leitura do QR Code e troca de mensagens reais: o ambiente de teste não alcança o WhatsApp
 - [ ] Instalação do Docker pelo script num Ubuntu limpo
+- [x] Acesso pelo nome e pelo IP, com fotos e tempo real
+- [ ] Nome aberto nos computadores da empresa
 - [ ] Instalação do certificado no Windows
