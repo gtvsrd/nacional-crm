@@ -222,7 +222,10 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
 /* Menos texto: ícone, cor e posição dizem o que o dado é. */
 .sinal{display:inline-flex;align-items:center;gap:4px}.sinal svg{width:15px;height:15px;stroke-width:2.4}
 .tag{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.conv .lin{align-items:center}.conv .lin+.lin{margin-top:2px}
-.cores{display:flex;gap:4px;flex:none}.cores i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+/* Etiqueta ao lado do nome do cliente. Quando não cabe, wrap-reverse a leva para a linha de cima. */
+.nome{flex:1;display:flex;flex-wrap:wrap-reverse;align-items:baseline;gap:0 8px}.lin .nome b{flex:0 1 auto;max-width:100%}.nome .ets{font-size:12.5px;gap:0 8px;font-weight:500}.nome .et::before{width:8px;height:8px;border-radius:2px}
+.conv .lin:first-child{align-items:last baseline}
+.quem{color:light-dark(#157a40,#4cc27e);font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pe{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px}
 #nenhuma{margin:auto}#nenhuma svg{width:72px;height:72px;stroke-width:1;opacity:.35}
 .bt{width:40px;height:40px;min-height:40px!important;padding:0;display:grid;place-items:center;flex:none}.bt svg{width:19px;height:19px}.bt.fora:hover{color:var(--red)}
@@ -259,7 +262,7 @@ select:hover:not(:focus){border-color:var(--mute)!important}
   <p id="e-erro" role="alert"></p>
   <div class="fim"><button class="go" id="e-ok">Entrar</button></div>
 </form>
-<footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.5.1 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
+<footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.5.2 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
   <a href="https://github.com/gtvsrd" target="_blank" rel="noopener" title="Abrir o perfil no GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>github.com/gtvsrd</a></footer>
 </section>
 
@@ -308,7 +311,7 @@ select:hover:not(:focus){border-color:var(--mute)!important}
   <main id="midias" class="pag" hidden></main>
   <main id="painel" class="pag" hidden></main>
   <main id="config" class="pag" hidden></main>
-  <footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.5.1 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
+  <footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.5.2 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
   <a href="https://github.com/gtvsrd" target="_blank" rel="noopener" title="Abrir o perfil no GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>github.com/gtvsrd</a></footer>
 <div class="rod"><label>Prévia <select id="pv-quem"></select></label><button id="pv-msg">Simular mensagem</button><button id="pv-colega">Colega assume</button><button id="pv-et">Etiquetar no celular</button><button id="pv-queda">Derrubar servidor</button></div>
 </div>
@@ -1046,8 +1049,6 @@ const F = {
 const corEt = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#99b6c1';
 const etiqueta = t => { const e = S.ets.find(x => x.title === t); return `<span class="et" style="--c:${corEt(e?.color)}">${esc(e?.description || t)}</span>`; };
 const etiquetas = c => c.et.length ? `<span class="ets">${c.et.map(etiqueta).join('')}</span>` : '';
-// Na lista, só a cor, como no WhatsApp Web; o nome aparece ao passar o mouse e no topo da conversa.
-const coresEt = c => c.et.length ? `<span class="cores">${c.et.map(t => { const e = S.ets.find(x => x.title === t), n = esc(e?.description || t); return `<i style="--c:${corEt(e?.color)}" title="${n}" aria-label="${n}" role="img"></i>`; }).join('')}</span>` : '';
 async function carregarEtiquetas() { S.ets = (await api('GET', 'labels')).payload; desenhar(); }
 const porEspera = (a, b) => (a.espera || 1e15) - (b.espera || 1e15);
 // Situação da conversa, com os mesmos ícones dos filtros. A frase inteira fica só na dica do mouse.
@@ -1056,11 +1057,13 @@ const porEspera = (a, b) => (a.espera || 1e15) - (b.espera || 1e15);
 //   nome, relógio e tempo em amarelo: o atendente deve resposta; em vermelho, passou do alerta de espera
 //   só o nome: respondida
 const sinal = (icone, cor, frase, tempo) => `<span class="sinal ${cor}" title="${frase}" aria-label="${frase}" role="img"><svg viewBox="0 0 24 24">${ICONE[icone]}</svg>${tempo ? dur(tempo) : ''}</span>`;
-const rot = c => {
+// Na lista, o tempo fica à esquerda e o atendente, em verde, à direita. No topo da conversa, um ao lado do outro.
+const quem = c => c.ag === null ? '' : `<span class="quem">${esc(agente(c.ag))}</span>`;
+const rot = (c, lista) => {
   const s = st(c);
   if (s === 'fim') return `<span class="tag">${sinal('fim', '', 'Encerrada')}</span>`;
   if (s === 'sem') return `<span class="tag">${c.espera ? sinal('sem', 'sem', `Sem atendimento ${ha(c.espera)}`, c.espera) : sinal('sem', '', 'Sem atendimento, já respondida')}</span>`;
-  return `<span class="tag">${esc(agente(c.ag))}${s === 'esp' ? sinal('esp', tarde(c) ? 'sem' : 'esp', `Aguardando resposta ${ha(c.espera)}`, c.espera) : ''}</span>`;
+  return `<span class="tag">${lista ? '' : quem(c)}${s === 'esp' ? sinal('esp', tarde(c) ? 'sem' : 'esp', `Aguardando resposta ${ha(c.espera)}`, c.espera) : ''}</span>`;
 };
 const TIPO = { image: 'Foto', audio: 'Áudio', video: 'Vídeo', file: 'Documento', location: 'Localização', contact: 'Contato' };
 const previa = m => {
@@ -1111,7 +1114,7 @@ function lista() {
   r.sort((a, b) => !q && (S.filtro === 'sem' || S.filtro === 'esp') ? porEspera(a, b) : b.t - a.t);
   pintar($('lista'), r.slice(0, S.lim).map(c => {
     const m = c.ult, nossa = m && m.message_type !== 0;
-    return `<button class="conv" data-c="${c.id}" aria-current="${c.id === S.sel}">${av(c.nome, c.contato ?? 0, c.foto)}<div><div class="lin"><b>${esc(c.nome)}</b><span class="hr">${hoje(c.t) ? hora(c.t) : dia(c.t)}</span></div><div class="lin"><span class="pv">${m?.private ? 'Nota: ' : nossa && !m.sender ? 'Celular: ' : ''}${esc(previa(m))}</span>${c.novas && c.aberta ? quantia(c.novas) : ''}</div><div class="lin">${rot(c)}${coresEt(c)}</div></div></button>`;
+    return `<button class="conv" data-c="${c.id}" aria-current="${c.id === S.sel}">${av(c.nome, c.contato ?? 0, c.foto)}<div><div class="lin"><span class="nome"><b>${esc(c.nome)}</b>${etiquetas(c)}</span><span class="hr">${hoje(c.t) ? hora(c.t) : dia(c.t)}</span></div><div class="lin"><span class="pv">${m?.private ? 'Nota: ' : nossa && !m.sender ? 'Celular: ' : ''}${esc(previa(m))}</span>${c.novas && c.aberta ? quantia(c.novas) : ''}</div><div class="lin">${rot(c, true)}${quem(c)}</div></div></button>`;
   }).join('') || `<p class="vazio">${S.pronto ? 'Nenhuma conversa' : 'Carregando…'}</p>`);
   S.total = r.length;
   const n = todas.filter(c => st(c) === 'sem' && c.espera).length;

@@ -70,6 +70,6 @@ Na prévia, a gravação usa um som de teste, e nada sai da página.
 |---|---|
 | Pessoa com ! e tempo, vermelho | Ninguém assumiu e o cliente espera |
 | Pessoa com !, cinza | Ninguém assumiu, mas já foi respondida |
-| Nome, relógio e tempo, amarelo | O atendente deve resposta |
-| Nome, relógio e tempo, vermelho | Passou do alerta de espera |
-| Só o nome | Respondida |
+| Relógio e tempo, amarelo | O atendente deve resposta |
+| Relógio e tempo, vermelho | Passou do alerta de espera |
+| Só o atendente, em verde | Respondida |

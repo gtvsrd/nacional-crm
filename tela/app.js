@@ -100,8 +100,6 @@ const F = {
 const corEt = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#99b6c1';
 const etiqueta = t => { const e = S.ets.find(x => x.title === t); return `<span class="et" style="--c:${corEt(e?.color)}">${esc(e?.description || t)}</span>`; };
 const etiquetas = c => c.et.length ? `<span class="ets">${c.et.map(etiqueta).join('')}</span>` : '';
-// Na lista, só a cor, como no WhatsApp Web; o nome aparece ao passar o mouse e no topo da conversa.
-const coresEt = c => c.et.length ? `<span class="cores">${c.et.map(t => { const e = S.ets.find(x => x.title === t), n = esc(e?.description || t); return `<i style="--c:${corEt(e?.color)}" title="${n}" aria-label="${n}" role="img"></i>`; }).join('')}</span>` : '';
 async function carregarEtiquetas() { S.ets = (await api('GET', 'labels')).payload; desenhar(); }
 const porEspera = (a, b) => (a.espera || 1e15) - (b.espera || 1e15);
 // Situação da conversa, com os mesmos ícones dos filtros. A frase inteira fica só na dica do mouse.
@@ -110,11 +108,13 @@ const porEspera = (a, b) => (a.espera || 1e15) - (b.espera || 1e15);
 //   nome, relógio e tempo em amarelo: o atendente deve resposta; em vermelho, passou do alerta de espera
 //   só o nome: respondida
 const sinal = (icone, cor, frase, tempo) => `<span class="sinal ${cor}" title="${frase}" aria-label="${frase}" role="img"><svg viewBox="0 0 24 24">${ICONE[icone]}</svg>${tempo ? dur(tempo) : ''}</span>`;
-const rot = c => {
+// Na lista, o tempo fica à esquerda e o atendente, em verde, à direita. No topo da conversa, um ao lado do outro.
+const quem = c => c.ag === null ? '' : `<span class="quem">${esc(agente(c.ag))}</span>`;
+const rot = (c, lista) => {
   const s = st(c);
   if (s === 'fim') return `<span class="tag">${sinal('fim', '', 'Encerrada')}</span>`;
   if (s === 'sem') return `<span class="tag">${c.espera ? sinal('sem', 'sem', `Sem atendimento ${ha(c.espera)}`, c.espera) : sinal('sem', '', 'Sem atendimento, já respondida')}</span>`;
-  return `<span class="tag">${esc(agente(c.ag))}${s === 'esp' ? sinal('esp', tarde(c) ? 'sem' : 'esp', `Aguardando resposta ${ha(c.espera)}`, c.espera) : ''}</span>`;
+  return `<span class="tag">${lista ? '' : quem(c)}${s === 'esp' ? sinal('esp', tarde(c) ? 'sem' : 'esp', `Aguardando resposta ${ha(c.espera)}`, c.espera) : ''}</span>`;
 };
 const TIPO = { image: 'Foto', audio: 'Áudio', video: 'Vídeo', file: 'Documento', location: 'Localização', contact: 'Contato' };
 const previa = m => {
@@ -165,7 +165,7 @@ function lista() {
   r.sort((a, b) => !q && (S.filtro === 'sem' || S.filtro === 'esp') ? porEspera(a, b) : b.t - a.t);
   pintar($('lista'), r.slice(0, S.lim).map(c => {
     const m = c.ult, nossa = m && m.message_type !== 0;
-    return `<button class="conv" data-c="${c.id}" aria-current="${c.id === S.sel}">${av(c.nome, c.contato ?? 0, c.foto)}<div><div class="lin"><b>${esc(c.nome)}</b><span class="hr">${hoje(c.t) ? hora(c.t) : dia(c.t)}</span></div><div class="lin"><span class="pv">${m?.private ? 'Nota: ' : nossa && !m.sender ? 'Celular: ' : ''}${esc(previa(m))}</span>${c.novas && c.aberta ? quantia(c.novas) : ''}</div><div class="lin">${rot(c)}${coresEt(c)}</div></div></button>`;
+    return `<button class="conv" data-c="${c.id}" aria-current="${c.id === S.sel}">${av(c.nome, c.contato ?? 0, c.foto)}<div><div class="lin"><span class="nome"><b>${esc(c.nome)}</b>${etiquetas(c)}</span><span class="hr">${hoje(c.t) ? hora(c.t) : dia(c.t)}</span></div><div class="lin"><span class="pv">${m?.private ? 'Nota: ' : nossa && !m.sender ? 'Celular: ' : ''}${esc(previa(m))}</span>${c.novas && c.aberta ? quantia(c.novas) : ''}</div><div class="lin">${rot(c, true)}${quem(c)}</div></div></button>`;
   }).join('') || `<p class="vazio">${S.pronto ? 'Nenhuma conversa' : 'Carregando…'}</p>`);
   S.total = r.length;
   const n = todas.filter(c => st(c) === 'sem' && c.espera).length;
