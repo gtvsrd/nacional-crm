@@ -68,8 +68,9 @@ const ACAO = {
 const acao = (a, nome, forte) => `<button${forte ? ' class="go"' : ''} data-a="${a}" title="${nome}" aria-label="${nome}"><svg viewBox="0 0 24 24">${ACAO[nome]}</svg></button>`;
 // Bolinha com número. A posição sai da medida do desenho dos algarismos, porque cada fonte sobra de um jeito em volta deles.
 const regua = document.createElement('canvas').getContext('2d'), bolas = new Map();
-function quantia(n, alt, corpo, classe) {
-  const t = String(n), k = `${t}/${alt}`;
+// Toda bolinha de número da tela sai daqui, no mesmo tamanho e na mesma cor.
+function quantia(n) {
+  const alt = 16, corpo = 11, t = String(n), k = t;
   if (!bolas.has(k)) {
     // Medido 20 vezes maior, porque em letra pequena o navegador arredonda. A altura vem do 7, que não tem curva em cima nem embaixo.
     regua.font = `700 ${corpo * 20}px ${getComputedStyle(document.body).fontFamily}`;
@@ -78,7 +79,7 @@ function quantia(n, alt, corpo, classe) {
     bolas.set(k, { l, x: (l / 2 - (d - e) / 2 - (t === '1' ? corpo * .04 : 0)).toFixed(2), y: Math.round(alt / 2 + regua.measureText('7').actualBoundingBoxAscent / 40) });
   }
   const b = bolas.get(k);
-  return `<svg class="bola ${classe}" width="${b.l}" height="${alt}" viewBox="0 0 ${b.l} ${alt}"><rect width="${b.l}" height="${alt}" rx="${alt / 2}"/><text x="${b.x}" y="${b.y}" font-size="${corpo}">${t}</text></svg>`;
+  return `<svg class="bola${n ? '' : ' zero'}" width="${b.l}" height="${alt}" viewBox="0 0 ${b.l} ${alt}"><rect width="${b.l}" height="${alt}" rx="${alt / 2}"/><text x="${b.x}" y="${b.y}" font-size="${corpo}">${t}</text></svg>`;
 }
 const F = {
   abertas: ['Abertas', c => c.aberta], sem: ['Sem atendimento', c => st(c) === 'sem'], minhas: ['Minhas', c => c.aberta && c.ag === S.eu.id],
@@ -137,7 +138,7 @@ const atualizar = id => { clearTimeout(fila[id]); fila[id] = setTimeout(() => { 
 function lista() {
   const todas = [...S.cs.values()], q = $('busca').value.trim().toLowerCase(), so = q.replace(/\D/g, '');
   $('qual').textContent = q ? 'Resultado da busca' : F[S.filtro][0];
-  pintar($('filtros'), Object.entries(F).map(([k, [r, f]]) => { const n = k === 'fim' ? '' : todas.filter(f).length; return `<button data-f="${k}" title="${r}" aria-label="${r}${n === '' ? '' : `, ${n}`}" aria-pressed="${!q && S.filtro === k}"><i><svg viewBox="0 0 24 24">${ICONE[k]}</svg>${n === '' ? '' : quantia(n, 16, 11, n ? '' : 'zero')}</i></button>`; }).join(''));
+  pintar($('filtros'), Object.entries(F).map(([k, [r, f]]) => { const n = k === 'fim' ? '' : todas.filter(f).length; return `<button data-f="${k}" title="${r}" aria-label="${r}${n === '' ? '' : `, ${n}`}" aria-pressed="${!q && S.filtro === k}"><i><svg viewBox="0 0 24 24">${ICONE[k]}</svg>${n === '' ? '' : quantia(n)}</i></button>`; }).join(''));
   const r = q ? todas.filter(c => c.nome.toLowerCase().includes(q) || (so.length > 2 && c.tel.includes(so)) || S.achados?.has(c.id)) : todas.filter(c => F[S.filtro][1](c) && (!S.et || c.et.includes(S.et)));
   if (S.et && !S.ets.some(e => e.title === S.et)) S.et = '';
   $('f-et').hidden = !S.ets.length;
@@ -145,7 +146,7 @@ function lista() {
   r.sort((a, b) => !q && (S.filtro === 'sem' || S.filtro === 'esp') ? porEspera(a, b) : b.t - a.t);
   pintar($('lista'), r.slice(0, S.lim).map(c => {
     const m = c.ult, nossa = m && m.message_type !== 0;
-    return `<button class="conv" data-c="${c.id}" aria-current="${c.id === S.sel}">${av(c.nome, c.contato ?? 0, c.foto)}<div><div class="lin"><b>${esc(c.nome)}</b><span class="hr">${hoje(c.t) ? hora(c.t) : dia(c.t)}</span></div><div class="lin"><span class="pv">${m?.private ? 'Nota: ' : nossa && !m.sender ? 'Celular: ' : ''}${esc(previa(m))}</span>${c.novas && c.aberta ? `${quantia(c.novas, 20, 13, 'nl')}` : ''}</div>${rot(c)}${etiquetas(c)}</div></button>`;
+    return `<button class="conv" data-c="${c.id}" aria-current="${c.id === S.sel}">${av(c.nome, c.contato ?? 0, c.foto)}<div><div class="lin"><b>${esc(c.nome)}</b><span class="hr">${hoje(c.t) ? hora(c.t) : dia(c.t)}</span></div><div class="lin"><span class="pv">${m?.private ? 'Nota: ' : nossa && !m.sender ? 'Celular: ' : ''}${esc(previa(m))}</span>${c.novas && c.aberta ? quantia(c.novas) : ''}</div>${rot(c)}${etiquetas(c)}</div></button>`;
   }).join('') || `<p class="vazio">${S.pronto ? 'Nenhuma conversa aqui.' : 'Carregando…'}</p>`);
   S.total = r.length;
   const n = todas.filter(c => st(c) === 'sem' && c.espera).length;

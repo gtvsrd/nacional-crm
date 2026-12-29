@@ -203,7 +203,7 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
 #qual{flex:none;margin:0 12px 10px;padding:5px 12px;border:1px solid var(--sel);border-radius:10px;background:var(--sel);color:var(--link);font-size:14px;font-weight:600;text-align:center;line-height:1.35}
 .filtros:has(button:first-child[aria-pressed=true])+#qual{border-top-left-radius:0}.filtros:has(button:last-child[aria-pressed=true])+#qual{border-top-right-radius:0}
 .bola{display:block;flex:none;overflow:visible;stroke:none;font-weight:700}.bola rect{fill:#ffb020}.bola text{fill:#2b1a00;stroke:none;text-rendering:geometricPrecision}
-.bola.nl rect{fill:var(--blue)}.bola.nl text{fill:#fff}.bola.zero rect{fill:var(--line)}.bola.zero text{fill:var(--mute)}
+.bola.zero rect{fill:var(--line)}.bola.zero text{fill:var(--mute)}
 .filtros .bola{position:absolute;left:17px;top:-6px}.filtros .bola rect{stroke:var(--bg);stroke-width:4px;paint-order:stroke}.filtros [aria-pressed=true] .bola rect{stroke:var(--sel)}
 @container(max-width:290px){.filtros{gap:1px}.filtros i{margin-right:10px}.filtros button:last-child i{margin-right:0}.filtros i>svg:first-child{width:24px;height:24px}.filtros .bola{left:13px}}
 
