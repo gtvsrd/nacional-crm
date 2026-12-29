@@ -11,7 +11,18 @@ dir=$(ler BACKUP_DIR); dias=$(ler BACKUP_DIAS); copia=$(ler BACKUP_COPIA)
 mkdir -p "$dir"
 nome="crm-$(date +%Y-%m-%d-%H%M%S)"
 tmp=$(mktemp -d "$dir/.parcial-XXXXXX")
-trap 'rm -rf "$tmp"' EXIT
+# O resultado vai para o banco, para o CRM mostrar em Configurações.
+certo=false; fora=nao
+anotar() {
+  docker compose exec -T postgres psql -U chatwoot -d chatwoot_production -q <<SQL >/dev/null 2>&1 || true
+BEGIN;
+CREATE TABLE IF NOT EXISTS nacional_copia (em bigint, certo boolean, fora text);
+DELETE FROM nacional_copia;
+INSERT INTO nacional_copia VALUES (extract(epoch FROM now())::bigint, $certo, '$fora');
+COMMIT;
+SQL
+}
+trap 'rm -rf "$tmp"; anotar' EXIT
 
 docker compose exec -T postgres pg_dump -U chatwoot -Fc chatwoot_production > "$tmp/banco.dump"
 docker compose exec -T rails tar -C /app/storage -cf - . > "$tmp/anexos.tar"
@@ -21,11 +32,24 @@ docker compose exec -T postgres pg_restore -l < "$tmp/banco.dump" > /dev/null
 tar -C "$tmp" -czf "$dir/$nome.parcial" banco.dump anexos.tar env
 mv "$dir/$nome.parcial" "$dir/$nome.tar.gz"
 
-if [ -n "$copia" ]; then
-  mountpoint -q "$copia" || { echo "ERRO: a pasta $copia não está montada; a segunda cópia não foi feita." >&2; exit 1; }
-  cp "$dir/$nome.tar.gz" "$copia/"
-else
-  echo "AVISO: BACKUP_COPIA está vazio; o backup existe só nesta máquina."
-fi
+certo=true
 find "$dir" -maxdepth 1 -name 'crm-*.tar.gz' -mtime "+$dias" -delete
+
+# Segunda cópia, fora do servidor. O destino fica montado só durante a cópia, e o arquivo é conferido no fim.
+copiar() {
+  local montei= certa=
+  mountpoint -q "$copia" || { mount "$copia" || return 1; montei=1; }
+  cp "$dir/$nome.tar.gz" "$copia/$nome.parcial" && sync "$copia/$nome.parcial" \
+    && cmp -s "$dir/$nome.tar.gz" "$copia/$nome.parcial" && mv "$copia/$nome.parcial" "$copia/$nome.tar.gz" && certa=1
+  if [ "$certa" ]; then find "$copia" -maxdepth 1 -name 'crm-*.tar.gz' -mtime "+$dias" -delete; else rm -f "$copia/$nome.parcial"; fi
+  [ -z "$montei" ] || umount "$copia" || true
+  [ "$certa" ]
+}
 echo "$(date '+%d/%m/%Y %H:%M') Backup concluído: $dir/$nome.tar.gz"
+if [ -z "$copia" ]; then
+  echo "AVISO: o backup existe só nesta máquina. Para guardar outra cópia: sudo ./copia.sh"
+elif copiar; then
+  fora=sim; echo "Cópia externa concluída."
+else
+  fora=falhou; echo "ERRO: a cópia externa em $copia falhou." >&2; exit 1
+fi

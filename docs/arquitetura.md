@@ -53,6 +53,9 @@ O conector recebe a agenda do celular pareado, mas a base a descarta. O servidor
 
 - **Nome:** vale o último salvo, no celular ou no CRM. Ele aparece na conversa no lugar do nome do perfil.
 - **Contato apagado do celular:** continua na tabela, marcado como fora dele.
+- **Histórico:** a tabela `nacional_registros` guarda quem mudou, quando, o nome de antes e o de depois, e também cada importação e cada backup baixado.
+- **Quem pode:** todos salvam, editam e veem o histórico de um contato. Importar, baixar o backup, apagar e ver o histórico geral, só o administrador. O servidor confere.
+- **Apagar:** tira do CRM só o nome salvo. As conversas ficam, e o celular não muda.
 - **Salvar no celular:** o CRM envia o comando `contact.save`, que acrescentamos ao conector. Só funciona com números que têm WhatsApp.
 - **Limite:** o WhatsApp não informa os contatos sem WhatsApp. Para esses, exporte a agenda do celular em `.vcf` e use **Importar**.
 
@@ -75,4 +78,4 @@ O conector recebe a agenda do celular pareado, mas a base a descarta. O servidor
 
 ## Backup
 
-Cópia diária do banco, dos anexos e das configurações para outra máquina. A restauração é testada na etapa 1.
+Cópia diária do banco, dos anexos e das configurações, com uma segunda cópia em outro computador ou num HD externo. O resultado da última aparece em Configurações, para o administrador. A restauração é testada na etapa 1.

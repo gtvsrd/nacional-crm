@@ -70,6 +70,8 @@ const BT = {
   mais: '<path d="M12 5v14M5 12h14"/>',
   lapis: '<path d="M4 20l1-4L16 5l3 3L8 19zM13.500 7.500l3 3"/>',
   lixo: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  volta: '<path d="M4 9h10a6 6 0 0 1 0 12H9M8 5 4 9l4 4"/>',
+  tempo: '<path d="M4 12a8 8 0 1 0 2.500-5.800L4 8.500M4 4v4.500h4.500M12 8v4.500l3 2"/>',
   chave: '<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/>',
 };
 const bt = (icone, nome, dado, cor = '') => `<button class="bt ${cor}" ${dado} title="${nome}" aria-label="${nome}"><svg viewBox="0 0 24 24">${BT[icone]}</svg></button>`;
@@ -548,19 +550,29 @@ async function carregarContatos(mais) {
 function contatos() {
   const A = S.agenda;
   if (!$('q-ct')) {
-    $('contatos').innerHTML = `<div class="topo"><h1>Contatos</h1><div class="bts"><button data-ct="importar">Importar</button><button data-ct="backup">Backup</button>${bt('mais', 'Novo contato', 'data-ct="novo"', 'go')}</div></div>
+    $('contatos').innerHTML = `<div class="topo"><h1>Contatos</h1><div class="bts">${admin() ? `${bt('tempo', 'Histórico', 'data-ct="historico"')}<button data-ct="importar">Importar</button><button data-ct="backup">Backup</button>` : ''}${bt('mais', 'Novo contato', 'data-ct="novo"', 'go')}</div></div>
     <label class="busca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg><input id="q-ct" type="search" placeholder="Buscar" aria-label="Buscar contatos"></label><div class="barra" id="ct-g"></div><div id="ct-l"></div>`;
     $('q-ct').value = A.q; $('q-ct').oninput = () => { A.q = $('q-ct').value.trim(); clearTimeout(A.t); A.t = setTimeout(carregarContatos, 250); };
   }
   pintar($('ct-g'), Object.entries(GRUPO).map(([k, [r, t]]) => `<button data-onde="${k}" aria-pressed="${A.onde === k}">${r}${A.totais ? ` ${A.totais[t]}` : ''}</button>`).join(''));
-  pintar($('ct-l'), (A.itens.map((o, i) => `<div class="li pes">${av(o.nome, o.contato_id ?? i)}<div class="abre"><b>${esc(o.nome)}${selos(o)}</b>${esc(o.telefone || 'Número oculto')}</div><div class="bts">${o.conversa || o.telefone ? `<button class="ic" data-fala="${i}" title="Conversar" aria-label="Conversar"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button>` : ''}${o.telefone ? `${salvo(o) ? bt('lapis', 'Editar', `data-salva="${i}"`) : bt('mais', 'Salvar contato', `data-salva="${i}"`)}` : ''}</div></div>`).join('')
+  pintar($('ct-l'), (A.itens.map((o, i) => `<div class="li pes">${av(o.nome, o.contato_id ?? i)}<div class="abre"><b>${esc(o.nome)}${selos(o)}</b>${o.nome === o.telefone ? '' : esc(o.telefone || 'Número oculto')}</div><div class="bts">${o.conversa || o.telefone ? `<button class="ic" data-fala="${i}" title="Conversar" aria-label="Conversar"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button>` : ''}${o.telefone ? `${salvo(o) ? bt('lapis', 'Editar', `data-salva="${i}"`) : bt('mais', 'Salvar contato', `data-salva="${i}"`)}` : ''}</div></div>`).join('')
     || `<p class="vazio">${A.pronto ? (A.q || A.onde ? 'Nenhum contato encontrado' : 'Nenhum contato') : 'Carregando…'}</p>`) + (A.mais ? '<button class="mais" data-ct="mais">Mostrar mais</button>' : ''));
 }
+// Só o administrador importa, baixa o backup, apaga e vê o histórico de todos. O servidor confere de novo.
+const admin = () => S.eu.papel === 'administrator';
+// Quem está no celular se apaga no celular; aqui sai só o que é do CRM.
+const doCrm = o => o.nome_crm || (o.nome_celular && !o.no_celular);
 function abrirContato(o) {
   const lig = zap()?.provider_connection?.connection === 'open';
-  $('t-tit').textContent = !o ? 'Novo contato' : salvo(o) ? 'Editar contato' : 'Salvar contato';
+  $('t-tit').textContent = o?.volta ? 'Voltar nome' : !o ? 'Novo contato' : salvo(o) ? 'Editar contato' : 'Salvar contato';
   $('t-nome').value = o && !/^[+\d\s()-]+$/.test(o.nome) ? o.nome : ''; $('t-num').value = o?.telefone || ''; $('t-num').disabled = !!o; $('t-erro').textContent = '';
   $('t-cel').checked = lig; $('t-cel').disabled = !lig; $('t-ok').disabled = false;
+  $('t-mais').innerHTML = !o || o.volta ? '' : `${bt('tempo', 'Histórico', 'type="button" data-t="historico"')}${admin() && doCrm(o) ? bt('lixo', 'Apagar do CRM', 'type="button" data-t="apagar"', 'fora') : ''}`;
+  $('t-mais').onclick = e => {
+    const t = e.target.closest('[data-t]')?.dataset.t;
+    if (t === 'historico') historico(o.telefone);
+    if (t === 'apagar') { $('d-ct').close(); confirmar('Apagar contato', `${o.nome} sai do CRM. As conversas ficam.`, 'Apagar', async () => { await api('DELETE', `agenda?telefone=${soNumero(o.telefone)}`); mudouContato(o.contato_id); }); }
+  };
   $('d-ct').querySelector('form').onsubmit = async e => {
     e.preventDefault();
     const telefone = soNumero($('t-num').value); if (telefone.length < 12) { $('t-erro').textContent = 'Informe o número com DDD.'; return; }
@@ -568,11 +580,40 @@ function abrirContato(o) {
     try {
       const r = await api('POST', 'agenda', { nome: $('t-nome').value.trim(), telefone, celular: $('t-cel').checked });
       $('d-ct').close(); avisar(r.aviso ? `Salvo no CRM. ${r.aviso}` : r.no_celular && $('t-cel').checked ? 'Contato salvo no CRM e no celular' : 'Contato salvo no CRM');
-      if (S.tela === 'contatos') carregarContatos();
-      const c = S.cs.get(S.sel); if (c && c.contato === r.contato_id) { atualizar(c.id); carregarContato(); } else if (c) carregarContato();
+      mudouContato(r.contato_id);
     } catch (x) { $('t-erro').textContent = x.message; $('t-ok').disabled = false; }
   };
   $('d-ct').showModal(); $('t-nome').focus();
+}
+function mudouContato(id) {
+  if (S.tela === 'contatos') carregarContatos();
+  const c = S.cs.get(S.sel); if (!c) return;
+  if (c.contato === id) atualizar(c.id);
+  carregarContato();
+}
+// Um contato só, ou todos quando não vem o telefone. O nome de antes aparece riscado.
+// Voltar abre a edição com o nome antigo, para também poder gravar no celular.
+const ACOES = { celular: 'Celular', saiu: 'Saiu do celular', apagou: 'Apagado', importou: 'Importação', backup: 'Backup' };
+async function historico(tel) {
+  const H = { r: [], prox: null }, todos = !tel;
+  const linha = (x, i) => {
+    const nome = x.acao === 'importou' || x.acao === 'backup' ? (x.para === '1' ? '1 contato' : `${x.para} contatos`) : x.acao === 'apagou' || x.acao === 'saiu' ? x.de : x.para;
+    const antes = x.de && x.de !== nome ? `<s>${esc(x.de)}</s>` : '', quem = [x.por, `${dia(x.em * 1000)} ${hora(x.em * 1000)}`].filter(Boolean).map(esc).join(', ');
+    return `<div class="li"><div class="abre"><b>${esc(nome)}${ACOES[x.acao] ? `<span class="selo">${ACOES[x.acao]}</span>` : ''}</b><span class="pv">${[antes, todos && x.telefone ? esc(x.telefone) : ''].filter(Boolean).join(' ')}</span><span class="pv">${quem}</span></div>${x.de && x.telefone && x.acao !== 'saiu' ? bt('volta', `Voltar para ${esc(x.de)}`, `type="button" data-volta="${i}"`) : ''}</div>`;
+  };
+  const mostrar = () => { $('h-l').innerHTML = (H.r.map(linha).join('') || '<p class="vazio">Nenhuma alteração</p>') + (H.prox ? '<button type="button" class="mais" data-mais>Mostrar mais</button>' : ''); };
+  const buscar = () => tentar(async () => {
+    const q = [tel && `telefone=${soNumero(tel)}`, H.prox && `antes=${H.prox}`].filter(Boolean).join('&'), r = await api('GET', `agenda/historico?${q}`);
+    H.r.push(...r.payload); H.prox = r.proxima; mostrar(); return true;
+  });
+  if (!await buscar()) return;
+  $('h-l').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if ('mais' in b.dataset) return buscar();
+    const x = H.r[b.dataset.volta]; $('d-hist').close(); if ($('d-ct').open) $('d-ct').close();
+    abrirContato({ telefone: x.telefone, nome: x.de, volta: true });
+  };
+  $('d-hist').showModal();
 }
 async function backupContatos() {
   const r = await tentar(() => api('GET', 'agenda/backup')); if (!r) return;
@@ -601,11 +642,18 @@ function painel() {
   <section><h2>Atendentes</h2>${S.ags.map(g => { const r = cs.filter(c => c.aberta && c.ag === g.id).sort(porEspera); return `<div class="at"><div class="w">${av(g.name, g.id)}<b>${esc(g.name)}</b></div><div class="chips">${r.map(c => `<button data-abre="${c.id}" class="${tarde(c) ? 'sem' : st(c)}">${esc(c.nome)}${c.espera ? ` <span>${dur(c.espera)}</span>` : ''}</button>`).join('')}</div></div>`; }).join('')}</section>`);
 }
 const LIG = { open: 'Conectado', connecting: 'Conectando', close: 'Desconectado' };
+// Cópia diária: verde, feita e guardada também fora do servidor. Amarelo, só no servidor.
+// Vermelho, falhou, a de fora falhou ou passou mais de um dia sem nenhuma.
+function copia(c) {
+  const velha = !c.em || Date.now() / 1000 - c.em > 26 * 3600;
+  const [luz, diz] = !c.em ? ['', 'Nenhuma ainda'] : !c.certo ? ['', 'Falhou'] : c.fora === 'falhou' ? ['', 'A cópia externa falhou'] : velha ? ['', 'Atrasada'] : c.fora === 'nao' ? ['meia', 'Só no servidor'] : ['on', ''];
+  return `<span><i class="luz ${luz}"></i>${[diz, c.em && `${dia(c.em * 1000)} ${hora(c.em * 1000)}`].filter(Boolean).join(', ')}</span>`;
+}
 // Alerta de espera: minutos até o tempo do cliente ficar vermelho.
 // Notificações: aviso do sistema quando o CRM não está à frente.
 // Alerta, tema, notificações e som ficam gravados no navegador, então valem só para aquele computador.
 function config() {
-  const adm = S.eu.papel === 'administrator';
+  const adm = admin();
   const op = (nome, campo) => `<label class="op"><b>${nome}</b>${campo}</label>`;
   const linha = (nome, sub, botao) => `<div class="op"><div><b>${nome}</b>${sub}</div>${adm && botao ? `<div class="bts">${botao}</div>` : ''}</div>`;
   const zaps = S.caixas.map(b => {
@@ -614,6 +662,7 @@ function config() {
   }).join('') || linha('WhatsApp', '', '<button class="go" data-liga="">Conectar</button>');
   const abertas = [...S.cs.values()].filter(c => c.aberta);
   $('config').innerHTML = `<h1>Configurações</h1><section>${zaps}
+  ${adm && S.copia ? linha('Cópia diária', copia(S.copia)) : ''}
   ${op('Alerta de espera', `<span class="min"><input type="number" id="limite" min="1" max="600" value="${S.limite}"> min</span>`)}
   ${op('Tema', `<select id="tema">${Object.entries({ '': 'Automático', light: 'Claro', dark: 'Escuro' }).map(([k, v]) => `<option value="${k}"${k === guardado('crm_tema', '') ? ' selected' : ''}>${v}</option>`).join('')}</select>`)}
   ${op('Notificações', `<input type="checkbox" id="avisa" ${S.avisa && globalThis.Notification?.permission === 'granted' ? 'checked' : ''}>`)}
@@ -748,6 +797,7 @@ async function iniciar() {
   const cta = u.accounts?.find(a => a.id === u.account_id) ?? u.accounts?.[0];
   if (!cta) { mostrarLogin('Este usuário não está ligado a nenhuma conta'); return; }
   usarConta(cta.id);
+  $('contatos').innerHTML = ''; S.copia = null; // os botões dependem de quem entrou
   S.eu = { id: u.id, name: u.display_name || u.name, papel: cta.role, conta: cta.id };
   S.assinatura = nomeDaAssinatura(u.message_signature) || S.eu.name;
   $('entrar').hidden = true; $('rede').hidden = true;
@@ -784,7 +834,7 @@ $('entrar').querySelector('form').onsubmit = async e => {
 $('rail').onclick = async e => {
   const t = e.target.closest('[data-tela]')?.dataset.tela; if (!t) return;
   S.tela = t; $('conversas').classList.remove('aberta'); desenhar();
-  if (t === 'config') { config(); await tentar(async () => { await carregarAtendentes(); await carregarCaixas(); await carregarEtiquetas(); await carregarRapidas(); }); if (S.tela === 'config') config(); }
+  if (t === 'config') { config(); await tentar(async () => { await carregarAtendentes(); await carregarCaixas(); await carregarEtiquetas(); await carregarRapidas(); if (admin()) S.copia = await api('GET', 'copia'); }); if (S.tela === 'config') config(); }
   if (t === 'midias') carregarMidias(S.mid.tipo);
   if (t === 'contatos') carregarContatos();
 };
@@ -915,6 +965,7 @@ $('contatos').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const A = S.agenda, d = b.dataset;
   if ('onde' in d) { A.onde = d.onde; carregarContatos(); }
   if (d.ct === 'novo') abrirContato();
+  if (d.ct === 'historico') historico();
   if (d.ct === 'mais') carregarContatos(true);
   if (d.ct === 'backup') backupContatos();
   if (d.ct === 'importar') $('vcf').click();

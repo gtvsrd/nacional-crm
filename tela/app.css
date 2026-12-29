@@ -231,3 +231,6 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
 /* Vídeo na grade: triângulo de tocar sobre a imagem. */
 .filme{position:relative}.filme::after{content:"";position:absolute;inset:0;margin:auto;width:44px;height:44px;border-radius:50%;background:#000a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M17 13l15 9-15 9z' fill='%23fff'/%3E%3C/svg%3E")}
 #midias section+section{margin-top:26px}#midias h2{font-size:16px;margin:0 0 10px}
+.luz.meia{background:light-dark(#d68a00,#f0bd62)}
+#d-ct .fim{justify-content:space-between}#t-mais{display:flex;gap:6px}
+#h-l{max-height:min(60vh,520px);overflow-y:auto}#h-l .li:last-child{border:0}#h-l s{opacity:.75}

@@ -79,7 +79,20 @@ sudo ./backup.sh
 sudo ./restaurar.sh /var/backups/nacional-crm/crm-AAAA-MM-DD-HHMMSS.tar.gz
 ```
 
-O backup contém conversas e a sessão do WhatsApp. Para guardar a segunda cópia, monte uma pasta de rede de outra máquina e informe o caminho em `BACKUP_COPIA`, no `.env`.
+O backup contém conversas, contatos e a sessão do WhatsApp. Guarde em lugar que só o administrador abra.
+
+### Segunda cópia, fora do servidor
+
+```bash
+sudo ./copia.sh
+```
+
+O script pergunta o destino, testa, configura e já faz a primeira cópia:
+
+- **Pasta compartilhada:** o computador precisa estar ligado às 21h. Use um usuário do Windows que só acesse essa pasta.
+- **HD externo ou pen drive:** nada é apagado do disco. Ele fica montado só durante a cópia.
+
+Em Configurações, a linha **Cópia diária** fica verde quando as duas cópias deram certo, amarela quando existe só a do servidor e vermelha quando alguma falhou ou está atrasada. Os detalhes ficam em `/var/log/nacional-crm-backup.log`.
 
 Não deixe duas instalações restauradas do mesmo backup ligadas ao mesmo tempo: elas disputam a mesma sessão do WhatsApp.
 
@@ -99,6 +112,9 @@ Em 28 e 29/12/2026, com a versão `v4.21.0-fazer-ai.169`, num ambiente de teste,
 - [x] Conversa nova, citação, edição, exclusão, reação, respostas rápidas, várias fotos e mídias, entre dois atendentes
 - [ ] Essas mesmas ações chegando ao WhatsApp do cliente
 - [x] Agenda de contatos, com os dados do celular simulados
+- [x] Contatos: histórico, voltar nome, apagar e permissões do administrador
+- [x] Segunda cópia em disco, com o disco desligado e com senha errada
+- [ ] Segunda cópia numa pasta compartilhada de um Windows real
 - [ ] Agenda e gravação de contato num celular real
 - [ ] Etiquetas vindas de um WhatsApp Business real
 - [ ] Leitura do QR Code e troca de mensagens reais: o ambiente de teste não alcança o WhatsApp

@@ -17,7 +17,7 @@
   <p id="e-erro" role="alert"></p>
   <div class="fim"><button class="go" id="e-ok">Entrar</button></div>
 </form>
-<footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.3.2 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
+<footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.4.0 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
   <a href="https://github.com/gtvsrd" target="_blank" rel="noopener" title="Abrir o perfil no GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>github.com/gtvsrd</a></footer>
 </section>
 
@@ -66,7 +66,7 @@
   <main id="midias" class="pag" hidden></main>
   <main id="painel" class="pag" hidden></main>
   <main id="config" class="pag" hidden></main>
-  <footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.3.2 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
+  <footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.4.0 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
   <a href="https://github.com/gtvsrd" target="_blank" rel="noopener" title="Abrir o perfil no GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>github.com/gtvsrd</a></footer>
 </div>
 
@@ -116,7 +116,10 @@
   <label for="t-num">Número</label><input id="t-num" type="tel" inputmode="tel" required autocomplete="off" placeholder="74 99999-9999" data-bwignore>
   <label class="marca"><input type="checkbox" id="t-cel"> Salvar no celular</label>
   <p class="sem" id="t-erro" role="alert"></p>
-  <div class="fim"><button class="go" id="t-ok">Salvar</button></div></form></dialog>
+  <div class="fim"><span class="bts" id="t-mais"></span><button class="go" id="t-ok">Salvar</button></div></form></dialog>
+
+<dialog id="d-hist"><form method="dialog"><header><h2>Histórico</h2><button class="ic" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div id="h-l"></div></form></dialog>
 
 <dialog id="d-rap"><form><header><h2 id="r-tit"></h2><button type="button" class="ic" data-fecha aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
   <label for="r-cod">Atalho</label><input id="r-cod" maxlength="30" required autocomplete="off" placeholder="pix">

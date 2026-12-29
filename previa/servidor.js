@@ -17,6 +17,7 @@ const usuarios = [['Gustavo', 'administrator'], ['Ana', 'agent'], ['Bruno', 'age
 const ETS = [['novo-cliente', 'Novo cliente', '#64c4ff'], ['novo-pedido', 'Novo pedido', '#ffd429'], ['pagamento-pendente', 'Pagamento pendente', '#ff9dff'], ['pago', 'Pago', '#6d7cce'], ['pedido-finalizado', 'Pedido finalizado', '#55ccb3']].map(([title, description, color], id) => ({ id: id + 1, title, description, color }));
 const DE = [['novo-pedido'], ['novo-cliente'], [], ['novo-pedido'], ['pedido-finalizado'], [], ['novo-pedido', 'pagamento-pendente'], [], ['pagamento-pendente'], ['pago']];
 const contatos = [], conversas = [], ouvintes = new Set();
+const registros = [];
 let agenda = null; // contatos do celular, montados depois dos clientes
 const rapidas = [['pix', 'Nossa chave Pix é o CNPJ da empresa. Assim que pagar, envie o comprovante por aqui.'], ['horario', 'Atendemos de segunda a sexta, das 8h às 18h, e no sábado até o meio-dia.'], ['entrega', 'Seu pedido sai na próxima rota. Avisamos quando o caminhão estiver a caminho.']].map(([short_code, content], id) => ({ id: id + 1, short_code, content }));
 const caixa = { id: 1, name: 'WhatsApp da empresa', phone_number: '+557455500100', provider_connection: { connection: 'open' } };
@@ -106,6 +107,7 @@ export async function api(metodo, rota, corpo) {
     if (metodo === 'PATCH') return Object.assign(rapidas.find(r => r.id === id), corpo.canned_response);
     const r = { id: seq++, ...corpo.canned_response }; rapidas.push(r); return r;
   }
+  if (p[0] === 'copia') return { em: agora() - 3600 * 14, certo: true, fora: 'sim' };
   if (p[0] === 'agenda') {
     agenda ??= [
       ...contatos.slice(0, 6).map((c, i) => ({ telefone: c.phone_number, nome: c.name, ...(i === 3 ? { no_celular: false, nome_crm: c.name, crm_por: 'Ana', crm_em: agora() - 4e5 } : { no_celular: i !== 5, nome_celular: i === 1 ? `${c.name} Compras` : c.name, celular_em: agora() - 9e5 }) })),
@@ -113,11 +115,23 @@ export async function api(metodo, rota, corpo) {
     ];
     const tel = n => (n || '').replace(/\D/g, '').replace(/^(55\d{2})9(\d{8})$/, '$1$2'), achar = n => agenda.find(x => tel(x.telefone) === tel(n));
     const junta = c => ({ nome: c.name, telefone: c.phone_number, no_celular: false, ...achar(c.phone_number), contato_id: c.id, nome: c.name, conversa: conversas.find(v => v.contato === c.id)?.id });
+    const anota = (a, acao, de, para, por = eu.name) => registros.unshift({ id: seq++, acao, de, para, por, em: agora(), telefone: a?.telefone });
     const grava = (n, nome, extra) => { let a = achar(n); if (!a) agenda.push(a = { telefone: `+${tel(n)}`, no_celular: false }); Object.assign(a, { nome, nome_crm: nome, crm_por: eu.name, crm_em: agora() }, extra); const c = contatos.find(x => tel(x.phone_number) === tel(n)); if (c) { c.name = nome; conversas.filter(v => v.contato === c.id).forEach(mudou); } return { ...a, contato_id: c?.id }; };
+    if (!registros.length) [['celular', agenda[1], 'Moto Pecas Sertao', 'Moto Peças Sertão', null, 26], ['salvou', agenda[3], 'Casa Motociclista', 'Casa do Motociclista', 'Ana', 111]].forEach(([acao, a, de, para, por, h]) => { anota(a, acao, de, para, por); registros[0].em -= h * 3600; }), registros.sort((a, b) => b.em - a.em);
+    if ((p[1] === 'importar' || p[1] === 'backup' || metodo === 'DELETE' || (p[1] === 'historico' && !q.get('telefone'))) && eu.role !== 'administrator') throw new Falha(403, 'Só o administrador pode fazer isto.');
+    if (p[1] === 'historico') return copia({ payload: registros.filter(r => !q.get('telefone') || tel(r.telefone) === tel(q.get('telefone'))), proxima: null });
+    if (metodo === 'DELETE') {
+      const a = achar(q.get('telefone')), c = contatos.find(x => tel(x.phone_number) === tel(a.telefone)), de = a.nome_crm || a.nome_celular;
+      a.nome_crm = null; if (!a.no_celular) a.nome_celular = null;
+      anota(a, 'apagou', de, a.nome_celular); a.nome = a.nome_celular || a.telefone; if (!a.nome_celular) agenda.splice(agenda.indexOf(a), 1);
+      if (c) { c.name = a.nome; conversas.filter(v => v.contato === c.id).forEach(mudou); }
+      return {};
+    }
     if (p[1] === 'origem') return copia(junta(contatos[q.get('contato') - 1]));
-    if (p[1] === 'importar') { const n = corpo.contatos.filter(c => !achar(c.telefone)); n.forEach(c => grava(c.telefone, c.nome)); return { novos: n.length }; }
+    if (p[1] === 'importar') { const n = corpo.contatos.filter(c => !achar(c.telefone)); n.forEach(c => grava(c.telefone, c.nome)); if (n.length) anota(null, 'importou', null, String(n.length)); return { novos: n.length }; }
     const todos = [...contatos.map(junta), ...agenda.filter(a => !contatos.some(c => tel(c.phone_number) === tel(a.telefone)))];
-    if (p[1] === 'backup') return { payload: copia(todos.filter(a => a.nome_crm || a.nome_celular)) };
+    if (p[1] === 'backup') { const r = todos.filter(a => a.nome_crm || a.nome_celular); anota(null, 'backup', null, String(r.length)); return { payload: copia(r) }; }
+    if (metodo === 'POST') { const a = achar(corpo.telefone), de = a && (a.nome_crm || a.nome_celular) || null; if (de !== corpo.nome) anota({ telefone: `+${tel(corpo.telefone)}` }, 'salvou', de, corpo.nome); }
     if (metodo === 'POST') return copia(grava(corpo.telefone, corpo.nome, corpo.celular && { nome_celular: corpo.nome, no_celular: true, celular_em: agora() }));
     const t = q.get('q').toLowerCase(), r = todos.filter(a => a.nome.toLowerCase().includes(t) || (tel(t).length > 2 && tel(a.telefone).includes(tel(t)))), g = { celular: a => a.no_celular, crm: a => !a.no_celular && !!(a.nome_crm || a.nome_celular), nao: a => !a.no_celular && !a.nome_crm && !a.nome_celular };
     return copia({ payload: r.filter(g[q.get('onde')] || (() => true)).sort((a, b) => a.nome.localeCompare(b.nome)), totais: { todos: r.length, ...Object.fromEntries(Object.entries(g).map(([k, f]) => [k, r.filter(f).length])) }, mais: false });

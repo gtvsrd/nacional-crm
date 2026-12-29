@@ -1,10 +1,12 @@
-# Gerenciador de contatos: lista, origem de cada um, cadastro no CRM e no celular, importação e backup.
+# Gerenciador de contatos: lista, origem de cada um, cadastro no CRM e no celular, histórico, importação e backup.
 class Nacional::ContatosController < Api::V1::Accounts::BaseController
   POR_PAGINA = 50
   ONDE = { 'celular' => 'no_celular', 'crm' => 'NOT no_celular AND (nome_crm IS NOT NULL OR nome_celular IS NOT NULL)', 'nao' => 'NOT no_celular AND nome_crm IS NULL AND nome_celular IS NULL' }.freeze
   COM = 'áàâãäéèêëíìîïóòôõöúùûüçñ'.freeze
   SEM = 'aaaaaeeeeiiiiooooouuuucn'.freeze
 
+  # A lista inteira de clientes só sai ou entra pelas mãos do administrador.
+  before_action :so_administrador, only: %i[backup importar destroy]
   before_action { Nacional::Contato.preparar }
 
   def index
@@ -56,21 +58,67 @@ class Nacional::ContatosController < Api::V1::Accounts::BaseController
       gravar(numero, nome).nomear
       true
     end
+    anotar('importou', novos) if novos.positive?
     render json: { novos: novos }
   end
 
   def backup
     r = linhas('SELECT nome, telefone FROM t WHERE telefone IS NOT NULL AND (nome_crm IS NOT NULL OR nome_celular IS NOT NULL) ORDER BY nome', conta: Current.account.id)
+    anotar('backup', r.size)
     render json: { payload: r }
   end
 
+  # Sai do CRM. As conversas ficam, e o celular não muda.
+  def destroy
+    r = Nacional::Contato.achar(Current.account, telefone: params[:telefone])
+    return falha('Este contato não está salvo no CRM.') unless r&.do_crm?
+
+    ActiveRecord::Base.transaction do
+      antes = r.nome
+      r.apagar
+      r.registrar('apagou', antes, r.nome, Current.user.name)
+    end
+    head :no_content
+  end
+
+  # De um contato, para todos; de tudo, só para o administrador.
+  def historico
+    lista = Nacional::Registro.where(conta_id: Current.account.id).order(id: :desc).limit(POR_PAGINA)
+    if params[:telefone].present?
+      r = Nacional::Contato.achar(Current.account, telefone: params[:telefone])
+      return render(json: { payload: [] }) unless r
+
+      lista = lista.where(registro_id: r.id)
+    elsif !Current.account_user.administrator?
+      return so_administrador
+    end
+    lista = lista.where(id: ...params[:antes].to_i) if params[:antes].present?
+    lista = lista.to_a
+    telefones = Nacional::Contato.where(id: lista.filter_map(&:registro_id)).pluck(:id, :telefone).to_h
+    render json: { payload: lista.map { |x| { id: x.id, acao: x.acao, de: x.de, para: x.para, por: x.por, em: x.em.to_i, telefone: telefones[x.registro_id]&.then { |t| "+#{t.delete('+')}" } } },
+                   proxima: (lista.last.id if lista.size == POR_PAGINA) }
+  end
+
   private
+
+  def so_administrador
+    render json: { error: 'Só o administrador pode fazer isto.' }, status: :forbidden unless Current.account_user.administrator?
+  end
+
+  def anotar(acao, quantos)
+    Nacional::Registro.create!(conta_id: Current.account.id, acao: acao, para: quantos.to_s, por: Current.user.name)
+  end
 
   def gravar(numero, nome)
     r = Nacional::Contato.achar(Current.account, telefone: numero) || Nacional::Contato.new(conta_id: Current.account.id)
     r.chave ||= Nacional::Contato.chave(numero)
     r.telefone ||= numero
-    r.update!(nome_crm: nome, crm_por: Current.user.name, crm_em: Time.current)
+    antes = r.nome
+    ActiveRecord::Base.transaction do
+      r.update!(nome_crm: nome, crm_por: Current.user.name, crm_em: Time.current)
+      # A importação tem um registro só, com a quantidade.
+      r.registrar('salvou', antes, nome, Current.user.name) if antes != nome && action_name == 'create'
+    end
     r
   end
 
@@ -113,7 +161,7 @@ class Nacional::ContatosController < Api::V1::Accounts::BaseController
       UNION ALL
       SELECT NULL, CASE WHEN no_celular AND (nome_crm IS NULL OR celular_em >= crm_em) THEN nome_celular ELSE COALESCE(nome_crm, nome_celular) END, chave, telefone,
         nome_celular, no_celular, celular_em, nome_crm, crm_por, crm_em
-      FROM n WHERE NOT EXISTS (SELECT 1 FROM k WHERE k.chave = n.chave) AND NOT EXISTS (SELECT 1 FROM k WHERE k.identifier = n.lid || '@lid'))
+      FROM n WHERE (no_celular OR nome_crm IS NOT NULL OR nome_celular IS NOT NULL) AND NOT EXISTS (SELECT 1 FROM k WHERE k.chave = n.chave) AND NOT EXISTS (SELECT 1 FROM k WHERE k.identifier = n.lid || '@lid'))
   SQL
 
   def falha(texto) = render(json: { error: texto }, status: :unprocessable_entity)

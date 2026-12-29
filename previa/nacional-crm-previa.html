@@ -236,6 +236,9 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
 /* Vídeo na grade: triângulo de tocar sobre a imagem. */
 .filme{position:relative}.filme::after{content:"";position:absolute;inset:0;margin:auto;width:44px;height:44px;border-radius:50%;background:#000a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M17 13l15 9-15 9z' fill='%23fff'/%3E%3C/svg%3E")}
 #midias section+section{margin-top:26px}#midias h2{font-size:16px;margin:0 0 10px}
+.luz.meia{background:light-dark(#d68a00,#f0bd62)}
+#d-ct .fim{justify-content:space-between}#t-mais{display:flex;gap:6px}
+#h-l{max-height:min(60vh,520px);overflow-y:auto}#h-l .li:last-child{border:0}#h-l s{opacity:.75}
 
 .rod{font-size:13px;color:var(--mute);text-align:center;padding:4px 12px;border-top:1px solid var(--line);flex:none}.rod button,.rod select{min-height:28px;font-size:13px;padding:0 10px;margin:2px 3px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}</style>
 </head><body>
@@ -250,7 +253,7 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
   <p id="e-erro" role="alert"></p>
   <div class="fim"><button class="go" id="e-ok">Entrar</button></div>
 </form>
-<footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.3.2 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
+<footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.4.0 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
   <a href="https://github.com/gtvsrd" target="_blank" rel="noopener" title="Abrir o perfil no GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>github.com/gtvsrd</a></footer>
 </section>
 
@@ -299,7 +302,7 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
   <main id="midias" class="pag" hidden></main>
   <main id="painel" class="pag" hidden></main>
   <main id="config" class="pag" hidden></main>
-  <footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.3.2 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
+  <footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.4.0 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
   <a href="https://github.com/gtvsrd" target="_blank" rel="noopener" title="Abrir o perfil no GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>github.com/gtvsrd</a></footer>
 <div class="rod"><label>Prévia <select id="pv-quem"></select></label><button id="pv-msg">Simular mensagem</button><button id="pv-colega">Colega assume</button><button id="pv-et">Etiquetar no celular</button><button id="pv-queda">Derrubar servidor</button></div>
 </div>
@@ -350,7 +353,10 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
   <label for="t-num">Número</label><input id="t-num" type="tel" inputmode="tel" required autocomplete="off" placeholder="74 99999-9999" data-bwignore>
   <label class="marca"><input type="checkbox" id="t-cel"> Salvar no celular</label>
   <p class="sem" id="t-erro" role="alert"></p>
-  <div class="fim"><button class="go" id="t-ok">Salvar</button></div></form></dialog>
+  <div class="fim"><span class="bts" id="t-mais"></span><button class="go" id="t-ok">Salvar</button></div></form></dialog>
+
+<dialog id="d-hist"><form method="dialog"><header><h2>Histórico</h2><button class="ic" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div id="h-l"></div></form></dialog>
 
 <dialog id="d-rap"><form><header><h2 id="r-tit"></h2><button type="button" class="ic" data-fecha aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
   <label for="r-cod">Atalho</label><input id="r-cod" maxlength="30" required autocomplete="off" placeholder="pix">
@@ -693,6 +699,7 @@ const usuarios = [['Gustavo', 'administrator'], ['Ana', 'agent'], ['Bruno', 'age
 const ETS = [['novo-cliente', 'Novo cliente', '#64c4ff'], ['novo-pedido', 'Novo pedido', '#ffd429'], ['pagamento-pendente', 'Pagamento pendente', '#ff9dff'], ['pago', 'Pago', '#6d7cce'], ['pedido-finalizado', 'Pedido finalizado', '#55ccb3']].map(([title, description, color], id) => ({ id: id + 1, title, description, color }));
 const DE = [['novo-pedido'], ['novo-cliente'], [], ['novo-pedido'], ['pedido-finalizado'], [], ['novo-pedido', 'pagamento-pendente'], [], ['pagamento-pendente'], ['pago']];
 const contatos = [], conversas = [], ouvintes = new Set();
+const registros = [];
 let agenda = null; // contatos do celular, montados depois dos clientes
 const rapidas = [['pix', 'Nossa chave Pix é o CNPJ da empresa. Assim que pagar, envie o comprovante por aqui.'], ['horario', 'Atendemos de segunda a sexta, das 8h às 18h, e no sábado até o meio-dia.'], ['entrega', 'Seu pedido sai na próxima rota. Avisamos quando o caminhão estiver a caminho.']].map(([short_code, content], id) => ({ id: id + 1, short_code, content }));
 const caixa = { id: 1, name: 'WhatsApp da empresa', phone_number: '+557455500100', provider_connection: { connection: 'open' } };
@@ -782,6 +789,7 @@ async function api(metodo, rota, corpo) {
     if (metodo === 'PATCH') return Object.assign(rapidas.find(r => r.id === id), corpo.canned_response);
     const r = { id: seq++, ...corpo.canned_response }; rapidas.push(r); return r;
   }
+  if (p[0] === 'copia') return { em: agora() - 3600 * 14, certo: true, fora: 'sim' };
   if (p[0] === 'agenda') {
     agenda ??= [
       ...contatos.slice(0, 6).map((c, i) => ({ telefone: c.phone_number, nome: c.name, ...(i === 3 ? { no_celular: false, nome_crm: c.name, crm_por: 'Ana', crm_em: agora() - 4e5 } : { no_celular: i !== 5, nome_celular: i === 1 ? `${c.name} Compras` : c.name, celular_em: agora() - 9e5 }) })),
@@ -789,11 +797,23 @@ async function api(metodo, rota, corpo) {
     ];
     const tel = n => (n || '').replace(/\D/g, '').replace(/^(55\d{2})9(\d{8})$/, '$1$2'), achar = n => agenda.find(x => tel(x.telefone) === tel(n));
     const junta = c => ({ nome: c.name, telefone: c.phone_number, no_celular: false, ...achar(c.phone_number), contato_id: c.id, nome: c.name, conversa: conversas.find(v => v.contato === c.id)?.id });
+    const anota = (a, acao, de, para, por = eu.name) => registros.unshift({ id: seq++, acao, de, para, por, em: agora(), telefone: a?.telefone });
     const grava = (n, nome, extra) => { let a = achar(n); if (!a) agenda.push(a = { telefone: `+${tel(n)}`, no_celular: false }); Object.assign(a, { nome, nome_crm: nome, crm_por: eu.name, crm_em: agora() }, extra); const c = contatos.find(x => tel(x.phone_number) === tel(n)); if (c) { c.name = nome; conversas.filter(v => v.contato === c.id).forEach(mudou); } return { ...a, contato_id: c?.id }; };
+    if (!registros.length) [['celular', agenda[1], 'Moto Pecas Sertao', 'Moto Peças Sertão', null, 26], ['salvou', agenda[3], 'Casa Motociclista', 'Casa do Motociclista', 'Ana', 111]].forEach(([acao, a, de, para, por, h]) => { anota(a, acao, de, para, por); registros[0].em -= h * 3600; }), registros.sort((a, b) => b.em - a.em);
+    if ((p[1] === 'importar' || p[1] === 'backup' || metodo === 'DELETE' || (p[1] === 'historico' && !q.get('telefone'))) && eu.role !== 'administrator') throw new Falha(403, 'Só o administrador pode fazer isto.');
+    if (p[1] === 'historico') return copia({ payload: registros.filter(r => !q.get('telefone') || tel(r.telefone) === tel(q.get('telefone'))), proxima: null });
+    if (metodo === 'DELETE') {
+      const a = achar(q.get('telefone')), c = contatos.find(x => tel(x.phone_number) === tel(a.telefone)), de = a.nome_crm || a.nome_celular;
+      a.nome_crm = null; if (!a.no_celular) a.nome_celular = null;
+      anota(a, 'apagou', de, a.nome_celular); a.nome = a.nome_celular || a.telefone; if (!a.nome_celular) agenda.splice(agenda.indexOf(a), 1);
+      if (c) { c.name = a.nome; conversas.filter(v => v.contato === c.id).forEach(mudou); }
+      return {};
+    }
     if (p[1] === 'origem') return copia(junta(contatos[q.get('contato') - 1]));
-    if (p[1] === 'importar') { const n = corpo.contatos.filter(c => !achar(c.telefone)); n.forEach(c => grava(c.telefone, c.nome)); return { novos: n.length }; }
+    if (p[1] === 'importar') { const n = corpo.contatos.filter(c => !achar(c.telefone)); n.forEach(c => grava(c.telefone, c.nome)); if (n.length) anota(null, 'importou', null, String(n.length)); return { novos: n.length }; }
     const todos = [...contatos.map(junta), ...agenda.filter(a => !contatos.some(c => tel(c.phone_number) === tel(a.telefone)))];
-    if (p[1] === 'backup') return { payload: copia(todos.filter(a => a.nome_crm || a.nome_celular)) };
+    if (p[1] === 'backup') { const r = todos.filter(a => a.nome_crm || a.nome_celular); anota(null, 'backup', null, String(r.length)); return { payload: copia(r) }; }
+    if (metodo === 'POST') { const a = achar(corpo.telefone), de = a && (a.nome_crm || a.nome_celular) || null; if (de !== corpo.nome) anota({ telefone: `+${tel(corpo.telefone)}` }, 'salvou', de, corpo.nome); }
     if (metodo === 'POST') return copia(grava(corpo.telefone, corpo.nome, corpo.celular && { nome_celular: corpo.nome, no_celular: true, celular_em: agora() }));
     const t = q.get('q').toLowerCase(), r = todos.filter(a => a.nome.toLowerCase().includes(t) || (tel(t).length > 2 && tel(a.telefone).includes(tel(t)))), g = { celular: a => a.no_celular, crm: a => !a.no_celular && !!(a.nome_crm || a.nome_celular), nao: a => !a.no_celular && !a.nome_crm && !a.nome_celular };
     return copia({ payload: r.filter(g[q.get('onde')] || (() => true)).sort((a, b) => a.nome.localeCompare(b.nome)), totais: { todos: r.length, ...Object.fromEntries(Object.entries(g).map(([k, f]) => [k, r.filter(f).length])) }, mais: false });
@@ -970,6 +990,8 @@ const BT = {
   mais: '<path d="M12 5v14M5 12h14"/>',
   lapis: '<path d="M4 20l1-4L16 5l3 3L8 19zM13.500 7.500l3 3"/>',
   lixo: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  volta: '<path d="M4 9h10a6 6 0 0 1 0 12H9M8 5 4 9l4 4"/>',
+  tempo: '<path d="M4 12a8 8 0 1 0 2.500-5.800L4 8.500M4 4v4.500h4.500M12 8v4.500l3 2"/>',
   chave: '<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/>',
 };
 const bt = (icone, nome, dado, cor = '') => `<button class="bt ${cor}" ${dado} title="${nome}" aria-label="${nome}"><svg viewBox="0 0 24 24">${BT[icone]}</svg></button>`;
@@ -1448,19 +1470,29 @@ async function carregarContatos(mais) {
 function contatos() {
   const A = S.agenda;
   if (!$('q-ct')) {
-    $('contatos').innerHTML = `<div class="topo"><h1>Contatos</h1><div class="bts"><button data-ct="importar">Importar</button><button data-ct="backup">Backup</button>${bt('mais', 'Novo contato', 'data-ct="novo"', 'go')}</div></div>
+    $('contatos').innerHTML = `<div class="topo"><h1>Contatos</h1><div class="bts">${admin() ? `${bt('tempo', 'Histórico', 'data-ct="historico"')}<button data-ct="importar">Importar</button><button data-ct="backup">Backup</button>` : ''}${bt('mais', 'Novo contato', 'data-ct="novo"', 'go')}</div></div>
     <label class="busca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg><input id="q-ct" type="search" placeholder="Buscar" aria-label="Buscar contatos"></label><div class="barra" id="ct-g"></div><div id="ct-l"></div>`;
     $('q-ct').value = A.q; $('q-ct').oninput = () => { A.q = $('q-ct').value.trim(); clearTimeout(A.t); A.t = setTimeout(carregarContatos, 250); };
   }
   pintar($('ct-g'), Object.entries(GRUPO).map(([k, [r, t]]) => `<button data-onde="${k}" aria-pressed="${A.onde === k}">${r}${A.totais ? ` ${A.totais[t]}` : ''}</button>`).join(''));
-  pintar($('ct-l'), (A.itens.map((o, i) => `<div class="li pes">${av(o.nome, o.contato_id ?? i)}<div class="abre"><b>${esc(o.nome)}${selos(o)}</b>${esc(o.telefone || 'Número oculto')}</div><div class="bts">${o.conversa || o.telefone ? `<button class="ic" data-fala="${i}" title="Conversar" aria-label="Conversar"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button>` : ''}${o.telefone ? `${salvo(o) ? bt('lapis', 'Editar', `data-salva="${i}"`) : bt('mais', 'Salvar contato', `data-salva="${i}"`)}` : ''}</div></div>`).join('')
+  pintar($('ct-l'), (A.itens.map((o, i) => `<div class="li pes">${av(o.nome, o.contato_id ?? i)}<div class="abre"><b>${esc(o.nome)}${selos(o)}</b>${o.nome === o.telefone ? '' : esc(o.telefone || 'Número oculto')}</div><div class="bts">${o.conversa || o.telefone ? `<button class="ic" data-fala="${i}" title="Conversar" aria-label="Conversar"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button>` : ''}${o.telefone ? `${salvo(o) ? bt('lapis', 'Editar', `data-salva="${i}"`) : bt('mais', 'Salvar contato', `data-salva="${i}"`)}` : ''}</div></div>`).join('')
     || `<p class="vazio">${A.pronto ? (A.q || A.onde ? 'Nenhum contato encontrado' : 'Nenhum contato') : 'Carregando…'}</p>`) + (A.mais ? '<button class="mais" data-ct="mais">Mostrar mais</button>' : ''));
 }
+// Só o administrador importa, baixa o backup, apaga e vê o histórico de todos. O servidor confere de novo.
+const admin = () => S.eu.papel === 'administrator';
+// Quem está no celular se apaga no celular; aqui sai só o que é do CRM.
+const doCrm = o => o.nome_crm || (o.nome_celular && !o.no_celular);
 function abrirContato(o) {
   const lig = zap()?.provider_connection?.connection === 'open';
-  $('t-tit').textContent = !o ? 'Novo contato' : salvo(o) ? 'Editar contato' : 'Salvar contato';
+  $('t-tit').textContent = o?.volta ? 'Voltar nome' : !o ? 'Novo contato' : salvo(o) ? 'Editar contato' : 'Salvar contato';
   $('t-nome').value = o && !/^[+\d\s()-]+$/.test(o.nome) ? o.nome : ''; $('t-num').value = o?.telefone || ''; $('t-num').disabled = !!o; $('t-erro').textContent = '';
   $('t-cel').checked = lig; $('t-cel').disabled = !lig; $('t-ok').disabled = false;
+  $('t-mais').innerHTML = !o || o.volta ? '' : `${bt('tempo', 'Histórico', 'type="button" data-t="historico"')}${admin() && doCrm(o) ? bt('lixo', 'Apagar do CRM', 'type="button" data-t="apagar"', 'fora') : ''}`;
+  $('t-mais').onclick = e => {
+    const t = e.target.closest('[data-t]')?.dataset.t;
+    if (t === 'historico') historico(o.telefone);
+    if (t === 'apagar') { $('d-ct').close(); confirmar('Apagar contato', `${o.nome} sai do CRM. As conversas ficam.`, 'Apagar', async () => { await api('DELETE', `agenda?telefone=${soNumero(o.telefone)}`); mudouContato(o.contato_id); }); }
+  };
   $('d-ct').querySelector('form').onsubmit = async e => {
     e.preventDefault();
     const telefone = soNumero($('t-num').value); if (telefone.length < 12) { $('t-erro').textContent = 'Informe o número com DDD.'; return; }
@@ -1468,11 +1500,40 @@ function abrirContato(o) {
     try {
       const r = await api('POST', 'agenda', { nome: $('t-nome').value.trim(), telefone, celular: $('t-cel').checked });
       $('d-ct').close(); avisar(r.aviso ? `Salvo no CRM. ${r.aviso}` : r.no_celular && $('t-cel').checked ? 'Contato salvo no CRM e no celular' : 'Contato salvo no CRM');
-      if (S.tela === 'contatos') carregarContatos();
-      const c = S.cs.get(S.sel); if (c && c.contato === r.contato_id) { atualizar(c.id); carregarContato(); } else if (c) carregarContato();
+      mudouContato(r.contato_id);
     } catch (x) { $('t-erro').textContent = x.message; $('t-ok').disabled = false; }
   };
   $('d-ct').showModal(); $('t-nome').focus();
+}
+function mudouContato(id) {
+  if (S.tela === 'contatos') carregarContatos();
+  const c = S.cs.get(S.sel); if (!c) return;
+  if (c.contato === id) atualizar(c.id);
+  carregarContato();
+}
+// Um contato só, ou todos quando não vem o telefone. O nome de antes aparece riscado.
+// Voltar abre a edição com o nome antigo, para também poder gravar no celular.
+const ACOES = { celular: 'Celular', saiu: 'Saiu do celular', apagou: 'Apagado', importou: 'Importação', backup: 'Backup' };
+async function historico(tel) {
+  const H = { r: [], prox: null }, todos = !tel;
+  const linha = (x, i) => {
+    const nome = x.acao === 'importou' || x.acao === 'backup' ? (x.para === '1' ? '1 contato' : `${x.para} contatos`) : x.acao === 'apagou' || x.acao === 'saiu' ? x.de : x.para;
+    const antes = x.de && x.de !== nome ? `<s>${esc(x.de)}</s>` : '', quem = [x.por, `${dia(x.em * 1000)} ${hora(x.em * 1000)}`].filter(Boolean).map(esc).join(', ');
+    return `<div class="li"><div class="abre"><b>${esc(nome)}${ACOES[x.acao] ? `<span class="selo">${ACOES[x.acao]}</span>` : ''}</b><span class="pv">${[antes, todos && x.telefone ? esc(x.telefone) : ''].filter(Boolean).join(' ')}</span><span class="pv">${quem}</span></div>${x.de && x.telefone && x.acao !== 'saiu' ? bt('volta', `Voltar para ${esc(x.de)}`, `type="button" data-volta="${i}"`) : ''}</div>`;
+  };
+  const mostrar = () => { $('h-l').innerHTML = (H.r.map(linha).join('') || '<p class="vazio">Nenhuma alteração</p>') + (H.prox ? '<button type="button" class="mais" data-mais>Mostrar mais</button>' : ''); };
+  const buscar = () => tentar(async () => {
+    const q = [tel && `telefone=${soNumero(tel)}`, H.prox && `antes=${H.prox}`].filter(Boolean).join('&'), r = await api('GET', `agenda/historico?${q}`);
+    H.r.push(...r.payload); H.prox = r.proxima; mostrar(); return true;
+  });
+  if (!await buscar()) return;
+  $('h-l').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if ('mais' in b.dataset) return buscar();
+    const x = H.r[b.dataset.volta]; $('d-hist').close(); if ($('d-ct').open) $('d-ct').close();
+    abrirContato({ telefone: x.telefone, nome: x.de, volta: true });
+  };
+  $('d-hist').showModal();
 }
 async function backupContatos() {
   const r = await tentar(() => api('GET', 'agenda/backup')); if (!r) return;
@@ -1501,11 +1562,18 @@ function painel() {
   <section><h2>Atendentes</h2>${S.ags.map(g => { const r = cs.filter(c => c.aberta && c.ag === g.id).sort(porEspera); return `<div class="at"><div class="w">${av(g.name, g.id)}<b>${esc(g.name)}</b></div><div class="chips">${r.map(c => `<button data-abre="${c.id}" class="${tarde(c) ? 'sem' : st(c)}">${esc(c.nome)}${c.espera ? ` <span>${dur(c.espera)}</span>` : ''}</button>`).join('')}</div></div>`; }).join('')}</section>`);
 }
 const LIG = { open: 'Conectado', connecting: 'Conectando', close: 'Desconectado' };
+// Cópia diária: verde, feita e guardada também fora do servidor. Amarelo, só no servidor.
+// Vermelho, falhou, a de fora falhou ou passou mais de um dia sem nenhuma.
+function copia(c) {
+  const velha = !c.em || Date.now() / 1000 - c.em > 26 * 3600;
+  const [luz, diz] = !c.em ? ['', 'Nenhuma ainda'] : !c.certo ? ['', 'Falhou'] : c.fora === 'falhou' ? ['', 'A cópia externa falhou'] : velha ? ['', 'Atrasada'] : c.fora === 'nao' ? ['meia', 'Só no servidor'] : ['on', ''];
+  return `<span><i class="luz ${luz}"></i>${[diz, c.em && `${dia(c.em * 1000)} ${hora(c.em * 1000)}`].filter(Boolean).join(', ')}</span>`;
+}
 // Alerta de espera: minutos até o tempo do cliente ficar vermelho.
 // Notificações: aviso do sistema quando o CRM não está à frente.
 // Alerta, tema, notificações e som ficam gravados no navegador, então valem só para aquele computador.
 function config() {
-  const adm = S.eu.papel === 'administrator';
+  const adm = admin();
   const op = (nome, campo) => `<label class="op"><b>${nome}</b>${campo}</label>`;
   const linha = (nome, sub, botao) => `<div class="op"><div><b>${nome}</b>${sub}</div>${adm && botao ? `<div class="bts">${botao}</div>` : ''}</div>`;
   const zaps = S.caixas.map(b => {
@@ -1514,6 +1582,7 @@ function config() {
   }).join('') || linha('WhatsApp', '', '<button class="go" data-liga="">Conectar</button>');
   const abertas = [...S.cs.values()].filter(c => c.aberta);
   $('config').innerHTML = `<h1>Configurações</h1><section>${zaps}
+  ${adm && S.copia ? linha('Cópia diária', copia(S.copia)) : ''}
   ${op('Alerta de espera', `<span class="min"><input type="number" id="limite" min="1" max="600" value="${S.limite}"> min</span>`)}
   ${op('Tema', `<select id="tema">${Object.entries({ '': 'Automático', light: 'Claro', dark: 'Escuro' }).map(([k, v]) => `<option value="${k}"${k === guardado('crm_tema', '') ? ' selected' : ''}>${v}</option>`).join('')}</select>`)}
   ${op('Notificações', `<input type="checkbox" id="avisa" ${S.avisa && globalThis.Notification?.permission === 'granted' ? 'checked' : ''}>`)}
@@ -1648,6 +1717,7 @@ async function iniciar() {
   const cta = u.accounts?.find(a => a.id === u.account_id) ?? u.accounts?.[0];
   if (!cta) { mostrarLogin('Este usuário não está ligado a nenhuma conta'); return; }
   usarConta(cta.id);
+  $('contatos').innerHTML = ''; S.copia = null; // os botões dependem de quem entrou
   S.eu = { id: u.id, name: u.display_name || u.name, papel: cta.role, conta: cta.id };
   S.assinatura = nomeDaAssinatura(u.message_signature) || S.eu.name;
   $('entrar').hidden = true; $('rede').hidden = true;
@@ -1684,7 +1754,7 @@ $('entrar').querySelector('form').onsubmit = async e => {
 $('rail').onclick = async e => {
   const t = e.target.closest('[data-tela]')?.dataset.tela; if (!t) return;
   S.tela = t; $('conversas').classList.remove('aberta'); desenhar();
-  if (t === 'config') { config(); await tentar(async () => { await carregarAtendentes(); await carregarCaixas(); await carregarEtiquetas(); await carregarRapidas(); }); if (S.tela === 'config') config(); }
+  if (t === 'config') { config(); await tentar(async () => { await carregarAtendentes(); await carregarCaixas(); await carregarEtiquetas(); await carregarRapidas(); if (admin()) S.copia = await api('GET', 'copia'); }); if (S.tela === 'config') config(); }
   if (t === 'midias') carregarMidias(S.mid.tipo);
   if (t === 'contatos') carregarContatos();
 };
@@ -1815,6 +1885,7 @@ $('contatos').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const A = S.agenda, d = b.dataset;
   if ('onde' in d) { A.onde = d.onde; carregarContatos(); }
   if (d.ct === 'novo') abrirContato();
+  if (d.ct === 'historico') historico();
   if (d.ct === 'mais') carregarContatos(true);
   if (d.ct === 'backup') backupContatos();
   if (d.ct === 'importar') $('vcf').click();
