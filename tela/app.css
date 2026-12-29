@@ -188,19 +188,19 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
 #midias audio{height:40px;width:min(280px,100%)}#midias .li .ir{width:auto;flex:0 1 220px;margin:0}#midias .li>.doc,#midias .li>audio{flex:1}
 .rap{white-space:pre-wrap;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
-/* Filtros da lista: ícone e quantidade. O escolhido abre a borda de baixo e se une à faixa com o nome dele. */
+/* Filtros da lista: ícone e quantidade. O escolhido se une à faixa com o nome dele, num fundo só. */
 .left{container-type:inline-size}
 .filtros{overflow:visible;gap:4px;padding:2px 12px 0;position:relative;z-index:1}
 .filtros button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 2px 5px;height:44px;border-radius:10px 10px 0 0;border-color:transparent;color:var(--mute)}
 .filtros button:focus-visible{outline-offset:-3px}
 /* A quantidade fica no canto superior direito do ícone e cresce para a direita. */
 .filtros i{position:relative;display:block;font-style:normal;flex:none;margin-top:5px}.filtros i>svg:first-child{width:28px;height:28px;stroke-width:1.8}
-.filtros [aria-pressed=true],.filtros [aria-pressed=true]:hover{background:var(--sel);border-color:var(--blue) var(--blue) transparent;color:var(--link);margin-bottom:-1px;height:45px;background-clip:border-box}
+.filtros [aria-pressed=true],.filtros [aria-pressed=true]:hover{background:var(--sel);border-color:var(--sel);color:var(--link);margin-bottom:-1px;height:45px;background-clip:border-box}
 .filtros [aria-pressed=true]{border-bottom:0;position:relative;z-index:1}
 /* Curvas que ligam a aba à faixa. A primeira e a última encostam na ponta, então só têm um lado. */
-.filtros [aria-pressed=true]:not(:first-child)::before,.filtros [aria-pressed=true]:not(:last-child)::after{content:"";position:absolute;bottom:0;width:10px;height:10px;pointer-events:none;background:radial-gradient(circle at var(--c) 0,transparent 8.75px,var(--blue) 9.25px 9.75px,var(--sel) 10.25px)}
+.filtros [aria-pressed=true]:not(:first-child)::before,.filtros [aria-pressed=true]:not(:last-child)::after{content:"";position:absolute;bottom:0;width:10px;height:10px;pointer-events:none;background:radial-gradient(circle at var(--c) 0,transparent 8.75px,var(--sel) 9.25px)}
 .filtros [aria-pressed=true]::before{--c:0;left:-10px}.filtros [aria-pressed=true]::after{--c:100%;right:-10px}
-#qual{flex:none;margin:0 12px 10px;padding:5px 12px;border:1px solid var(--blue);border-radius:10px;background:var(--sel);color:var(--link);font-size:14px;font-weight:600;text-align:center;line-height:1.35}
+#qual{flex:none;margin:0 12px 10px;padding:5px 12px;border:1px solid var(--sel);border-radius:10px;background:var(--sel);color:var(--link);font-size:14px;font-weight:600;text-align:center;line-height:1.35}
 .filtros:has(button:first-child[aria-pressed=true])+#qual{border-top-left-radius:0}.filtros:has(button:last-child[aria-pressed=true])+#qual{border-top-right-radius:0}
 .bola{display:block;flex:none;overflow:visible;stroke:none;font-weight:700}.bola rect{fill:#ffb020}.bola text{fill:#2b1a00;stroke:none;text-rendering:geometricPrecision}
 .bola.nl rect{fill:var(--blue)}.bola.nl text{fill:#fff}.bola.zero rect{fill:var(--line)}.bola.zero text{fill:var(--mute)}
