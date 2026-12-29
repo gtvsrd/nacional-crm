@@ -16,6 +16,7 @@ const usuarios = [['Gustavo', 'administrator'], ['Ana', 'agent'], ['Bruno', 'age
 const ETS = [['novo-cliente', 'Novo cliente', '#64c4ff'], ['novo-pedido', 'Novo pedido', '#ffd429'], ['pagamento-pendente', 'Pagamento pendente', '#ff9dff'], ['pago', 'Pago', '#6d7cce'], ['pedido-finalizado', 'Pedido finalizado', '#55ccb3']].map(([title, description, color], id) => ({ id: id + 1, title, description, color }));
 const DE = [['novo-pedido'], ['novo-cliente'], [], ['novo-pedido'], ['pedido-finalizado'], [], ['novo-pedido', 'pagamento-pendente'], [], ['pagamento-pendente'], ['pago']];
 const contatos = [], conversas = [], ouvintes = new Set();
+let agenda = null; // contatos do celular, montados depois dos clientes
 const rapidas = [['pix', 'Nossa chave Pix é o CNPJ da empresa. Assim que pagar, envie o comprovante por aqui.'], ['horario', 'Atendemos de segunda a sexta, das 8h às 18h, e no sábado até o meio-dia.'], ['entrega', 'Seu pedido sai na próxima rota. Avisamos quando o caminhão estiver a caminho.']].map(([short_code, content], id) => ({ id: id + 1, short_code, content }));
 const caixa = { id: 1, name: 'WhatsApp da empresa', phone_number: '+557455500100', provider_connection: { connection: 'open' } };
 // Desenho de exemplo: não é um QR Code que funcione.
@@ -103,6 +104,22 @@ export async function api(metodo, rota, corpo) {
     if (metodo === 'DELETE') { rapidas.splice(rapidas.findIndex(r => r.id === id), 1); return {}; }
     if (metodo === 'PATCH') return Object.assign(rapidas.find(r => r.id === id), corpo.canned_response);
     const r = { id: seq++, ...corpo.canned_response }; rapidas.push(r); return r;
+  }
+  if (p[0] === 'agenda') {
+    agenda ??= [
+      ...contatos.slice(0, 6).map((c, i) => ({ telefone: c.phone_number, nome: c.name, ...(i === 3 ? { no_celular: false, nome_crm: c.name, crm_por: 'Ana', crm_em: agora() - 4e5 } : { no_celular: i !== 5, nome_celular: i === 1 ? `${c.name} Compras` : c.name, celular_em: agora() - 9e5 }) })),
+      ...['Borracharia Avenida', 'Transportadora Sul', 'Zeca Entregador'].map((nome, i) => ({ telefone: `+55745550880${i}`, nome, no_celular: true, nome_celular: nome, celular_em: agora() - 9e5 })),
+    ];
+    const tel = n => (n || '').replace(/\D/g, '').replace(/^(55\d{2})9(\d{8})$/, '$1$2'), achar = n => agenda.find(x => tel(x.telefone) === tel(n));
+    const junta = c => ({ nome: c.name, telefone: c.phone_number, no_celular: false, ...achar(c.phone_number), contato_id: c.id, nome: c.name, conversa: conversas.find(v => v.contato === c.id)?.id });
+    const grava = (n, nome, extra) => { let a = achar(n); if (!a) agenda.push(a = { telefone: `+${tel(n)}`, no_celular: false }); Object.assign(a, { nome, nome_crm: nome, crm_por: eu.name, crm_em: agora() }, extra); const c = contatos.find(x => tel(x.phone_number) === tel(n)); if (c) { c.name = nome; conversas.filter(v => v.contato === c.id).forEach(mudou); } return { ...a, contato_id: c?.id }; };
+    if (p[1] === 'origem') return copia(junta(contatos[q.get('contato') - 1]));
+    if (p[1] === 'importar') { const n = corpo.contatos.filter(c => !achar(c.telefone)); n.forEach(c => grava(c.telefone, c.nome)); return { novos: n.length }; }
+    const todos = [...contatos.map(junta), ...agenda.filter(a => !contatos.some(c => tel(c.phone_number) === tel(a.telefone)))];
+    if (p[1] === 'backup') return { payload: copia(todos.filter(a => a.nome_crm || a.nome_celular)) };
+    if (metodo === 'POST') return copia(grava(corpo.telefone, corpo.nome, corpo.celular && { nome_celular: corpo.nome, no_celular: true, celular_em: agora() }));
+    const t = q.get('q').toLowerCase(), r = todos.filter(a => a.nome.toLowerCase().includes(t) || (tel(t).length > 2 && tel(a.telefone).includes(tel(t)))), g = { celular: a => a.no_celular, crm: a => !a.no_celular && !!(a.nome_crm || a.nome_celular), nao: a => !a.no_celular && !a.nome_crm && !a.nome_celular };
+    return copia({ payload: r.filter(g[q.get('onde')] || (() => true)).sort((a, b) => a.nome.localeCompare(b.nome)), totais: { todos: r.length, ...Object.fromEntries(Object.entries(g).map(([k, f]) => [k, r.filter(f).length])) }, mais: false });
   }
   if (p[0] === 'midias') {
     const tipos = { fotos: ['image', 'video'], documentos: ['file'], audios: ['audio'] }[q.get('tipo')];

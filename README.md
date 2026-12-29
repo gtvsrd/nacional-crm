@@ -4,7 +4,7 @@
 
 CRM de WhatsApp para uso interno da Nacional Motos. Substitui a extensão waTidy e mostra quem está atendendo cada cliente, quem ainda não foi atendido e há quanto tempo cada um espera.
 
-**Situação em 29/12/2026:** versão 1.1.1 testada em ambiente de teste. Falta testar a conexão com o WhatsApp no servidor da empresa.
+**Situação em 29/12/2026:** versão 1.2.0 testada em ambiente de teste. Falta testar a conexão com o WhatsApp no servidor da empresa.
 
 ## O que o sistema faz
 
@@ -45,7 +45,7 @@ README.md
 docs/         documentação do projeto
 tela/         tela do CRM, ligada ao servidor
 servidor/     usuários, primeiro acesso e regras da empresa
-conector/     leitura das etiquetas do WhatsApp
+conector/     etiquetas do WhatsApp e gravação de contatos no celular
 instalacao/   arquivos para instalar, fazer backup e restaurar
 previa/       tela real com servidor simulado, para testar no navegador
 prototipo/    tela navegável com dados fictícios

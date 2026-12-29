@@ -8,6 +8,16 @@ module NacionalCrm
   # O servidor exige um e-mail em cada usuário. O nome de usuário vira um endereço interno, que não existe fora daqui.
   DOMINIO = '@nacional.local'.freeze
   UsuarioInvalido = Class.new(StandardError)
+
+  module Agenda
+    def perform
+      return super unless event.type == 'contact.updated' && event.known?
+      return :ignored if converted? || repointed? || !allowed_while_disowned?('Agenda')
+
+      Nacional::Contato.receber(channel.account, event.payload.contacts)
+      :handled
+    end
+  end
   ESQUEMA = 'whatsapp_connector'.freeze
   INTERVALO = 4
   # Cores das etiquetas do WhatsApp Business, na ordem em que ele as numera.
@@ -21,6 +31,13 @@ module NacionalCrm
     return nome + DOMINIO if nome.match?(/\A[a-z0-9][a-z0-9._-]{1,29}\z/)
 
     raise UsuarioInvalido, 'O usuário precisa ter de 2 a 30 letras ou números, sem espaços nem acentos.'
+  end
+
+  def nomear(pessoa)
+    r = Nacional::Contato.achar(pessoa.account, telefone: pessoa.phone_number, lid: pessoa.identifier.to_s[/\A(\d+)@lid\z/, 1])
+    pessoa.update!(name: r.nome) if r&.nome.present? && pessoa.name != r.nome
+  rescue ActiveRecord::ActiveRecordError => e
+    Rails.logger.warn("[NACIONAL CRM] nome da agenda não aplicado: #{e.class}")
   end
 
   def usuario(pessoa) = pessoa.email.delete_suffix(DOMINIO)
@@ -168,6 +185,15 @@ Devise.setup do |config|
 end
 
 Rails.application.config.to_prepare do
+  # A base descarta a agenda do celular; aqui ela é guardada.
+  Whatsapp::Session::Inbound::Dispatcher.prepend(NacionalCrm::Agenda)
+  # Quem chega depois da agenda já entra com o nome salvo.
+  Contact.after_save_commit { NacionalCrm.nomear(self) if saved_change_to_phone_number? || saved_change_to_identifier? }
+  NacionalCrm.const_set(:SalvarContato, Class.new(Data.define(:party, :name)) do
+    include Whatsapp::Session::Model::Serializable
+    wire_type 'contact.save'
+    coerce party: Whatsapp::Session::Model::Address
+  end) unless NacionalCrm.const_defined?(:SalvarContato, false)
   User.class_eval { def validate_unknown(_) = nil } # aceita espaço e acento na senha
   Account.validate(on: :create) { errors.add(:base, 'O Nacional CRM atende uma empresa só.') if Account.exists? }
 end
@@ -176,6 +202,11 @@ Rails.application.routes.prepend do
   get 'nacional/inicio', to: 'nacional/inicio#show'
   post 'nacional/inicio', to: 'nacional/inicio#create'
   scope 'api/v1/accounts/:account_id', defaults: { format: 'json' } do
+    get 'agenda', to: 'nacional/contatos#index'
+    get 'agenda/origem', to: 'nacional/contatos#origem'
+    get 'agenda/backup', to: 'nacional/contatos#backup'
+    post 'agenda', to: 'nacional/contatos#create'
+    post 'agenda/importar', to: 'nacional/contatos#importar'
     get 'midias', to: 'nacional/midias#index'
     post 'atendentes', to: 'nacional/atendentes#create'
     put 'atendentes/:id', to: 'nacional/atendentes#update'

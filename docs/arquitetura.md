@@ -47,6 +47,15 @@ O conector original ignora as etiquetas. A pasta [`conector/`](../conector/) acr
 
 Ao trocar a versão do Chatwoot, atualize também `CONECTOR_VERSAO` no `.env`.
 
+## Contatos
+
+O conector recebe a agenda do celular pareado, mas a base a descarta. O servidor guarda uma cópia na tabela `nacional_contatos`, que entra no backup diário:
+
+- **Nome:** vale o último salvo, no celular ou no CRM. Ele aparece na conversa no lugar do nome do perfil.
+- **Contato apagado do celular:** continua na tabela, marcado como fora dele.
+- **Salvar no celular:** o CRM envia o comando `contact.save`, que acrescentamos ao conector. Só funciona com números que têm WhatsApp.
+- **Limite:** o WhatsApp não informa os contatos sem WhatsApp. Para esses, exporte a agenda do celular em `.vcf` e use **Importar**.
+
 ## Servidor
 
 - **Máquina:** computador dedicado, com 4 núcleos, 8 GB de RAM e SSD. O mínimo indicado pelo Chatwoot é 4 GB.

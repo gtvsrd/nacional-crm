@@ -17,6 +17,7 @@ A tela em [`tela/`](../tela/) é a definitiva, com o visual aprovado no [protót
 - Respostas rápidas da equipe, chamadas com `/` na conversa e cadastradas nas Configurações.
 - Aviso na tela do computador quando chega mensagem de cliente seu ou sem atendimento.
 - Dados do contato, observações da equipe e mídias da conversa.
+- Contatos: lista única com os do celular e os salvos pela equipe, onde cada um está gravado, cadastro no CRM e no celular, importação e backup em `.vcf`.
 - Mídias de todas as conversas: fotos e vídeos, documentos e áudios.
 - Painel de quem atende quem.
 - Etiquetas do WhatsApp na lista, na conversa e no contato, com filtro. São marcadas no celular.
@@ -39,6 +40,7 @@ A tela em [`tela/`](../tela/) é a definitiva, com o visual aprovado no [protót
 | `app.js` | Funcionamento da tela |
 | `api.js` | Sessão, chamadas ao servidor e tempo real |
 | `texto.js` | Formatação do WhatsApp |
+| `vcf.js` | Leitura e gravação de arquivos de contatos |
 | `emoji.js` | Painel de emojis |
 | `cortar.js` | Corte da foto antes de enviar |
 | `ogg.js` | Prepara o áudio gravado como mensagem de voz |

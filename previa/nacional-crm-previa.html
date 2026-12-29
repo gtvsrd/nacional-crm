@@ -210,6 +210,13 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
 .filtros .zero{background:var(--line);color:var(--mute)}
 @container(max-width:290px){.filtros button{gap:2px}.filtros svg{width:16px;height:16px}.filtros span{min-width:17px;padding:0 3px;font-size:11.5px;height:18px;line-height:18px}.filtros{gap:1px}}
 
+/* Contatos */
+#contatos .topo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}#contatos .topo h1{margin:0}#contatos .topo .bts{display:flex;gap:6px;flex-wrap:wrap}
+#contatos .busca{margin:14px 0 10px}#contatos .onde{display:block;font-size:14px;color:var(--mute)}
+.selo{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:0 8px;font-size:12.5px;font-weight:600;line-height:20px;color:var(--mute);margin-left:6px;vertical-align:1px}.selo.cel{border-color:var(--blue);color:var(--link)}
+#contatos .bts .ic{border:1px solid var(--line);height:40px;padding:8px 10px}
+.salvo-em div{margin-bottom:4px}.salvo-em button{margin-top:4px;min-height:36px;font-size:14px}
+
 .rod{font-size:13px;color:var(--mute);text-align:center;padding:4px 12px;border-top:1px solid var(--line);flex:none}.rod button,.rod select{min-height:28px;font-size:13px;padding:0 10px;margin:2px 3px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}</style>
 </head><body>
 <section id="entrar" hidden><form>
@@ -223,12 +230,13 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
   <p id="e-erro" role="alert"></p>
   <div class="fim"><button class="go" id="e-ok">Entrar</button></div>
 </form>
-<footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.1.6 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
+<footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.2.0 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
   <a href="https://github.com/gtvsrd" target="_blank" rel="noopener" title="Abrir o perfil no GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>github.com/gtvsrd</a></footer>
 </section>
 
 <nav class="rail" id="rail" aria-label="Menu">
   <button data-tela="conversas" title="Conversas" aria-label="Conversas"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg></button>
+  <button data-tela="contatos" title="Contatos" aria-label="Contatos"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="15" height="18" rx="2"/><circle cx="12.500" cy="10" r="2.500"/><path d="M8.500 17c.4-2 2-3 4-3s3.600 1 4 3M2.500 8H5M2.500 12H5M2.500 16H5"/></svg></button>
   <button data-tela="midias" title="Mídias" aria-label="Mídias"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.500" cy="10" r="1.500"/><path d="m4 17 5-4 3 2 4-4 5 5"/></svg></button>
   <button data-tela="painel" title="Painel" aria-label="Painel"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></svg></button>
   <i></i>
@@ -267,10 +275,11 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
     </section>
     <section id="contato" aria-label="Dados do contato" hidden></section>
   </main>
+  <main id="contatos" class="pag" hidden></main>
   <main id="midias" class="pag" hidden></main>
   <main id="painel" class="pag" hidden></main>
   <main id="config" class="pag" hidden></main>
-  <footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.1.6 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
+  <footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.2.0 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
   <a href="https://github.com/gtvsrd" target="_blank" rel="noopener" title="Abrir o perfil no GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>github.com/gtvsrd</a></footer>
 <div class="rod">Prévia com dados fictícios. Nada é enviado. <label>Usar como <select id="pv-quem"></select></label><button id="pv-msg">Simular mensagem</button><button id="pv-colega">Colega assume</button><button id="pv-et">Etiquetar no celular</button><button id="pv-queda">Derrubar servidor</button></div>
 </div>
@@ -316,6 +325,13 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
   <p class="sem" id="n-erro" role="alert"></p>
   <div class="fim"><button class="go" id="n-ok">Abrir conversa</button></div></form></dialog>
 
+<dialog id="d-ct"><form><header><h2 id="t-tit"></h2><button type="button" class="ic" data-fecha aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <label for="t-nome">Nome</label><input id="t-nome" maxlength="80" required autocomplete="off" data-bwignore>
+  <label for="t-num">Número, com DDD</label><input id="t-num" type="tel" inputmode="tel" required autocomplete="off" placeholder="74 99999-9999" data-bwignore>
+  <label class="marca"><input type="checkbox" id="t-cel"> Salvar também no celular da empresa</label>
+  <p class="sem" id="t-erro" role="alert"></p>
+  <div class="fim"><button class="go" id="t-ok">Salvar</button></div></form></dialog>
+
 <dialog id="d-rap"><form><header><h2 id="r-tit"></h2><button type="button" class="ic" data-fecha aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
   <label for="r-cod">Atalho</label><input id="r-cod" maxlength="30" required autocomplete="off" placeholder="pix">
   <label for="r-txt">Mensagem</label><textarea id="r-txt" rows="5" required></textarea>
@@ -336,6 +352,7 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
   <div class="esc"><textarea id="i-leg" rows="1" placeholder="Legenda" aria-label="Legenda"></textarea><button class="ic go" id="i-env" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M12 20V5M5.5 11.5 12 5l6.500 6.500"/></svg></button></div></form></dialog>
 <div id="menu" popover></div>
 <div id="emojis" popover aria-label="Emojis"></div>
+<input type="file" id="vcf" accept=".vcf,text/vcard,text/x-vcard" hidden>
 <div id="aviso" role="status" hidden></div>
 <script>
 const mod_texto = (() => {
@@ -585,6 +602,57 @@ document.getElementById('emojis').onclick = ev => {
 
 return { escolher, posicionar };
 })();
+const mod_vcf = (() => {
+// Lê e grava contatos no formato .vcf, o que os celulares usam para exportar a agenda.
+const escapar = s => s.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
+const gravarVcf = lista => lista.map(c => `BEGIN:VCARD\r\nVERSION:3.0\r\nN:;${escapar(c.nome)};;;\r\nFN:${escapar(c.nome)}\r\nTEL;TYPE=CELL:+${c.telefone.replace(/\D/g, '')}\r\nEND:VCARD\r\n`).join('');
+
+// Android antigo grava os acentos como =C3=A3 e quebra a linha com um = no fim.
+const acentos = (v, cs) => {
+  const b = []; for (let i = 0; i < v.length; i++) { const h = v[i] === '=' && /^[0-9A-F]{2}$/i.test(v.slice(i + 1, i + 3)); if (h) { b.push(parseInt(v.slice(i + 1, i + 3), 16)); i += 2; } else b.push(...new TextEncoder().encode(v[i])); }
+  try { return new TextDecoder(cs || 'utf-8').decode(new Uint8Array(b)); } catch { return new TextDecoder().decode(new Uint8Array(b)); }
+};
+const limpar = v => v.replace(/\\n/gi, ' ').replace(/\\([,;\\:])/g, '$1').trim();
+
+// Devolve o número com 55, ou nada quando falta o DDD.
+function numero(t) {
+  const mais = t.trim().startsWith('+'); let n = t.replace(/\D/g, '');
+  if (mais) return n.length >= 11 && n.length <= 15 ? n : null;
+  if (n.startsWith('00')) n = n.slice(2);
+  if (n[0] === '0') { n = n.slice(1); if (n.length === 12 || n.length === 13) n = n.slice(2); } // 0 + operadora + DDD
+  if (n.length === 10 || n.length === 11) return `55${n}`;
+  return /^55\d{10,11}$/.test(n) ? n : null;
+}
+function lerVcf(texto) {
+  const linhas = []; let qp = false;
+  for (const l of texto.split(/\r?\n/)) {
+    if (qp) linhas[linhas.length - 1] = linhas.at(-1).slice(0, -1) + l;
+    else if (/^[ \t]/.test(l) && linhas.length) linhas[linhas.length - 1] += l.slice(1);
+    else linhas.push(l);
+    qp = /ENCODING=QUOTED-PRINTABLE/i.test(linhas.at(-1)) && l.endsWith('=');
+  }
+  const contatos = new Map(); let sem = 0, c = null;
+  for (const l of linhas) {
+    if (/^BEGIN:VCARD/i.test(l)) c = { fn: '', n: '', org: '', tel: [] };
+    else if (/^END:VCARD/i.test(l) && c) {
+      const nome = c.fn || c.n || c.org;
+      for (const t of c.tel) { const n = numero(t); if (n && nome) contatos.set(n, { nome, telefone: n }); else if (!n) sem++; }
+      c = null;
+    } else if (c) {
+      const i = l.indexOf(':'); if (i < 0) continue;
+      const [chave, ...ps] = l.slice(0, i).split(';'), tipo = chave.split('.').pop().toUpperCase(); let v = l.slice(i + 1);
+      if (ps.some(p => /QUOTED-PRINTABLE/i.test(p))) v = acentos(v, ps.find(p => /^CHARSET=/i.test(p))?.split('=')[1]);
+      if (tipo === 'FN') c.fn ||= limpar(v);
+      else if (tipo === 'N') { const [s, p, m] = v.split(/(?<!\\);/).map(limpar); c.n ||= [p, m, s].filter(Boolean).join(' '); }
+      else if (tipo === 'ORG') c.org ||= limpar(v.split(';')[0]);
+      else if (tipo === 'TEL') c.tel.push(v.replace(/^tel:/i, ''));
+    }
+  }
+  return { contatos: [...contatos.values()], sem };
+}
+
+return { gravarVcf, numero, lerVcf };
+})();
 const mod_api = (() => {
 // Servidor de mentira da prévia: responde como o servidor real, só na memória da página.
 // Tem as mesmas funções de tela/api.js, para a prévia usar o código real da tela.
@@ -604,6 +672,7 @@ const usuarios = [['Gustavo', 'administrator'], ['Ana', 'agent'], ['Bruno', 'age
 const ETS = [['novo-cliente', 'Novo cliente', '#64c4ff'], ['novo-pedido', 'Novo pedido', '#ffd429'], ['pagamento-pendente', 'Pagamento pendente', '#ff9dff'], ['pago', 'Pago', '#6d7cce'], ['pedido-finalizado', 'Pedido finalizado', '#55ccb3']].map(([title, description, color], id) => ({ id: id + 1, title, description, color }));
 const DE = [['novo-pedido'], ['novo-cliente'], [], ['novo-pedido'], ['pedido-finalizado'], [], ['novo-pedido', 'pagamento-pendente'], [], ['pagamento-pendente'], ['pago']];
 const contatos = [], conversas = [], ouvintes = new Set();
+let agenda = null; // contatos do celular, montados depois dos clientes
 const rapidas = [['pix', 'Nossa chave Pix é o CNPJ da empresa. Assim que pagar, envie o comprovante por aqui.'], ['horario', 'Atendemos de segunda a sexta, das 8h às 18h, e no sábado até o meio-dia.'], ['entrega', 'Seu pedido sai na próxima rota. Avisamos quando o caminhão estiver a caminho.']].map(([short_code, content], id) => ({ id: id + 1, short_code, content }));
 const caixa = { id: 1, name: 'WhatsApp da empresa', phone_number: '+557455500100', provider_connection: { connection: 'open' } };
 // Desenho de exemplo: não é um QR Code que funcione.
@@ -691,6 +760,22 @@ async function api(metodo, rota, corpo) {
     if (metodo === 'DELETE') { rapidas.splice(rapidas.findIndex(r => r.id === id), 1); return {}; }
     if (metodo === 'PATCH') return Object.assign(rapidas.find(r => r.id === id), corpo.canned_response);
     const r = { id: seq++, ...corpo.canned_response }; rapidas.push(r); return r;
+  }
+  if (p[0] === 'agenda') {
+    agenda ??= [
+      ...contatos.slice(0, 6).map((c, i) => ({ telefone: c.phone_number, nome: c.name, ...(i === 3 ? { no_celular: false, nome_crm: c.name, crm_por: 'Ana', crm_em: agora() - 4e5 } : { no_celular: i !== 5, nome_celular: i === 1 ? `${c.name} Compras` : c.name, celular_em: agora() - 9e5 }) })),
+      ...['Borracharia Avenida', 'Transportadora Sul', 'Zeca Entregador'].map((nome, i) => ({ telefone: `+55745550880${i}`, nome, no_celular: true, nome_celular: nome, celular_em: agora() - 9e5 })),
+    ];
+    const tel = n => (n || '').replace(/\D/g, '').replace(/^(55\d{2})9(\d{8})$/, '$1$2'), achar = n => agenda.find(x => tel(x.telefone) === tel(n));
+    const junta = c => ({ nome: c.name, telefone: c.phone_number, no_celular: false, ...achar(c.phone_number), contato_id: c.id, nome: c.name, conversa: conversas.find(v => v.contato === c.id)?.id });
+    const grava = (n, nome, extra) => { let a = achar(n); if (!a) agenda.push(a = { telefone: `+${tel(n)}`, no_celular: false }); Object.assign(a, { nome, nome_crm: nome, crm_por: eu.name, crm_em: agora() }, extra); const c = contatos.find(x => tel(x.phone_number) === tel(n)); if (c) { c.name = nome; conversas.filter(v => v.contato === c.id).forEach(mudou); } return { ...a, contato_id: c?.id }; };
+    if (p[1] === 'origem') return copia(junta(contatos[q.get('contato') - 1]));
+    if (p[1] === 'importar') { const n = corpo.contatos.filter(c => !achar(c.telefone)); n.forEach(c => grava(c.telefone, c.nome)); return { novos: n.length }; }
+    const todos = [...contatos.map(junta), ...agenda.filter(a => !contatos.some(c => tel(c.phone_number) === tel(a.telefone)))];
+    if (p[1] === 'backup') return { payload: copia(todos.filter(a => a.nome_crm || a.nome_celular)) };
+    if (metodo === 'POST') return copia(grava(corpo.telefone, corpo.nome, corpo.celular && { nome_celular: corpo.nome, no_celular: true, celular_em: agora() }));
+    const t = q.get('q').toLowerCase(), r = todos.filter(a => a.nome.toLowerCase().includes(t) || (tel(t).length > 2 && tel(a.telefone).includes(tel(t)))), g = { celular: a => a.no_celular, crm: a => !a.no_celular && !!(a.nome_crm || a.nome_celular), nao: a => !a.no_celular && !a.nome_crm && !a.nome_celular };
+    return copia({ payload: r.filter(g[q.get('onde')] || (() => true)).sort((a, b) => a.nome.localeCompare(b.nome)), totais: { todos: r.length, ...Object.fromEntries(Object.entries(g).map(([k, f]) => [k, r.filter(f).length])) }, mais: false });
   }
   if (p[0] === 'midias') {
     const tipos = { fotos: ['image', 'video'], documentos: ['file'], audios: ['audio'] }[q.get('tipo')];
@@ -797,15 +882,16 @@ const { esc, proteger, assinar, nomeDaAssinatura, resumo, resumoFiel, formatar }
 const { paraOgg } = mod_ogg;
 const { recortar } = mod_cortar;
 const { escolher, posicionar } = mod_emoji;
+const { gravarVcf, lerVcf } = mod_vcf;
 
 const $ = i => document.getElementById(i);
 const guardado = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) ?? v; } catch { return v; } };
 const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sem armazenamento, vale só até fechar */ } };
-const TELAS = ['conversas', 'midias', 'painel', 'config'];
+const TELAS = ['conversas', 'contatos', 'midias', 'painel', 'config'];
 const S = {
   eu: null, ags: [], caixas: [], cs: new Map(), sel: null, msgs: [], antigas: false, contato: null, anexos: [],
   tela: 'conversas', filtro: 'abertas', lim: 60, nota: false, rascunhos: {}, info: innerWidth > 1180,
-  ets: [], et: '', limite: guardado('crm_limite', 30), som: guardado('crm_som', true), avisa: guardado('crm_avisa', false), resp: null, edit: null, citadas: new Map(), rap: [], mid: { tipo: 'fotos', itens: [], prox: null, pronto: false }, pagFim: 0, fimAcabou: false, achados: null, pronto: false,
+  ets: [], et: '', limite: guardado('crm_limite', 30), som: guardado('crm_som', true), avisa: guardado('crm_avisa', false), agenda: { onde: '', q: '', itens: [], pagina: 1, pronto: false }, origem: null, resp: null, edit: null, citadas: new Map(), rap: [], mid: { tipo: 'fotos', itens: [], prox: null, pronto: false }, pagFim: 0, fimAcabou: false, achados: null, pronto: false,
 };
 let desligar = () => {};
 
@@ -1034,7 +1120,7 @@ async function carregarMsgs(antes) {
 async function abrir(id) {
   // Busca antes de selecionar: a tela larga a seleção de uma conversa que ainda não conhece.
   if (!S.cs.has(id)) await buscarConversa(id);
-  if (S.sel !== id) { parar(false); if (S.sel) S.rascunhos[S.sel] = $('texto').value; S.msgs = []; S.antigas = false; S.contato = null; S.anexos = []; S.nota = false; S.citadas.clear(); if (S.edit) S.rascunhos[S.sel] = S.edit.antes; S.resp = S.edit = null; citar(); $('texto').value = S.rascunhos[id] || ''; if (innerWidth <= 1180) S.info = false; }
+  if (S.sel !== id) { parar(false); if (S.sel) S.rascunhos[S.sel] = $('texto').value; S.msgs = []; S.antigas = false; S.contato = S.origem = null; S.anexos = []; S.nota = false; S.citadas.clear(); if (S.edit) S.rascunhos[S.sel] = S.edit.antes; S.resp = S.edit = null; citar(); $('texto').value = S.rascunhos[id] || ''; if (innerWidth <= 1180) S.info = false; }
   S.sel = id; S.tela = 'conversas'; $('conversas').classList.add('aberta');
   marcarLida(id); desenhar(); fio(true); modo(); altura();
   await carregarMsgs();
@@ -1198,8 +1284,8 @@ async function novaConversa(e) {
       const certo = String(r?.jid || '').split('@')[0].split(':')[0]; if (/^\d{10,15}$/.test(certo) && /@s\.whatsapp\.net/.test(r.jid)) tel = `+${certo}`;
     }
     const achar = async t => (await api('GET', `contacts/search?q=${encodeURIComponent(t)}`)).payload.find(c => igual(c.phone_number));
-    const p = await achar(semNono(n).slice(-8)) || (await api('POST', 'contacts', { name: nome || tel, phone_number: tel })).payload.contact;
-    if (nome && nome !== p.name) await api('PUT', `contacts/${p.id}`, { name: nome });
+    const p = await achar(semNono(n).slice(-8)) || (await api('POST', 'contacts', { name: tel, phone_number: tel })).payload.contact;
+    if (nome && nome !== p.name) await api('POST', 'agenda', { nome, telefone: p.phone_number.replace(/\D/g, ''), celular: false });
     const c = await api('POST', 'conversations', { inbox_id: cx.id, contact_id: p.id, status: 'open', assignee_id: S.eu.id });
     $('d-nova').close(); await abrir(c.id); $('texto').focus();
   } catch (x) { erro(x.message); } finally { $('n-ok').disabled = false; }
@@ -1262,9 +1348,9 @@ function parar(manda) {
 /* ---------- contato ---------- */
 async function carregarContato() {
   const c = S.cs.get(S.sel); if (!c) return;
-  const id = S.sel, [p, a] = await Promise.all([tentar(() => api('GET', `contacts/${c.contato}`)), tentar(() => api('GET', `conversations/${id}/attachments`))]);
+  const id = S.sel, [p, a, o] = await Promise.all([tentar(() => api('GET', `contacts/${c.contato}`)), tentar(() => api('GET', `conversations/${id}/attachments`)), api('GET', `agenda/origem?contato=${c.contato}`).catch(() => null)]);
   if (S.sel !== id) return;
-  S.contato = p?.payload ?? null; S.anexos = a?.payload ?? []; contato();
+  S.contato = p?.payload ?? null; S.anexos = a?.payload ?? []; S.origem = o; contato();
 }
 function contato() {
   const c = S.cs.get(S.sel), ver = S.info && !!c;
@@ -1272,10 +1358,77 @@ function contato() {
   if (!ver || document.activeElement?.id === 'obs') return;
   const fotos = S.anexos.filter(a => a.file_type === 'image'), outros = S.anexos.filter(a => a.file_type !== 'image');
   pintar($('contato'), `<header><h2>Contato</h2><button class="ic" data-a="info" aria-label="Fechar">${X}</button></header>${av(c.nome, c.contato ?? 0, c.foto)}<div class="c"><b>${esc(c.nome)}</b><br>${esc(c.tel)}</div>
+  <h3>Onde está salvo</h3><div class="salvo-em">${S.origem ? `${origem(S.origem).map(t => `<div>${esc(t)}</div>`).join('')}${S.origem.telefone ? `<button data-a="salvar-contato">${salvo(S.origem) ? 'Editar contato' : 'Salvar contato'}</button>` : ''}` : '<span class="pv">Carregando…</span>'}</div>
   <h3>Responsável</h3><div>${c.ag === null ? 'Sem responsável' : esc(agente(c.ag))}</div>
   <h3>Etiquetas do WhatsApp</h3>${etiquetas(c) || '<span class="pv">Nenhuma etiqueta.</span>'}
   <h3>Observações da equipe</h3><textarea id="obs" aria-label="Observações da equipe" placeholder="Visível só para a equipe" ${S.contato ? '' : 'disabled'}>${esc(S.contato?.custom_attributes?.observacoes)}</textarea>
   <h3>Mídias e documentos</h3>${fotos.length ? `<div class="galeria">${fotos.map(a => `<a href="${esc(a.data_url)}" target="_blank" rel="noopener"><img src="${esc(a.thumb_url || a.data_url)}" alt="Foto" loading="lazy"></a>`).join('')}</div>` : ''}${outros.map(anexo).join('')}${S.anexos.length ? '' : '<span class="pv">Nenhuma mídia nesta conversa.</span>'}`);
+}
+
+/* ---------- contatos ---------- */
+const GRUPO = { '': ['Todos', 'todos'], celular: ['No celular', 'celular'], crm: ['Só no CRM', 'crm'], nao: ['Não salvos', 'nao'] };
+const quando = t => new Date(t * 1000).toLocaleDateString('pt-BR');
+// Onde o contato está gravado, em frases curtas.
+function origem(o) {
+  const r = [];
+  if (o.no_celular) r.push(`Celular da empresa${o.nome_celular && o.nome_celular !== o.nome ? `, como ${o.nome_celular}` : ''}`);
+  if (o.nome_crm) r.push(`CRM${o.nome_crm !== o.nome ? `, como ${o.nome_crm}` : ''}, por ${o.crm_por} em ${quando(o.crm_em)}`);
+  if (!o.no_celular && o.nome_celular) r.push(`Saiu do celular em ${quando(o.celular_em)}. O nome${o.nome_celular !== o.nome ? ` ${o.nome_celular}` : ''} ficou guardado aqui`);
+  return r.length ? r : ['Não está salvo. O nome é o do perfil do WhatsApp'];
+}
+const salvo = o => o.no_celular || o.nome_crm || o.nome_celular;
+let buscaCt = 0;
+async function carregarContatos(mais) {
+  const A = S.agenda, vez = ++buscaCt; A.pagina = mais ? A.pagina + 1 : 1;
+  const r = await tentar(() => api('GET', `agenda?pagina=${A.pagina}&onde=${A.onde}&q=${encodeURIComponent(A.q)}`));
+  if (!r || vez !== buscaCt) return;
+  A.itens = mais ? A.itens.concat(r.payload) : r.payload; A.totais = r.totais; A.mais = r.mais; A.pronto = true;
+  if (S.tela === 'contatos') contatos();
+}
+function contatos() {
+  const A = S.agenda;
+  if (!$('q-ct')) {
+    $('contatos').innerHTML = `<div class="topo"><h1>Contatos</h1><div class="bts"><button data-ct="importar">Importar</button><button data-ct="backup">Baixar backup</button><button class="go" data-ct="novo">Novo contato</button></div></div>
+    <label class="busca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg><input id="q-ct" type="search" placeholder="Buscar nome ou telefone" aria-label="Buscar contatos"></label><div class="barra" id="ct-g"></div><div id="ct-l"></div>`;
+    $('q-ct').value = A.q; $('q-ct').oninput = () => { A.q = $('q-ct').value.trim(); clearTimeout(A.t); A.t = setTimeout(carregarContatos, 250); };
+  }
+  pintar($('ct-g'), Object.entries(GRUPO).map(([k, [r, t]]) => `<button data-onde="${k}" aria-pressed="${A.onde === k}">${r}${A.totais ? ` ${A.totais[t]}` : ''}</button>`).join(''));
+  pintar($('ct-l'), (A.itens.map((o, i) => `<div class="li pes">${av(o.nome, o.contato_id ?? i)}<div class="abre"><b>${esc(o.nome)}${o.no_celular ? '<span class="selo cel">Celular</span>' : ''}${o.nome_crm ? '<span class="selo">CRM</span>' : ''}</b>${esc(o.telefone || 'Número oculto pelo WhatsApp')}<span class="onde">${origem(o).map(esc).join('. ')}</span></div><div class="bts">${o.conversa || o.telefone ? `<button class="ic" data-fala="${i}" title="Conversar" aria-label="Conversar"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button>` : ''}${o.telefone ? `<button data-salva="${i}">${salvo(o) ? 'Editar' : 'Salvar'}</button>` : ''}</div></div>`).join('')
+    || `<p class="vazio">${A.pronto ? (A.q || A.onde ? 'Nenhum contato encontrado.' : 'Os contatos do celular aparecem aqui depois de conectar o WhatsApp.') : 'Carregando…'}</p>`) + (A.mais ? '<button class="mais" data-ct="mais">Mostrar mais</button>' : ''));
+}
+function abrirContato(o) {
+  const lig = zap()?.provider_connection?.connection === 'open';
+  $('t-tit').textContent = !o ? 'Novo contato' : salvo(o) ? 'Editar contato' : 'Salvar contato';
+  $('t-nome').value = o && !/^[+\d\s()-]+$/.test(o.nome) ? o.nome : ''; $('t-num').value = o?.telefone || ''; $('t-num').disabled = !!o; $('t-erro').textContent = '';
+  $('t-cel').checked = lig; $('t-cel').disabled = !lig; $('t-ok').disabled = false;
+  $('d-ct').querySelector('form').onsubmit = async e => {
+    e.preventDefault();
+    const telefone = soNumero($('t-num').value); if (telefone.length < 12) { $('t-erro').textContent = 'Informe o número com DDD.'; return; }
+    $('t-ok').disabled = true;
+    try {
+      const r = await api('POST', 'agenda', { nome: $('t-nome').value.trim(), telefone, celular: $('t-cel').checked });
+      $('d-ct').close(); avisar(r.aviso ? `Salvo no CRM. ${r.aviso}` : r.no_celular && $('t-cel').checked ? 'Contato salvo no CRM e no celular' : 'Contato salvo no CRM');
+      if (S.tela === 'contatos') carregarContatos();
+      const c = S.cs.get(S.sel); if (c && c.contato === r.contato_id) { atualizar(c.id); carregarContato(); } else if (c) carregarContato();
+    } catch (x) { $('t-erro').textContent = x.message; $('t-ok').disabled = false; }
+  };
+  $('d-ct').showModal(); $('t-nome').focus();
+}
+async function backupContatos() {
+  const r = await tentar(() => api('GET', 'agenda/backup')); if (!r) return;
+  if (!r.payload.length) return avisar('Ainda não há contatos salvos');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([gravarVcf(r.payload)], { type: 'text/vcard' }));
+  a.download = `contatos-nacional-${new Date().toLocaleDateString('sv')}.vcf`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  avisar(`Backup com ${r.payload.length} contatos`);
+}
+async function importarContatos(f) {
+  if (!f) return;
+  const { contatos: lista, sem } = lerVcf(await f.text());
+  if (!lista.length) return avisar(sem ? 'Os números do arquivo não têm DDD' : 'O arquivo não tem contatos');
+  confirmar('Importar contatos', `${lista.length === 1 ? '1 número' : `${lista.length} números`} no arquivo${sem ? `, e ${sem} sem DDD ficam de fora` : ''}. Quem já tem nome salvo não muda.`, 'Importar', async () => {
+    let novos = 0; for (let i = 0; i < lista.length; i += 500) novos += (await api('POST', 'agenda/importar', { contatos: lista.slice(i, i + 500) })).novos;
+    avisar(novos === 1 ? '1 contato novo' : `${novos} contatos novos`); carregarContatos();
+  }, true);
 }
 
 /* ---------- painel e configurações ---------- */
@@ -1300,8 +1453,8 @@ function config() {
 const carregarAtendentes = async () => { S.ags = await api('GET', 'agents'); };
 
 /* ---------- atendentes e conexão, só para o administrador ---------- */
-function confirmar(titulo, texto, botao, fazer) {
-  $('k-tit').textContent = titulo; $('k-txt').textContent = texto; $('k-ok').textContent = botao; $('k-erro').textContent = ''; $('k-ok').disabled = false;
+function confirmar(titulo, texto, botao, fazer, bom) {
+  $('k-tit').textContent = titulo; $('k-txt').textContent = texto; $('k-ok').textContent = botao; $('k-ok').className = bom ? 'go' : 'mal'; $('k-erro').textContent = ''; $('k-ok').disabled = false;
   $('d-conf').querySelector('form').onsubmit = async e => {
     e.preventDefault(); $('k-ok').disabled = true;
     try { await fazer(); $('d-conf').close(); } catch (x) { $('k-erro').textContent = x.message; $('k-ok').disabled = false; }
@@ -1359,6 +1512,7 @@ function desenharJa() {
   pintar($('perfil'), av(S.eu.name, S.eu.id)); $('perfil').title = `Usuário do CRM: ${S.eu.name}`; $('perfil').setAttribute('aria-label', $('perfil').title);
   if (S.tela === 'painel') painel();
   else if (S.tela === 'midias') midias();
+  else if (S.tela === 'contatos') contatos();
   else if (S.tela === 'conversas') { lista(); cabecalho(); contato(); }
 }
 
@@ -1432,7 +1586,7 @@ async function iniciar() {
   S.pronto = true; desenhar();
   if (!u.message_signature) abrirPerfil();
 }
-function mostrarLogin(erro = '') { desligar(); document.querySelectorAll('dialog[open]').forEach(d => d.close()); S.eu = null; S.cs.clear(); Object.assign(S, { sel: null, pronto: false, pagFim: 0, fimAcabou: false, filtro: 'abertas', tela: 'conversas', rascunhos: {}, msgs: [], contato: null, anexos: [], ets: [], et: '', resp: null, edit: null, rap: [], mid: { tipo: 'fotos', itens: [], prox: null, pronto: false } }); citar(); S.citadas.clear(); $('texto').value = ''; $('busca').value = ''; $('entrar').hidden = false; $('e-erro').textContent = erro; modoEntrar(false); $('e-usuario').focus(); primeiroAcesso().then(modoEntrar).catch(() => {}); }
+function mostrarLogin(erro = '') { desligar(); document.querySelectorAll('dialog[open]').forEach(d => d.close()); S.eu = null; S.cs.clear(); Object.assign(S, { sel: null, pronto: false, pagFim: 0, fimAcabou: false, filtro: 'abertas', tela: 'conversas', rascunhos: {}, msgs: [], contato: null, anexos: [], ets: [], et: '', agenda: { onde: '', q: '', itens: [], pagina: 1, pronto: false }, origem: null, resp: null, edit: null, rap: [], mid: { tipo: 'fotos', itens: [], prox: null, pronto: false } }); $('contatos').innerHTML = ''; citar(); S.citadas.clear(); $('texto').value = ''; $('busca').value = ''; $('entrar').hidden = false; $('e-erro').textContent = erro; modoEntrar(false); $('e-usuario').focus(); primeiroAcesso().then(modoEntrar).catch(() => {}); }
 function modoEntrar(inicio) {
   $('entrar').classList.toggle('inicio', inicio); $('e-ok').textContent = inicio ? 'Criar usuário' : 'Entrar';
   $('e-nome').required = $('e-repete').required = inicio; $('e-senha').autocomplete = inicio ? 'new-password' : 'current-password';
@@ -1460,6 +1614,7 @@ $('rail').onclick = async e => {
   S.tela = t; $('conversas').classList.remove('aberta'); desenhar();
   if (t === 'config') { config(); await tentar(async () => { await carregarAtendentes(); await carregarCaixas(); await carregarEtiquetas(); await carregarRapidas(); }); if (S.tela === 'config') config(); }
   if (t === 'midias') carregarMidias(S.mid.tipo);
+  if (t === 'contatos') carregarContatos();
 };
 $('perfil').onclick = abrirPerfil; $('ass').oninput = mostrarPrevia;
 $('d-perfil').onclose = async () => {
@@ -1554,7 +1709,7 @@ $('fio').onclick = e => {
   if (e.target.id === 'mais') { e.target.disabled = true; carregarMsgs(S.msgs.find(m => !m.local)?.id); }
   const re = e.target.dataset.re; if (re) { e.target.disabled = true; tentar(() => api('POST', `conversations/${S.sel}/messages/${re}/retry`)); }
 };
-$('contato').onclick = e => { if (e.target.closest('[data-a]')) { S.info = false; contato(); } };
+$('contato').onclick = e => { const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'salvar-contato') abrirContato(S.origem); if (a === 'info') { S.info = false; contato(); } };
 $('contato').addEventListener('change', e => {
   if (e.target.id !== 'obs' || !S.contato) return;
   const p = S.contato, v = e.target.value; p.custom_attributes = { ...p.custom_attributes, observacoes: v };
@@ -1583,6 +1738,17 @@ $('cit').onclick = e => { if (e.target.closest('button')) { largar(); $('texto')
 $('emo').onclick = () => escolher($('emo'), x => { const t = $('texto'); t.setRangeText(x, t.selectionStart, t.selectionEnd, 'end'); altura(); botoes(); t.focus(); });
 $('nova').onclick = () => { $('d-nova').querySelector('form').reset(); $('n-erro').textContent = ''; $('d-nova').showModal(); };
 $('d-nova').querySelector('form').onsubmit = novaConversa;
+$('contatos').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const A = S.agenda, d = b.dataset;
+  if ('onde' in d) { A.onde = d.onde; carregarContatos(); }
+  if (d.ct === 'novo') abrirContato();
+  if (d.ct === 'mais') carregarContatos(true);
+  if (d.ct === 'backup') backupContatos();
+  if (d.ct === 'importar') $('vcf').click();
+  if (d.salva) abrirContato(A.itens[d.salva]);
+  if (d.fala) { const o = A.itens[d.fala]; if (o.conversa) return abrir(o.conversa); $('nova').click(); $('n-num').value = o.telefone; $('n-nome').value = salvo(o) ? o.nome : ''; }
+};
+$('vcf').onchange = () => { const f = $('vcf').files[0]; $('vcf').value = ''; importarContatos(f); };
 $('midias').onclick = e => {
   const a = e.target.closest('[data-midia]')?.dataset.midia; if (a) carregarMidias(a);
   if (e.target.closest('[data-mais-midia]')) carregarMidias();
