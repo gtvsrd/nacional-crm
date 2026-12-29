@@ -193,6 +193,11 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
 #midias audio{height:40px;width:min(280px,100%)}#midias .li .ir{width:auto;flex:0 1 220px;margin:0}#midias .li>.doc,#midias .li>audio{flex:1}
 .rap{white-space:pre-wrap;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
+/* Filtros da lista: ícone e quantidade; o nome do escolhido fica sob o título */
+.tit h1 small{display:block;font-size:14px;font-weight:500;color:var(--mute);line-height:1.3}
+.filtros{overflow:visible;gap:4px}.filtros button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 4px}.filtros svg{width:20px;height:20px;flex:none}
+.left{container-type:inline-size}@container(max-width:290px){.filtros button{font-size:13px;gap:3px;padding:0 1px}.filtros svg{width:16px;height:16px}}
+
 .rod{font-size:13px;color:var(--mute);text-align:center;padding:4px 12px;border-top:1px solid var(--line);flex:none}.rod button,.rod select{min-height:28px;font-size:13px;padding:0 10px;margin:2px 3px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}</style>
 </head><body>
 <section id="entrar" hidden><form>
@@ -206,7 +211,7 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
   <p id="e-erro" role="alert"></p>
   <div class="fim"><button class="go" id="e-ok">Entrar</button></div>
 </form>
-<footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.1.2 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
+<footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.1.3 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
   <a href="https://github.com/gtvsrd" target="_blank" rel="noopener" title="Abrir o perfil no GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>github.com/gtvsrd</a></footer>
 </section>
 
@@ -222,7 +227,7 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
   <div id="rede" role="status" hidden>Sem conexão com o servidor. Tentando de novo…</div>
   <main id="conversas">
     <section class="left" aria-label="Lista de conversas">
-      <div class="tit"><h1>Conversas</h1><button class="ic" id="nova" title="Nova conversa" aria-label="Nova conversa"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+      <div class="tit"><h1>Conversas<small id="qual"></small></h1><button class="ic" id="nova" title="Nova conversa" aria-label="Nova conversa"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
       <label class="busca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg><input id="busca" type="search" placeholder="Buscar nome, telefone ou mensagem" aria-label="Buscar"></label>
       <div class="filtros" id="filtros"></div>
       <select id="f-et" aria-label="Filtrar por etiqueta" hidden></select>
@@ -252,7 +257,7 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
   <main id="midias" class="pag" hidden></main>
   <main id="painel" class="pag" hidden></main>
   <main id="config" class="pag" hidden></main>
-  <footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.1.2 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
+  <footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.1.3 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
   <a href="https://github.com/gtvsrd" target="_blank" rel="noopener" title="Abrir o perfil no GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>github.com/gtvsrd</a></footer>
 <div class="rod">Prévia com dados fictícios. Nada é enviado. <label>Usar como <select id="pv-quem"></select></label><button id="pv-msg">Simular mensagem</button><button id="pv-colega">Colega assume</button><button id="pv-et">Etiquetar no celular</button><button id="pv-queda">Derrubar servidor</button></div>
 </div>
@@ -823,6 +828,13 @@ const ler = j => {
 const por = j => { if (j?.id && j.meta && j.group_type !== 'group') S.cs.set(j.id, ler(j)); };
 const st = c => !c.aberta ? 'fim' : c.ag === null ? 'sem' : c.espera ? 'esp' : 'ok';
 const tarde = c => c.espera && Date.now() - c.espera >= S.limite * 6e4;
+const ICONE = {
+  abertas: '<path d="M4 5h16v11H9l-5 4z"/>',
+  sem: '<circle cx="10" cy="8" r="4"/><path d="M3 20c.5-4 3.500-6 7-6 1.500 0 2.800.3 4 1M19 10v5M19 18.500v.01"/>',
+  minhas: '<circle cx="12" cy="8" r="4"/><path d="M5 20c.5-4 3.500-6 7-6s6.500 2 7 6"/>',
+  esp: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>',
+  fim: '<path d="m4 12.500 5 5L20 6.500"/>',
+};
 const F = {
   abertas: ['Abertas', c => c.aberta], sem: ['Sem atendimento', c => st(c) === 'sem'], minhas: ['Minhas', c => c.aberta && c.ag === S.eu.id],
   esp: ['Aguardando resposta', c => st(c) === 'esp'], fim: ['Encerradas', c => !c.aberta],
@@ -879,7 +891,8 @@ const atualizar = id => { clearTimeout(fila[id]); fila[id] = setTimeout(() => { 
 /* ---------- lista ---------- */
 function lista() {
   const todas = [...S.cs.values()], q = $('busca').value.trim().toLowerCase(), so = q.replace(/\D/g, '');
-  pintar($('filtros'), Object.entries(F).map(([k, [r, f]]) => `<button data-f="${k}" aria-pressed="${!q && S.filtro === k}">${r}${k === 'fim' ? '' : ` ${todas.filter(f).length}`}</button>`).join(''));
+  $('qual').textContent = q ? 'Resultado da busca' : F[S.filtro][0];
+  pintar($('filtros'), Object.entries(F).map(([k, [r, f]]) => { const n = k === 'fim' ? '' : todas.filter(f).length; return `<button data-f="${k}" title="${r}" aria-label="${r}${n === '' ? '' : `, ${n}`}" aria-pressed="${!q && S.filtro === k}"><svg viewBox="0 0 24 24">${ICONE[k]}</svg>${n === '' ? '' : `<span>${n}</span>`}</button>`; }).join(''));
   const r = q ? todas.filter(c => c.nome.toLowerCase().includes(q) || (so.length > 2 && c.tel.includes(so)) || S.achados?.has(c.id)) : todas.filter(c => F[S.filtro][1](c) && (!S.et || c.et.includes(S.et)));
   if (S.et && !S.ets.some(e => e.title === S.et)) S.et = '';
   $('f-et').hidden = !S.ets.length;
@@ -998,9 +1011,10 @@ async function carregarMsgs(antes) {
   if (antes) el.scrollTop = el.scrollHeight - alt;
 }
 async function abrir(id) {
+  // Busca antes de selecionar: a tela larga a seleção de uma conversa que ainda não conhece.
+  if (!S.cs.has(id)) await buscarConversa(id);
   if (S.sel !== id) { parar(false); if (S.sel) S.rascunhos[S.sel] = $('texto').value; S.msgs = []; S.antigas = false; S.contato = null; S.anexos = []; S.nota = false; S.citadas.clear(); if (S.edit) S.rascunhos[S.sel] = S.edit.antes; S.resp = S.edit = null; citar(); $('texto').value = S.rascunhos[id] || ''; if (innerWidth <= 1180) S.info = false; }
   S.sel = id; S.tela = 'conversas'; $('conversas').classList.add('aberta');
-  if (!S.cs.has(id)) await buscarConversa(id);
   marcarLida(id); desenhar(); fio(true); modo(); altura();
   await carregarMsgs();
   if (S.info) carregarContato();

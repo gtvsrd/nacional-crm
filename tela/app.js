@@ -47,6 +47,13 @@ const ler = j => {
 const por = j => { if (j?.id && j.meta && j.group_type !== 'group') S.cs.set(j.id, ler(j)); };
 const st = c => !c.aberta ? 'fim' : c.ag === null ? 'sem' : c.espera ? 'esp' : 'ok';
 const tarde = c => c.espera && Date.now() - c.espera >= S.limite * 6e4;
+const ICONE = {
+  abertas: '<path d="M4 5h16v11H9l-5 4z"/>',
+  sem: '<circle cx="10" cy="8" r="4"/><path d="M3 20c.5-4 3.500-6 7-6 1.500 0 2.800.3 4 1M19 10v5M19 18.500v.01"/>',
+  minhas: '<circle cx="12" cy="8" r="4"/><path d="M5 20c.5-4 3.500-6 7-6s6.500 2 7 6"/>',
+  esp: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>',
+  fim: '<path d="m4 12.500 5 5L20 6.500"/>',
+};
 const F = {
   abertas: ['Abertas', c => c.aberta], sem: ['Sem atendimento', c => st(c) === 'sem'], minhas: ['Minhas', c => c.aberta && c.ag === S.eu.id],
   esp: ['Aguardando resposta', c => st(c) === 'esp'], fim: ['Encerradas', c => !c.aberta],
@@ -103,7 +110,8 @@ const atualizar = id => { clearTimeout(fila[id]); fila[id] = setTimeout(() => { 
 /* ---------- lista ---------- */
 function lista() {
   const todas = [...S.cs.values()], q = $('busca').value.trim().toLowerCase(), so = q.replace(/\D/g, '');
-  pintar($('filtros'), Object.entries(F).map(([k, [r, f]]) => `<button data-f="${k}" aria-pressed="${!q && S.filtro === k}">${r}${k === 'fim' ? '' : ` ${todas.filter(f).length}`}</button>`).join(''));
+  $('qual').textContent = q ? 'Resultado da busca' : F[S.filtro][0];
+  pintar($('filtros'), Object.entries(F).map(([k, [r, f]]) => { const n = k === 'fim' ? '' : todas.filter(f).length; return `<button data-f="${k}" title="${r}" aria-label="${r}${n === '' ? '' : `, ${n}`}" aria-pressed="${!q && S.filtro === k}"><svg viewBox="0 0 24 24">${ICONE[k]}</svg>${n === '' ? '' : `<span>${n}</span>`}</button>`; }).join(''));
   const r = q ? todas.filter(c => c.nome.toLowerCase().includes(q) || (so.length > 2 && c.tel.includes(so)) || S.achados?.has(c.id)) : todas.filter(c => F[S.filtro][1](c) && (!S.et || c.et.includes(S.et)));
   if (S.et && !S.ets.some(e => e.title === S.et)) S.et = '';
   $('f-et').hidden = !S.ets.length;
@@ -222,9 +230,10 @@ async function carregarMsgs(antes) {
   if (antes) el.scrollTop = el.scrollHeight - alt;
 }
 async function abrir(id) {
+  // Busca antes de selecionar: a tela larga a seleção de uma conversa que ainda não conhece.
+  if (!S.cs.has(id)) await buscarConversa(id);
   if (S.sel !== id) { parar(false); if (S.sel) S.rascunhos[S.sel] = $('texto').value; S.msgs = []; S.antigas = false; S.contato = null; S.anexos = []; S.nota = false; S.citadas.clear(); if (S.edit) S.rascunhos[S.sel] = S.edit.antes; S.resp = S.edit = null; citar(); $('texto').value = S.rascunhos[id] || ''; if (innerWidth <= 1180) S.info = false; }
   S.sel = id; S.tela = 'conversas'; $('conversas').classList.add('aberta');
-  if (!S.cs.has(id)) await buscarConversa(id);
   marcarLida(id); desenhar(); fio(true); modo(); altura();
   await carregarMsgs();
   if (S.info) carregarContato();
