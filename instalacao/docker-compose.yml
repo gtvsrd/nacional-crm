@@ -39,6 +39,8 @@ x-chatwoot: &chatwoot
     REDIS_URL: redis://redis:6379
     REDIS_PASSWORD: ${REDIS_PASSWORD:?defina REDIS_PASSWORD no .env}
     WHATSAPP_CONNECTOR_ENABLED: 'true'
+    WAC_CALLS_UDP_PORT: ${VOZ_PORTA:-40000}
+    WAC_CALLS_PUBLIC_IP: ${CRM_IP}
 
 services:
   # Única porta de entrada do sistema: HTTPS com certificado próprio da rede interna.
@@ -82,6 +84,9 @@ services:
       rails:
         condition: service_healthy
     command: [bundle, exec, sidekiq, -C, config/sidekiq.yml]
+    # Voz das ligações: o navegador de quem atende fala direto com o conector, por esta porta.
+    ports:
+      - '${VOZ_PORTA:-40000}:${VOZ_PORTA:-40000}/udp'
     # O Sidekiq termina as tarefas e o conector devolve a sessão antes de parar.
     stop_grace_period: 30s
     healthcheck:

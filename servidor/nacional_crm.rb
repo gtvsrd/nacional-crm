@@ -18,6 +18,20 @@ module NacionalCrm
       :handled
     end
   end
+
+  module Ligacoes
+    def perform
+      return super unless Nacional::EventoLigacao.trata?(event)
+      return :ignored if converted? || repointed? || !allowed_while_disowned?('Ligacoes')
+
+      Nacional::EventoLigacao.new(channel: channel, event: event, instance: instance).perform
+    end
+  end
+
+  # Pede ao conector que traga a voz das ligações. Sem isso, elas tocam só no celular.
+  module ComVoz
+    def connect(comando) = super(comando.with(calls: { answer: true }))
+  end
   ESQUEMA = 'whatsapp_connector'.freeze
   INTERVALO = 4
   # Cores das etiquetas do WhatsApp Business, na ordem em que ele as numera.
@@ -59,7 +73,21 @@ module NacionalCrm
       regras(canal.inbox)
       sid = canal.provider_config['session_id']
       etiquetas(canal.inbox, sid) if sid.present? && tabelas?
+      pedir_voz(canal, sid) if sid.present?
     end
+    Nacional::Ligacao.preparar
+    Nacional::Ligacao.vencer
+  end
+
+  # Um número conectado antes das ligações existirem precisa pedir a voz uma vez.
+  def pedir_voz(canal, sid)
+    chave = "NACIONAL_VOZ::#{sid}"
+    return if canal.provider_connection.to_h['connection'] != 'open' || Redis::Alfred.get(chave)
+
+    canal.provider_service.reassert_desired_state
+    Redis::Alfred.set(chave, '1')
+  rescue Whatsapp::Session::Errors::Error => e
+    Rails.logger.warn("[NACIONAL CRM] voz ainda não pedida: #{e.message}")
   end
 
   # Todos atendem o número da empresa, o atendente assume a conversa e o histórico do cliente fica num lugar só.
@@ -190,6 +218,9 @@ Rails.application.config.filter_parameters += [:senha]
 Rails.application.config.to_prepare do
   # A base descarta a agenda do celular; aqui ela é guardada.
   Whatsapp::Session::Inbound::Dispatcher.prepend(NacionalCrm::Agenda)
+  Whatsapp::Session::Inbound::Dispatcher.prepend(NacionalCrm::Ligacoes)
+  Whatsapp::Session::Backends::Connector::Backend.prepend(NacionalCrm::ComVoz)
+  Message.after_create_commit { (Nacional::Ligacao.preparar; Nacional::Ligacao.respondida(self)) if outgoing? && !private? }
   # Quem chega depois da agenda já entra com o nome salvo.
   Contact.after_save_commit { NacionalCrm.nomear(self) if saved_change_to_phone_number? || saved_change_to_identifier? }
   NacionalCrm.const_set(:SalvarContato, Class.new(Data.define(:party, :name)) do
@@ -216,6 +247,12 @@ Rails.application.routes.prepend do
     get 'copia/:id', to: 'nacional/copias#pedido'
     post 'agenda/importar', to: 'nacional/contatos#importar'
     get 'midias', to: 'nacional/midias#index'
+    get 'ligacoes', to: 'nacional/ligacoes#index'
+    get 'ligacoes/ativas', to: 'nacional/ligacoes#ativas'
+    post 'ligacoes', to: 'nacional/ligacoes#create'
+    %w[atender recusar encerrar sinal].each { |a| post "ligacoes/:id/#{a}", to: "nacional/ligacoes##{a}" }
+    put 'ligacoes/:id', to: 'nacional/ligacoes#update'
+    delete 'ligacoes/:id', to: 'nacional/ligacoes#destroy'
     post 'atendentes', to: 'nacional/atendentes#create'
     put 'atendentes/:id', to: 'nacional/atendentes#update'
     delete 'atendentes/:id', to: 'nacional/atendentes#destroy'

@@ -17,5 +17,5 @@ ARG CONECTOR_VERSAO
 RUN [ "$(whatsapp-connector version)" = "${CONECTOR_VERSAO}" ]
 COPY --from=conector /connector /usr/local/bin/whatsapp-connector
 COPY servidor/nacional_crm.rb /app/config/initializers/zz_nacional_crm.rb
-COPY servidor/inicio_controller.rb servidor/atendentes_controller.rb servidor/midias_controller.rb servidor/contatos_controller.rb servidor/copias_controller.rb /app/app/controllers/nacional/
-COPY servidor/contato.rb servidor/registro.rb /app/app/models/nacional/
+COPY servidor/inicio_controller.rb servidor/atendentes_controller.rb servidor/midias_controller.rb servidor/contatos_controller.rb servidor/copias_controller.rb servidor/ligacoes_controller.rb /app/app/controllers/nacional/
+COPY servidor/contato.rb servidor/registro.rb servidor/ligacao.rb servidor/evento_ligacao.rb /app/app/models/nacional/

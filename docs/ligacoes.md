@@ -12,7 +12,21 @@ Objetivo: atender as ligações do WhatsApp em qualquer computador com o CRM abe
 O conector (MIT) já transporta a voz: `call.offer`, `call.accept`, `call.reject`, `call.start`, `call.answered` e `call.terminate`.
 O controle no servidor e a tela são nossos. O módulo de ligações do Chatwoot Enterprise é pago e não é usado nem copiado.
 
+## No servidor
+
+- `servidor/evento_ligacao.rb` recebe os avisos do conector, `servidor/ligacao.rb` guarda cada ligação e `servidor/ligacoes_controller.rb` atende a tela.
+- A voz entra pela porta UDP 40000, que o instalador abre. Só a rede da empresa precisa alcançá-la.
+- Quem atende dá sinal a cada 20 segundos. Sem sinal por 3 minutos, a ligação é encerrada e não fica presa.
+- Perdida: a conversa volta a esperar, com o tempo contando da ligação. Responder, retornar ou marcar como resolvida encerra a pendência.
+- Nada é gravado do som.
+
+## Testar sem o WhatsApp
+
+`conector/simulador/aplicar.sh` monta um conector de teste com um cliente falso que liga e fala um tom. Ele nunca vai para o servidor da empresa.
+
 ## Etapas
+
+As etapas 1 a 4 estão prontas. A 5 depende do chip.
 
 | Etapa | O que é feito | Como é conferido |
 |---|---|---|

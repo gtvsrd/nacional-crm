@@ -74,7 +74,7 @@ systemctl enable -q nacional-crm-pedidos.path
 systemctl restart nacional-crm-pedidos.path
 
 if command -v ufw >/dev/null && ufw status | grep -q '^Status: active'; then
-  ufw allow 80/tcp; ufw allow 443/tcp
+  ufw allow 80/tcp; ufw allow 443/tcp; ufw allow 40000/udp # a última é a voz das ligações
 fi
 
 # Anuncia o nome .local na rede. Só na placa da empresa: as redes internas do Docker dariam endereços errados.

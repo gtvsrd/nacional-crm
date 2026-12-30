@@ -30,7 +30,7 @@ A tela em [`tela/`](../tela/) é a definitiva, com o visual aprovado no [protót
 
 | Função | Situação |
 | --- | --- |
-| Ligações | Em desenvolvimento, conforme o [plano](ligacoes.md) |
+| Ligações | Prontas; falta testar com um celular real. Veja [Ligações](ligacoes.md) |
 
 ## Arquivos
 

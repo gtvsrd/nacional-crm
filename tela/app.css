@@ -25,7 +25,6 @@ svg:where(:not(.bola)){width:22px;height:22px}svg{fill:none;stroke:currentColor;
 @media(max-width:640px){body{flex-direction:column-reverse}.rail{width:auto;flex-direction:row;padding:4px 6px;border:0;border-top:1px solid var(--line)}.rail button{flex:1;min-height:48px}.rail i{display:none}}
 #conversas{flex:1;display:grid;grid-template-columns:minmax(250px,34%) minmax(0,1fr);min-height:0;position:relative}
 #conversas.info{grid-template-columns:minmax(250px,28%) minmax(0,1fr) 310px}
-#conversas.lig .left>:not(#ligacoes),#conversas:not(.lig) #ligacoes{display:none}#ligacoes{overflow-y:auto;flex:1}#ligacoes h1{font-size:22px;margin:0;padding:14px 12px 8px}#ligacoes .barra{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0;padding:2px 12px 10px}#ligacoes .barra button{flex:none;min-height:34px;padding:0 12px;border-radius:17px;font-size:14px}.lg{display:flex;align-items:center;border-bottom:1px solid var(--line);padding-right:6px}.lg[aria-current=true]{background:var(--sel)}.lg .conv{border:0;background:none}
 .tit{display:flex;justify-content:space-between;align-items:center;padding:10px 12px 0}.tit h1{font-size:22px;margin:0}.tit button{flex:none;min-height:36px;font-size:14px}
 .ets{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px}.et{display:inline-flex;align-items:center;gap:5px}.et::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c)}
 #f-et{margin:0 12px 10px;min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px;font-size:14px}
@@ -42,7 +41,7 @@ svg:where(:not(.bola)){width:22px;height:22px}svg{fill:none;stroke:currentColor;
 .filtros{display:flex;gap:6px;overflow-x:auto;padding:2px 12px 10px;flex:none}
 .filtros button{flex:none;min-height:34px;padding:0 12px;border-radius:17px;font-size:14px}
 .filtros [aria-pressed=true]{background:var(--sel);border-color:var(--blue);color:var(--link)}
-#lista{overflow-y:auto;flex:1}
+#lista,#l-lista{overflow-y:auto;flex:1}
 .conv{display:flex;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 12px;font-weight:400;align-items:center}
 .conv[aria-current=true]{background:var(--sel)}
 .conv>div{flex:1}.lin{display:flex;gap:8px;justify-content:space-between;align-items:baseline}
@@ -200,8 +199,8 @@ dialog .marca{display:flex;align-items:center;gap:10px;margin-top:16px}dialog .m
 /* Curvas que ligam a aba à faixa. A primeira e a última encostam na ponta, então só têm um lado. */
 .filtros [aria-pressed=true]:not(:first-child)::before,.filtros [aria-pressed=true]:not(:last-child)::after{content:"";position:absolute;bottom:0;width:10px;height:10px;pointer-events:none;background:radial-gradient(circle at var(--c) 0,transparent 8.75px,var(--sel) 9.25px)}
 .filtros [aria-pressed=true]::before{--c:0;left:-10px}.filtros [aria-pressed=true]::after{--c:100%;right:-10px}
-#qual{flex:none;margin:0 12px 10px;padding:5px 12px;border:1px solid var(--sel);border-radius:10px;background:var(--sel);color:var(--link);font-size:14px;font-weight:600;text-align:center;line-height:1.35}
-.filtros:has(button:first-child[aria-pressed=true])+#qual{border-top-left-radius:0}.filtros:has(button:last-child[aria-pressed=true])+#qual{border-top-right-radius:0}
+.qual{flex:none;margin:0 12px 10px;padding:5px 12px;border:1px solid var(--sel);border-radius:10px;background:var(--sel);color:var(--link);font-size:14px;font-weight:600;text-align:center;line-height:1.35}
+.filtros:has(button:first-child[aria-pressed=true])+.qual{border-top-left-radius:0}.filtros:has(button:last-child[aria-pressed=true])+.qual{border-top-right-radius:0}
 .bola{display:block;flex:none;overflow:visible;stroke:none;font-weight:700}.bola rect{fill:#ffb020}.bola text{fill:#2b1a00;stroke:none;text-rendering:geometricPrecision}
 .bola.zero rect{fill:var(--line)}.bola.zero text{fill:var(--mute)}
 .filtros .bola{position:absolute;left:17px;top:-6px}.filtros .bola rect{stroke:var(--bg);stroke-width:4px;paint-order:stroke}.filtros [aria-pressed=true] .bola rect{stroke:var(--sel)}
@@ -247,3 +246,18 @@ select:hover:not(:focus){border-color:var(--mute)!important}
 @supports (text-box:trim-both cap alphabetic){.quem,.cab .q .quem{text-box:trim-both cap alphabetic;line-height:1;padding:6px 8px;overflow:clip;overflow-clip-margin:4px}}
 .conv .lin:last-child{margin-top:4px}
 .cab .pe{margin-top:4px}
+/* Ligações */
+#rail [data-tela=ligacoes]{position:relative}#l-pend .bola{position:absolute;right:4px;top:3px;left:auto}#l-pend .bola rect{stroke:var(--bg);stroke-width:4px;paint-order:stroke}
+#ligacoes .filtros{margin-top:6px}#ligacoes .filtros i>svg:first-child{width:25px;height:25px}
+#chamadas{position:fixed;top:14px;right:18px;z-index:6;display:grid;gap:10px;width:min(390px,calc(100vw - 24px))}
+.lcard{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 8px 28px #0005}
+.lcard.toca{border-color:#1f9950}.lcard .q{flex:1;min-width:0;border:0;background:none;padding:0;text-align:left;font-weight:400;min-height:0}.lcard .q b{display:block;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lcard .q span{color:var(--mute);font-size:14px}.lcard .q .quem{color:#fff}.lcard .relogio{font-variant-numeric:tabular-nums}
+.rd{width:42px;height:42px;min-height:42px;border-radius:50%;padding:0;display:grid;place-items:center;flex:none}.rd svg{width:20px;height:20px}
+.rd.verde,.rd.verde:hover{background:#187f43;border-color:#187f43;color:#fff}.rd.verm,.rd.verm:hover{background:#c42b2b;border-color:#c42b2b;color:#fff}.rd.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}.rd:disabled{opacity:.4}
+@media (prefers-reduced-motion:no-preference){.toca .verde:not(:disabled){animation:chama 1.4s infinite}}@keyframes chama{0%{box-shadow:0 0 0 0 #1f995099}80%,to{box-shadow:0 0 0 12px #1f995000}}
+.lg{border-bottom:1px solid var(--line)}.lg .conv{border:0;background:none}.lg[aria-current=true]{background:var(--sel)}.lg .sinal{font-size:14px;color:var(--mute)}.lg .sinal.sem{color:var(--red);font-weight:600}.lg .sinal.bom svg:first-child{color:light-dark(#157a40,#4cc27e)}
+.lac{display:flex;gap:6px;padding:0 12px 10px 66px}.lac .bt.on{color:light-dark(#157a40,#4cc27e)}.lnota{margin:-4px 12px 10px 66px;font-size:14px;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere}#l-nota{display:block;width:calc(100% - 78px);margin:0 12px 10px 66px;min-height:64px}
+.ev svg{width:14px;height:14px;vertical-align:-2px;margin-right:5px}
+#emlig{display:flex;align-items:center;gap:8px;flex:none;background:#187f43;color:#fff;padding:5px 12px}#emlig[hidden]{display:none}#emlig .q{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;color:#fff;font-weight:400;text-align:left;padding:0 4px;min-height:38px}#emlig .q svg{width:19px;flex:none}#emlig b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#emlig .relogio{font-variant-numeric:tabular-nums}
+#emlig .rd{width:38px;height:38px;min-height:38px;background:#0003;border-color:transparent;color:#fff}#emlig .rd.on{background:#fff;color:#16181c}#emlig .rd.verm{background:#c42b2b}
+body:has(#emlig:not([hidden])) #chamadas{top:60px}

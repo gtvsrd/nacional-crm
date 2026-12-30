@@ -1,13 +1,16 @@
-import { api, entrar, primeiroAcesso, usuarioDe, quemSou, sair, ouvir, usarConta, aoPerderSessao, temSessao } from './api.js';
+import { api, adeus, entrar, primeiroAcesso, usuarioDe, quemSou, sair, ouvir, usarConta, aoPerderSessao, temSessao } from './api.js';
 import { esc, proteger, assinar, nomeDaAssinatura, resumo, resumoFiel, formatar } from './texto.js';
 import { paraOgg } from './ogg.js';
 import { recortar } from './cortar.js';
 import { escolher, posicionar } from './emoji.js';
 import { gravarVcf, lerVcf } from './vcf.js';
+import { aparelhos, liberarMicrofone } from './voz.js';
+import { criarLigacoes } from './ligacoes.js';
 
 const $ = i => document.getElementById(i);
 const guardado = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) ?? v; } catch { return v; } };
 const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sem armazenamento, vale só até fechar */ } };
+// Conversas e Ligações dividem a mesma página: só a coluna da esquerda muda.
 const TELAS = ['conversas', 'contatos', 'midias', 'painel', 'config'];
 // Sem escolha, vale o tema do computador.
 const aplicarTema = t => { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; };
@@ -15,7 +18,7 @@ if (guardado('crm_tema', '')) aplicarTema(guardado('crm_tema', ''));
 const S = {
   eu: null, ags: [], caixas: [], cs: new Map(), sel: null, msgs: [], antigas: false, contato: null, anexos: [],
   tela: 'conversas', filtro: 'abertas', lim: 60, nota: false, rascunhos: {}, info: innerWidth > 1180,
-  ets: [], et: '', limite: guardado('crm_limite', 30), som: guardado('crm_som', true), avisa: guardado('crm_avisa', false), agenda: { onde: '', q: '', itens: [], pagina: 1, pronto: false }, origem: null, resp: null, edit: null, citadas: new Map(), rap: [], mid: { tipo: 'fotos', itens: [], prox: null, pronto: false }, pagFim: 0, fimAcabou: false, achados: null, pronto: false,
+  ets: [], et: '', limite: guardado('crm_limite', 30), som: guardado('crm_som', true), toca: guardado('crm_toca', true), avisa: guardado('crm_avisa', false), agenda: { onde: '', q: '', itens: [], pagina: 1, pronto: false }, origem: null, resp: null, edit: null, citadas: new Map(), rap: [], mid: { tipo: 'fotos', itens: [], prox: null, pronto: false }, pagFim: 0, fimAcabou: false, achados: null, pronto: false,
 };
 let desligar = () => {};
 
@@ -36,13 +39,15 @@ const avisar = t => { $('aviso').textContent = t; $('aviso').hidden = false; cle
 const tentar = async f => { try { return await f(); } catch (e) { avisar(e.message); return undefined; } };
 
 /* ---------- conversas ---------- */
+// Contato novo chega batizado com o próprio número, sem o "+".
+const chamar = p => (p.phone_number && p.name === p.phone_number.slice(1) ? p.phone_number : p.name || p.phone_number) || 'Sem nome';
 const ler = j => {
   const ult = j.last_non_activity_message ?? j.messages?.at(-1);
   // Resposta dada pelo celular também encerra a espera, embora o servidor não a conte.
-  const respondida = ult && ult.message_type !== 0 && !ult.private;
+  const respondida = ult && ![0, 2].includes(ult.message_type) && !ult.private && !(j.waiting_since > ult.created_at); // aviso do sistema não é resposta, e uma ligação perdida depois da resposta conta de novo
   const p = j.meta?.sender ?? {}, a = j.meta?.assignee_type === 'AgentBot' ? null : j.meta?.assignee;
   return {
-    id: j.id, contato: p.id, nome: p.name || p.phone_number || 'Sem nome', tel: p.phone_number || '', foto: p.thumbnail || '',
+    id: j.id, contato: p.id, nome: chamar(p), tel: p.phone_number || '', foto: p.thumbnail || '',
     ag: a?.id ?? null, aberta: j.status !== 'resolved', novas: j.unread_count || 0, espera: respondida ? 0 : (j.waiting_since || 0) * 1000,
     ult, t: (j.last_activity_at || j.created_at) * 1000, caixa: j.inbox_id, et: j.labels || [],
   };
@@ -63,6 +68,7 @@ const ACAO = {
   Assumir: '<circle cx="9" cy="8" r="4"/><path d="M2 20c.5-4 3.500-6 7-6s6.500 2 7 6M19 8v6M16 11h6"/>',
   Transferir: '<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>',
   Encerrar: '<circle cx="12" cy="12" r="9"/><path d="m8 12.500 3 3 5.500-6"/>',
+  Ligar: '<path d="M6 3h3l2 5-2.500 1.500a12 12 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/>',
   Reabrir: '<path d="M4 12a8 8 0 1 0 2.500-5.800L4 8.500M4 4v4.500h4.500"/>',
 };
 // Botões das listas: só o ícone, com o nome na dica.
@@ -73,6 +79,7 @@ const BT = {
   volta: '<path d="M4 9h10a6 6 0 0 1 0 12H9M8 5 4 9l4 4"/>',
   busca: '<circle cx="11" cy="11" r="7"/><path d="m16.500 16.500 4 4"/>',
   tempo: '<path d="M4 12a8 8 0 1 0 2.500-5.800L4 8.500M4 4v4.500h4.500M12 8v4.500l3 2"/>',
+  certo: '<path d="m4 12.500 5 5L20 6.500"/>',
   chave: '<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/>',
 };
 const bt = (icone, nome, dado, cor = '') => `<button class="bt ${cor}" ${dado} title="${nome}" aria-label="${nome}"><svg viewBox="0 0 24 24">${BT[icone]}</svg></button>`;
@@ -126,6 +133,7 @@ const previa = m => {
   return tipo && /^\*\*[^\n]+:\*\*\s*$/.test(m.content || '') ? `${texto} ${tipo}` : texto || tipo;
 };
 
+const noFio = () => S.tela === 'conversas' || S.tela === 'ligacoes';
 async function carregarAbertas() {
   const vistas = new Set();
   for (let p = 1; p <= 40; p++) {
@@ -179,7 +187,7 @@ function cabecalho() {
   for (const i of ['cab', 'fio', 'form']) $(i).hidden = !c;
   $('nenhuma').hidden = !!c;
   if (!c) { S.sel = null; $('contato').hidden = true; $('conversas').classList.remove('info', 'aberta'); return; }
-  pintar($('cab'), `<button class="ic" id="volta" data-a="volta" aria-label="Voltar">${TEL}</button>${av(c.nome, c.contato ?? 0, c.foto)}<button class="q" data-a="info" aria-label="Dados do contato"><b>${esc(c.nome)}</b><span class="pe">${rot(c)}${etiquetas(c)}</span></button><div class="acoes">${c.aberta ? `${c.ag === S.eu.id ? '' : acao('assumir', 'Assumir', c.ag === null)}${acao('transferir', 'Transferir')}${acao('encerrar', 'Encerrar')}` : acao('assumir', 'Reabrir', true)}</div>`);
+  pintar($('cab'), `<button class="ic" id="volta" data-a="volta" aria-label="Voltar">${TEL}</button>${av(c.nome, c.contato ?? 0, c.foto)}<button class="q" data-a="info" aria-label="Dados do contato"><b>${esc(c.nome)}</b><span class="pe">${rot(c)}${etiquetas(c)}</span></button><div class="acoes">${c.tel && !LG.ocupado() ? acao('ligar', 'Ligar') : ''}${c.aberta ? `${c.ag === S.eu.id ? '' : acao('assumir', 'Assumir', c.ag === null)}${acao('transferir', 'Transferir')}${acao('encerrar', 'Encerrar')}` : acao('assumir', 'Reabrir', true)}</div>`);
 }
 function modo() {
   $('form').classList.toggle('nota', S.nota);
@@ -222,7 +230,7 @@ async function buscarCitada(id) {
 const ESTADO = { progress: 'Enviando', sent: '✓', delivered: '✓✓', read: '<span class="lida">✓✓</span>' };
 function balao(m) {
   const t = m.created_at * 1000;
-  if (m.message_type === 2) return `<div class="ev">${esc(m.content)}, ${hora(t)}</div>`;
+  if (m.message_type === 2) return `<div class="ev">${m.source_id?.startsWith('call:') ? `<svg viewBox="0 0 24 24">${ACAO.Ligar}</svg>` : ''}${esc(m.content)}, ${hora(t)}</div>`;
   const cls = m.private ? 'n' : m.message_type === 0 ? 'c' : m.sender ? 'a' : 'p', apagada = m.content_attributes?.deleted;
   const assinada = /^\*\*[^\n]+:\*\* *(\n|$)/.test(m.content || '');
   // Foto sem legenda aparece sem nome; o autor fica na dica do balão.
@@ -274,11 +282,11 @@ async function carregarMsgs(antes) {
   fio(!antes);
   if (antes) el.scrollTop = el.scrollHeight - alt;
 }
-async function abrir(id) {
+async function abrir(id, naLista) {
   // Busca antes de selecionar: a tela larga a seleção de uma conversa que ainda não conhece.
   if (!S.cs.has(id)) await buscarConversa(id);
   if (S.sel !== id) { parar(false); if (S.sel) S.rascunhos[S.sel] = $('texto').value; S.msgs = []; S.antigas = false; S.contato = S.origem = null; S.anexos = []; S.nota = false; S.citadas.clear(); if (S.edit) S.rascunhos[S.sel] = S.edit.antes; S.resp = S.edit = null; citar(); $('texto').value = S.rascunhos[id] || ''; if (innerWidth <= 1180) S.info = false; }
-  S.sel = id; S.tela = 'conversas'; $('conversas').classList.add('aberta');
+  S.sel = id; if (!naLista) S.tela = 'conversas'; $('conversas').classList.add('aberta');
   marcarLida(id); desenhar(); fio(true); modo(); altura();
   await carregarMsgs();
   if (S.info) carregarContato();
@@ -698,6 +706,14 @@ function abrirCopia() {
   };
   $('d-copia').querySelector('form').reset(); ocupar(false); $('d-copia').showModal(); procurar();
 }
+// Microfone e fone das ligações, deste computador. Antes de o microfone ser liberado, o navegador esconde os nomes.
+let som = { mics: [], fones: [] };
+const voz = () => {
+  const campo = (nome, id, r) => `<label class="op"><b>${nome}</b><select id="${id}"><option value="">Padrão</option>${r.map(x => `<option value="${esc(x.id)}"${x.id === guardado(`crm_${id}`, '') ? ' selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></label>`;
+  if (!som.mics.length && !som.fones.length) return `<div class="op"><b>Microfone</b><button id="libera">Permitir</button></div>`;
+  return campo('Microfone', 'mic-lig', som.mics) + (som.fones.length ? campo('Fone', 'fone', som.fones) : '');
+};
+async function verAparelhos() { som = await aparelhos(); if (S.tela === 'config' && !$('config').contains(document.activeElement)) config(); }
 // Alerta de espera: minutos até o tempo do cliente ficar vermelho.
 // Notificações: aviso do sistema quando o CRM não está à frente.
 // Alerta, tema, notificações e som ficam gravados no navegador, então valem só para aquele computador.
@@ -715,7 +731,9 @@ function config() {
   ${op('Alerta de espera', `<span class="min"><input type="number" id="limite" min="1" max="600" value="${S.limite}"> min</span>`)}
   ${op('Tema', `<select id="tema">${Object.entries({ '': 'Automático', light: 'Claro', dark: 'Escuro' }).map(([k, v]) => `<option value="${k}"${k === guardado('crm_tema', '') ? ' selected' : ''}>${v}</option>`).join('')}</select>`)}
   ${op('Notificações', `<input type="checkbox" id="avisa" ${S.avisa && globalThis.Notification?.permission === 'granted' ? 'checked' : ''}>`)}
-  ${op('Som', `<input type="checkbox" id="som" ${S.som ? 'checked' : ''}>`)}</section>
+  ${op('Som', `<input type="checkbox" id="som" ${S.som ? 'checked' : ''}>`)}
+  ${op('Tocar ligações', `<input type="checkbox" id="toca" ${S.toca ? 'checked' : ''}>`)}
+  ${S.toca ? voz() : ''}</section>
   ${S.ets.length ? `<section><h2>Etiquetas</h2>${S.ets.map(e => `<div class="li"><div class="abre">${etiqueta(e.title)}</div><span class="hr" title="Conversas abertas">${abertas.filter(c => c.et.includes(e.title)).length || ''}</span></div>`).join('')}</section>` : ''}
   <section><div class="tit2"><h2>Respostas rápidas</h2>${bt('mais', 'Nova resposta rápida', 'data-rapnova', 'go')}</div>${S.rap.map(r => `<div class="li pes"><div class="abre"><b>/${esc(r.short_code)}</b><span class="rap pv">${esc(r.content)}</span></div><div class="bts">${bt('lapis', 'Editar', `data-rapedita="${r.id}"`)}${bt('lixo', 'Apagar', `data-raptira="${r.id}"`, 'fora')}</div></div>`).join('')}</section>
   <section><div class="tit2"><h2>Atendentes</h2>${adm ? bt('mais', 'Novo atendente', 'data-novo', 'go') : ''}</div>${S.ags.map(g => `<div class="li pes">${av(g.name, g.id)}<div class="abre"><b>${esc(g.name)}${g.role === 'administrator' ? '<span class="selo">Admin</span>' : ''}</b><span class="pv">${esc(usuarioDe(g.email))}</span></div>${adm && g.id !== S.eu.id ? `<div class="bts">${bt('chave', 'Nova senha', `data-senha="${g.id}"`)}${bt('lixo', 'Remover', `data-tira="${g.id}"`, 'fora')}</div>` : ''}</div>`).join('')}</section>`;
@@ -777,13 +795,17 @@ let quadro;
 function desenhar() { quadro ??= setTimeout(() => { quadro = null; desenharJa(); }, 16); }
 function desenharJa() {
   if (!S.eu) return;
-  for (const v of TELAS) $(v).hidden = v !== S.tela;
+  const lig = S.tela === 'ligacoes';
+  for (const v of TELAS) $(v).hidden = v !== (lig ? 'conversas' : S.tela);
+  $('ligacoes').hidden = !lig; $('l-conversas').hidden = lig;
+  pintar($('l-pend'), LG.pendentes() ? quantia(LG.pendentes()) : '');
   document.querySelectorAll('[data-tela]').forEach(b => b.setAttribute('aria-current', b.dataset.tela === S.tela));
   pintar($('perfil'), av(S.eu.name, S.eu.id)); $('perfil').title = `Usuário do CRM: ${S.eu.name}`; $('perfil').setAttribute('aria-label', $('perfil').title);
   if (S.tela === 'painel') painel();
   else if (S.tela === 'midias') midias();
   else if (S.tela === 'contatos') contatos();
-  else if (S.tela === 'conversas') { lista(); cabecalho(); contato(); }
+  else if (noFio()) { lista(); if (lig) LG.lista(); cabecalho(); contato(); }
+  LG.titulo();
 }
 
 /* ---------- tempo real ---------- */
@@ -802,11 +824,12 @@ function notificar(titulo, body, id) {
   try { const n = new Notification(titulo, { body, icon: '/crm/icone.svg', tag: id ? `conversa-${id}` : 'crm' }); n.onclick = () => { window.focus(); n.close(); if (id) abrir(id); }; } catch { /* celular: o navegador não aceita este tipo de aviso */ }
 }
 function evento(nome, d) {
+  if (nome === 'ligacao' || nome === 'ligacoes') return LG.evento(nome, d);
   if (nome.startsWith('message.')) {
     const id = d.conversation_id;
     if (id === S.sel) {
       porMsg(d); fio(d.message_type === 1);
-      if (nome === 'message.created' && d.message_type === 0 && document.hasFocus() && S.tela === 'conversas') marcarLida(id);
+      if (nome === 'message.created' && d.message_type === 0 && document.hasFocus() && noFio()) marcarLida(id);
       if (nome === 'message.created' && d.attachments?.length && S.info) carregarContato();
     }
     atualizar(id);
@@ -826,7 +849,7 @@ function evento(nome, d) {
     if ($('d-zap').open && S.pareando) verZap();
     if (S.tela === 'config' && !$('config').contains(document.activeElement)) config();
   } else if (nome === 'contact.updated') {
-    for (const c of S.cs.values()) if (c.contato === d.id) { c.nome = d.name || c.nome; c.tel = d.phone_number || c.tel; c.foto = d.thumbnail || c.foto; }
+    for (const c of S.cs.values()) if (c.contato === d.id) { c.nome = d.name ? chamar(d) : c.nome; c.tel = d.phone_number || c.tel; c.foto = d.thumbnail || c.foto; }
     desenhar();
   }
 }
@@ -837,7 +860,11 @@ async function estado(ligado) {
   // Depois de uma queda, busca de novo o que pode ter chegado enquanto estava fora.
   if (jaConectou) { await tentar(carregarEtiquetas); await tentar(carregarAbertas); if (S.sel) carregarMsgs(); }
   jaConectou = true;
+  tentar(LG.retomar);
 }
+
+/* ---------- ligações ---------- */
+const LG = criarLigacoes({ $, S, api, adeus, esc, av, agente, hora, dia, hoje, seg, bt, quantia, pintar, tentar, avisar, confirmar, notificar, guardado, abrir, desenhar, admin });
 
 /* ---------- início ---------- */
 async function iniciar() {
@@ -857,7 +884,7 @@ async function iniciar() {
   S.pronto = true; desenhar();
   if (!u.message_signature) abrirPerfil();
 }
-function mostrarLogin(erro = '') { desligar(); document.querySelectorAll('dialog[open]').forEach(d => d.close()); S.eu = null; S.cs.clear(); Object.assign(S, { sel: null, pronto: false, pagFim: 0, fimAcabou: false, filtro: 'abertas', tela: 'conversas', rascunhos: {}, msgs: [], contato: null, anexos: [], ets: [], et: '', agenda: { onde: '', q: '', itens: [], pagina: 1, pronto: false }, origem: null, resp: null, edit: null, rap: [], mid: { tipo: 'fotos', itens: [], prox: null, pronto: false } }); $('contatos').innerHTML = ''; citar(); S.citadas.clear(); $('texto').value = ''; $('busca').value = ''; $('entrar').hidden = false; $('e-erro').textContent = erro; modoEntrar(false); $('e-usuario').focus(); primeiroAcesso().then(modoEntrar).catch(() => {}); }
+function mostrarLogin(erro = '') { LG.parar(); desligar(); document.querySelectorAll('dialog[open]').forEach(d => d.close()); S.eu = null; S.cs.clear(); Object.assign(S, { sel: null, pronto: false, pagFim: 0, fimAcabou: false, filtro: 'abertas', tela: 'conversas', rascunhos: {}, msgs: [], contato: null, anexos: [], ets: [], et: '', agenda: { onde: '', q: '', itens: [], pagina: 1, pronto: false }, origem: null, resp: null, edit: null, rap: [], mid: { tipo: 'fotos', itens: [], prox: null, pronto: false } }); $('contatos').innerHTML = ''; citar(); S.citadas.clear(); $('texto').value = ''; $('busca').value = ''; $('entrar').hidden = false; $('e-erro').textContent = erro; modoEntrar(false); $('e-usuario').focus(); primeiroAcesso().then(modoEntrar).catch(() => {}); }
 function modoEntrar(inicio) {
   $('entrar').classList.toggle('inicio', inicio); $('e-ok').textContent = inicio ? 'Criar usuário' : 'Entrar';
   $('e-nome').required = $('e-repete').required = inicio; $('e-senha').autocomplete = inicio ? 'new-password' : 'current-password';
@@ -883,14 +910,15 @@ $('entrar').querySelector('form').onsubmit = async e => {
 $('rail').onclick = async e => {
   const t = e.target.closest('[data-tela]')?.dataset.tela; if (!t) return;
   S.tela = t; $('conversas').classList.remove('aberta'); desenhar();
-  if (t === 'config') { config(); await tentar(async () => { await carregarAtendentes(); await carregarCaixas(); await carregarEtiquetas(); await carregarRapidas(); if (admin()) S.copia = await api('GET', 'copia'); }); if (S.tela === 'config') config(); if (S.copia?.copiando) acompanharCopia(); }
+  if (t === 'config') { config(); verAparelhos(); await tentar(async () => { await carregarAtendentes(); await carregarCaixas(); await carregarEtiquetas(); await carregarRapidas(); if (admin()) S.copia = await api('GET', 'copia'); }); if (S.tela === 'config') config(); if (S.copia?.copiando) acompanharCopia(); }
   if (t === 'midias') carregarMidias(S.mid.tipo);
+  if (t === 'ligacoes') LG.carregar();
   if (t === 'contatos') carregarContatos();
 };
 $('perfil').onclick = abrirPerfil; $('ass').oninput = mostrarPrevia;
 $('d-perfil').onclose = async () => {
   const r = $('d-perfil').returnValue;
-  if (r === 'sair') { desligar(); await sair(); mostrarLogin(); }
+  if (r === 'sair') { LG.parar(); desligar(); await sair(); mostrarLogin(); }
   if (r === 'senha') { $('d-senha').querySelector('form').reset(); $('s-erro').textContent = ''; $('d-senha').showModal(); }
   if (r !== 'ok') return;
   const n = $('ass').value.trim().replace(/[*:\s]+$/, '').replace(/^\*+/, '') || S.eu.name;
@@ -916,6 +944,7 @@ $('config').onclick = e => {
   if ('novo' in b.dataset) { $('d-at').querySelector('form').reset(); $('a-erro').textContent = ''; $('d-at').showModal(); }
   if (b.dataset.senha) confirmar('Nova senha', `${g.name} sai do CRM e entra com a senha nova.`, 'Gerar senha', async () => { const r = await api('PUT', `atendentes/${g.id}`); setTimeout(credencial, 0, r); });
   if (b.dataset.tira) confirmar('Remover atendente', `${g.name} perde o acesso, e as conversas dele ficam sem atendimento.`, 'Remover', async () => { await api('DELETE', `atendentes/${g.id}`); await carregarAtendentes(); });
+  if (b.id === 'libera') liberarMicrofone().then(() => { b.blur(); return verAparelhos(); }).catch(() => avisar('Libere o microfone no navegador e tente de novo'));
   if ('copia' in b.dataset) abrirCopia();
   if ('liga' in b.dataset) conectar();
   if (b.dataset.desliga) confirmar('Desconectar o WhatsApp', 'O CRM para de receber mensagens até ler um novo QR Code.', 'Desconectar', async () => { await api('POST', `inboxes/${b.dataset.desliga}/disconnect_channel_provider`); await carregarCaixas(); });
@@ -962,6 +991,7 @@ $('cab').onclick = e => {
   if (a === 'volta') $('conversas').classList.remove('aberta');
   if (a === 'info') { S.info = !S.info; contato(); if (S.info) carregarContato(); }
   if (a === 'assumir') tentar(() => assumir(id, c.ag !== null));
+  if (a === 'ligar') LG.ligar(c);
   if (a === 'encerrar') encerrar(id);
   if (a === 'transferir') { $('para').innerHTML = S.ags.filter(g => g.id !== c.ag).map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join(''); $('recado').value = ''; $('d-transf').dataset.c = id; $('d-transf').returnValue = ''; $('d-transf').showModal(); }
 };
@@ -1001,6 +1031,8 @@ $('config').onchange = e => {
       notificar('Nacional CRM', 'Os avisos vão aparecer assim.');
     });
   }
+  if (e.target.id === 'toca') { S.toca = e.target.checked; guardar('crm_toca', S.toca); e.target.blur(); config(); LG.cartoes(); }
+  if (e.target.id === 'mic-lig' || e.target.id === 'fone') guardar(`crm_${e.target.id}`, e.target.value);
   if (e.target.id === 'som') { S.som = e.target.checked; guardar('crm_som', S.som); tocar(); }
 };
 $('m-msg').onclick = () => { S.nota = false; modo(); }; $('m-nota').onclick = () => { if (S.resp || S.edit) largar(); S.nota = true; parar(false); modo(); };
@@ -1043,7 +1075,7 @@ $('arq').onchange = () => { const f = [...$('arq').files]; $('arq').value = ''; 
 // Copiar do Excel ou do Word traz texto e imagem juntos; nesse caso vale o texto.
 document.addEventListener('paste', e => {
   const f = [...(e.clipboardData?.files || [])];
-  if (!f.length || e.clipboardData.getData('text/plain') || S.tela !== 'conversas' || !S.sel || (e.target.closest?.('input,textarea') && e.target.id !== 'texto')) return;
+  if (!f.length || e.clipboardData.getData('text/plain') || !noFio() || !S.sel || (e.target.closest?.('input,textarea') && e.target.id !== 'texto')) return;
   e.preventDefault(); anexar(f);
 });
 const comArquivo = e => e.dataTransfer?.types.includes('Files'), alvo = document.querySelector('.right');

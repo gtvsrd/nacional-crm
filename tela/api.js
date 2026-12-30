@@ -45,6 +45,9 @@ export async function api(metodo, rota, corpo) {
   return dados;
 }
 
+// Aviso final, que o navegador entrega mesmo com a página fechando.
+export const adeus = rota => { fetch(`/api/v1/accounts/${conta}/${rota}`, { method: 'POST', keepalive: true, headers: { Accept: 'application/json', ...sessao } }).catch(() => {}); };
+
 // Por dentro, o servidor guarda cada usuário como um endereço interno.
 const DOMINIO = '@nacional.local';
 export const usuarioDe = email => (email || '').replace(DOMINIO, '');

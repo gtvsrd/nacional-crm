@@ -84,6 +84,50 @@ function clienteResponde(cv) {
   setTimeout(() => { if (cv.status === 'open') chegarMensagem(cv, 'Certo, obrigado!'); }, 6000);
 }
 
+/* Ligações */
+const ligs = [];
+const pend = () => ligs.filter(l => l.resultado === 'perdida' && !l.resolvida).length;
+const novaLig = (cv, mais) => { const c = contatos[cv.contato - 1], l = { id: seq++, direcao: 'recebida', video: false, situacao: 'tocando', resultado: null, conversa: cv.id, contato: c.id, nome: c.name, telefone: c.phone_number, foto: c.thumbnail || null, atendente: null, por: null, responsavel: cv.ag, inicio: agora(), atendida: null, duracao: null, resolvida: false, resolvida_por: null, nota: null, nota_por: null, sdp: 'previa', ...mais }; ligs.unshift(l); return l; };
+const avisaLig = l => emitir('ligacao', { ...l, pendentes: pend() });
+const daLig = l => conversas.find(c => c.id === l.conversa);
+function fimLig(l, resultado) {
+  if (l.situacao === 'fim') return;
+  const t = agora(), cv = daLig(l), s = l.atendida ? t - l.atendida : 0, tempo = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  Object.assign(l, { situacao: 'fim', resultado, duracao: l.atendida ? s : null, sdp: undefined });
+  fato(cv, { atendida: l.direcao === 'feita' ? `${l.por} ligou, ${tempo}` : `Ligação atendida por ${l.por}, ${tempo}`, celular: 'Ligação atendida no celular', recusada: `Ligação recusada por ${eu.name}`, sem_resposta: `${l.por} ligou, sem resposta`, perdida: 'Ligação perdida' }[resultado]);
+  cv.msgs.at(-1).source_id = `call:${l.id}`;
+  if (resultado === 'perdida') { cv.status = 'open'; cv.waiting_since ||= l.inicio; }
+  if (resultado === 'atendida' || resultado === 'celular') { cv.waiting_since = 0; ligs.forEach(x => { if (x.conversa === cv.id && x.resultado === 'perdida' && !x.resolvida) Object.assign(x, { resolvida: true, resolvida_por: l.por }); }); }
+  mudou(cv); avisaLig(l);
+}
+function exemplosLig() {
+  const t = agora(), d = (i, m, resultado, mais) => { const l = novaLig(conversas[i], { inicio: t - m * 60, situacao: 'fim', resultado, sdp: undefined, ...mais }); return l; };
+  d(3, 2900, 'sem_resposta', { direcao: 'feita', atendente: 3, por: usuarios[2].name });
+  d(6, 1530, 'perdida', { resolvida: true, resolvida_por: usuarios[1].name, nota: 'Queria saber do prazo da garantia', nota_por: usuarios[1].name });
+  d(5, 180, 'celular'); d(0, 95, 'atendida', { atendente: 1, por: usuarios[0].name, duracao: 192 }); d(2, 40, 'atendida', { direcao: 'feita', atendente: 2, por: usuarios[1].name, duracao: 47 });
+  d(4, 26, 'perdida');
+}
+function ligarPrevia(i) { const cv = conversas[i % conversas.length], l = novaLig(cv); avisaLig(l); setTimeout(() => { if (l.situacao === 'tocando') fimLig(l, 'perdida'); }, 25000); return l; }
+function ligacao(metodo, id, acao, q, corpo) {
+  if (!ligs.length) exemplosLig();
+  const l = ligs.find(x => x.id === id);
+  if (acao === 'atender') { if (l.situacao !== 'tocando') throw new Falha(409, 'A ligação já terminou.'); const cv = daLig(l); cv.ag ??= eu.id; cv.waiting_since = 0; mudou(cv); Object.assign(l, { situacao: 'em_curso', atendente: eu.id, por: eu.name, atendida: agora() }); avisaLig(l); return l; }
+  if (acao === 'recusar') { fimLig(l, 'recusada'); return {}; }
+  if (acao === 'encerrar') { fimLig(l, l.situacao === 'em_curso' ? 'atendida' : 'sem_resposta'); return {}; }
+  if (acao === 'sinal') return {};
+  if (metodo === 'DELETE') { ligs.splice(ligs.indexOf(l), 1); return {}; }
+  if (metodo === 'PUT') { if ('nota' in corpo) Object.assign(l, { nota: corpo.nota.trim() || null, nota_por: eu.name }); if ('resolvida' in corpo) Object.assign(l, { resolvida: corpo.resolvida, resolvida_por: corpo.resolvida ? eu.name : null }); avisaLig(l); return l; }
+  if (metodo === 'POST') {
+    const n = novaLig(conversas.find(c => c.id === corpo.conversa), { direcao: 'feita', atendente: eu.id, por: eu.name, sdp: undefined }); avisaLig(n);
+    setTimeout(() => { if (n.situacao === 'tocando') { Object.assign(n, { situacao: 'em_curso', atendida: agora(), sdp: 'previa' }); avisaLig(n); } }, 3000);
+    return n;
+  }
+  if (acao === 'ativas') return { payload: ligs.filter(x => x.situacao !== 'fim'), pendentes: pend() };
+  const f = q.get('filtro');
+  return { payload: ligs.filter(x => x.situacao === 'fim' && (f === 'perdidas' ? x.resultado === 'perdida' : f === 'recebidas' ? x.direcao === 'recebida' : f === 'feitas' ? x.direcao === 'feita' : true)), proxima: null, pendentes: pend() };
+}
+export const adeus = () => {};
+
 export async function api(metodo, rota, corpo) {
   await espera(90);
   if (caiu) throw new Falha(0, 'Sem conexão com o servidor');
@@ -147,6 +191,7 @@ export async function api(metodo, rota, corpo) {
     const t = q.get('q').toLowerCase(), r = todos.filter(a => a.nome.toLowerCase().includes(t) || (tel(t).length > 2 && tel(a.telefone).includes(tel(t)))), g = { celular: a => a.no_celular, crm: a => !a.no_celular && !!(a.nome_crm || a.nome_celular), nao: a => !a.no_celular && !a.nome_crm && !a.nome_celular };
     return copia({ payload: r.filter(g[q.get('onde')] || (() => true)).sort((a, b) => a.nome.localeCompare(b.nome)), totais: { todos: r.length, ...Object.fromEntries(Object.entries(g).map(([k, f]) => [k, r.filter(f).length])) }, mais: false });
   }
+  if (p[0] === 'ligacoes') return copia(ligacao(metodo, id, p[1] === 'ativas' ? 'ativas' : p[2], q, corpo));
   if (p[0] === 'midias') {
     const tipos = { fotos: ['image'], videos: ['video'], documentos: ['file'], audios: ['audio'] }[q.get('tipo')];
     return { payload: copia(conversas.flatMap(cv => cv.msgs.filter(m => !m.private).flatMap(m => m.attachments.filter(a => tipos.includes(a.file_type)).map(a => ({ ...a, conversa: cv.id, nome: contatos[cv.contato - 1].name, recebida: m.message_type === 0, quando: m.created_at })))).sort((a, b) => b.quando - a.quando)), proxima: null };
@@ -224,6 +269,8 @@ const $ = i => document.getElementById(i);
 const falas = ['Olá, ainda tem vela de ignição da Biz?', 'Pode me passar o preço da bateria 5 amperes?', 'Quando sai a próxima entrega?', 'Alguém pode me atender?'];
 let k = 0;
 $('pv-msg').onclick = () => { chegarMensagem(conversas[[9, 5, 8, 1][k % 4]], falas[k % 4]); k++; };
+let kl = 0;
+$('pv-lig').onclick = () => { ligarPrevia([1, 5, 8][kl++ % 3]); };
 $('pv-colega').onclick = () => {
   const cv = conversas.find(c => c.status === 'open' && c.ag === null); if (!cv) return;
   const col = usuarios.find(u => u.id !== eu.id && u.role === 'agent'); cv.ag = col.id; fato(cv, `${col.name} assumiu a conversa`);
