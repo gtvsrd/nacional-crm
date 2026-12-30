@@ -266,6 +266,11 @@ select:hover:not(:focus){border-color:var(--mute)!important}
 #emlig{display:flex;align-items:center;gap:8px;flex:none;background:#187f43;color:#fff;padding:5px 12px}#emlig[hidden]{display:none}#emlig .q{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;color:#fff;font-weight:400;text-align:left;padding:0 4px;min-height:38px}#emlig .q svg{width:19px;flex:none}#emlig b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#emlig .relogio{font-variant-numeric:tabular-nums}
 #emlig .rd{width:38px;height:38px;min-height:38px;background:#0003;border-color:transparent;color:#fff}#emlig .rd.on{background:#fff;color:#16181c}#emlig .rd.verm{background:#c42b2b}
 body:has(#emlig:not([hidden])) #chamadas{top:60px}
+/* Botões sobre a linha escolhida: fundo e borda próprios, porque os comuns somem no azul. */
+.lac .bt{background:light-dark(#fff,#3a4d78);border-color:light-dark(#8fa9de,#6d86bd);color:light-dark(#1b3a78,#fff)}
+.lac .bt:hover{background:light-dark(#d3e0fb,#4a6096)}
+.lac .bt.fora:hover{background:#c42b2b;border-color:#c42b2b;color:#fff}
+.lac .bt.on{background:#187f43;border-color:#187f43;color:#fff}
 
 .rod{font-size:13px;color:var(--mute);text-align:center;padding:4px 12px;border-top:1px solid var(--line);flex:none}.rod button,.rod select{min-height:28px;font-size:13px;padding:0 10px;margin:2px 3px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}</style>
 </head><body>
@@ -280,7 +285,7 @@ body:has(#emlig:not([hidden])) #chamadas{top:60px}
   <p id="e-erro" role="alert"></p>
   <div class="fim"><button class="go" id="e-ok">Entrar</button></div>
 </form>
-<footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.6.0 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
+<footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.6.1 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
   <a href="https://github.com/gtvsrd" target="_blank" rel="noopener" title="Abrir o perfil no GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>github.com/gtvsrd</a></footer>
 </section>
 
@@ -339,7 +344,7 @@ body:has(#emlig:not([hidden])) #chamadas{top:60px}
   <main id="midias" class="pag" hidden></main>
   <main id="painel" class="pag" hidden></main>
   <main id="config" class="pag" hidden></main>
-  <footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.6.0 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
+  <footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.6.1 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
   <a href="https://github.com/gtvsrd" target="_blank" rel="noopener" title="Abrir o perfil no GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>github.com/gtvsrd</a></footer>
 <div class="rod"><label>Prévia <select id="pv-quem"></select></label><button id="pv-msg">Simular mensagem</button><button id="pv-lig">Simular ligação</button><button id="pv-colega">Colega assume</button><button id="pv-et">Etiquetar no celular</button><button id="pv-queda">Derrubar servidor</button></div>
 </div>
