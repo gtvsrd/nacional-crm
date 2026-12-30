@@ -221,6 +221,7 @@ Rails.application.config.to_prepare do
   Whatsapp::Session::Inbound::Dispatcher.prepend(NacionalCrm::Ligacoes)
   Whatsapp::Session::Backends::Connector::Backend.prepend(NacionalCrm::ComVoz)
   Message.after_create_commit { (Nacional::Ligacao.preparar; Nacional::Ligacao.respondida(self)) if outgoing? && !private? }
+  Conversation.after_update_commit { (Nacional::Ligacao.preparar; Nacional::Ligacao.encerrada(self)) if saved_change_to_status? && resolved? }
   # Quem chega depois da agenda já entra com o nome salvo.
   Contact.after_save_commit { NacionalCrm.nomear(self) if saved_change_to_phone_number? || saved_change_to_identifier? }
   NacionalCrm.const_set(:SalvarContato, Class.new(Data.define(:party, :name)) do
@@ -251,7 +252,6 @@ Rails.application.routes.prepend do
     get 'ligacoes/ativas', to: 'nacional/ligacoes#ativas'
     post 'ligacoes', to: 'nacional/ligacoes#create'
     %w[atender recusar encerrar sinal].each { |a| post "ligacoes/:id/#{a}", to: "nacional/ligacoes##{a}" }
-    put 'ligacoes/:id', to: 'nacional/ligacoes#update'
     delete 'ligacoes/:id', to: 'nacional/ligacoes#destroy'
     post 'atendentes', to: 'nacional/atendentes#create'
     put 'atendentes/:id', to: 'nacional/atendentes#update'

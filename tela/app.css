@@ -256,7 +256,7 @@ select:hover:not(:focus){border-color:var(--mute)!important}
 .rd.verde,.rd.verde:hover{background:#187f43;border-color:#187f43;color:#fff}.rd.verm,.rd.verm:hover{background:#c42b2b;border-color:#c42b2b;color:#fff}.rd.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}.rd:disabled{opacity:.4}
 @media (prefers-reduced-motion:no-preference){.toca .verde:not(:disabled){animation:chama 1.4s infinite}}@keyframes chama{0%{box-shadow:0 0 0 0 #1f995099}80%,to{box-shadow:0 0 0 12px #1f995000}}
 .lg{border-bottom:1px solid var(--line)}.lg .conv{border:0;background:none}.lg[aria-current=true]{background:var(--sel)}.lg .sinal{font-size:14px;color:var(--mute)}.lg .sinal.sem{color:var(--red);font-weight:600}.lg .sinal.bom svg:first-child{color:light-dark(#157a40,#4cc27e)}
-.lac{display:flex;gap:6px;padding:0 12px 10px 66px}.lac .bt.on{color:light-dark(#157a40,#4cc27e)}.lnota{margin:-4px 12px 10px 66px;font-size:14px;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere}#l-nota{display:block;width:calc(100% - 78px);margin:0 12px 10px 66px;min-height:64px}
+.lac{display:flex;gap:6px;padding:0 12px 10px 66px}
 .ev svg{width:14px;height:14px;vertical-align:-2px;margin-right:5px}
 #emlig{display:flex;align-items:center;gap:8px;flex:none;background:#187f43;color:#fff;padding:5px 12px}#emlig[hidden]{display:none}#emlig .q{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;color:#fff;font-weight:400;text-align:left;padding:0 4px;min-height:38px}#emlig .q svg{width:19px;flex:none}#emlig b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#emlig .relogio{font-variant-numeric:tabular-nums}
 #emlig .rd{width:38px;height:38px;min-height:38px;background:#0003;border-color:transparent;color:#fff}#emlig .rd.on{background:#fff;color:#16181c}#emlig .rd.verm{background:#c42b2b}
@@ -265,6 +265,5 @@ body:has(#emlig:not([hidden])) #chamadas{top:60px}
 .lac .bt{background:light-dark(#fff,#3a4d78);border-color:light-dark(#8fa9de,#6d86bd);color:light-dark(#1b3a78,#fff)}
 .lac .bt:hover{background:light-dark(#d3e0fb,#4a6096)}
 .lac .bt.fora:hover{background:#c42b2b;border-color:#c42b2b;color:#fff}
-.lac .bt.on{background:#187f43;border-color:#187f43;color:#fff}
 /* Da direita para a esquerda: ligar, o mais usado, fica na ponta, alinhado com a hora e o atendente. */
 .lac{flex-direction:row-reverse}

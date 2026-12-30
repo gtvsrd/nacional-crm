@@ -18,7 +18,7 @@ const DESENHO = { todas: 'todas', perdidas: 'perdida', recebidas: 'recebida', fe
 const FRASE = { atendida: 'Atendida', celular: 'Atendida no celular', perdida: 'Perdida', recusada: 'Recusada', sem_resposta: 'Sem resposta', falhou: 'Não completou' };
 
 export function criarLigacoes({ $, S, api, adeus, esc, av, agente, hora, dia, hoje, seg, bt, quantia, pintar, tentar, avisar, confirmar, notificar, guardado, abrir, desenhar, admin }) {
-  const L = { vivas: new Map(), minha: null, voz: null, mudo: false, caladas: new Set(), itens: [], filtro: 'todas', prox: null, pronto: false, pendentes: 0, sel: null, nota: null };
+  const L = { vivas: new Map(), minha: null, voz: null, mudo: false, caladas: new Set(), itens: [], filtro: 'todas', prox: null, pronto: false, pendentes: 0, sel: null };
   const ico = d => `<svg viewBox="0 0 24 24">${D[d]}</svg>`;
   const redondo = (acao, d, nome, cor = '', extra = '') => `<button class="rd ${cor}" data-l="${acao}" title="${nome}" aria-label="${nome}" ${extra}>${ico(d)}</button>`;
   const tempo = l => seg(Math.max(0, Math.floor(Date.now() / 1000 - l.atendida)));
@@ -150,25 +150,19 @@ export function criarLigacoes({ $, S, api, adeus, esc, av, agente, hora, dia, ho
     L.indo = true; const r = await tentar(() => api('GET', `ligacoes?filtro=${f}&antes=${p}`)); L.indo = false;
     if (r && f === L.filtro) { L.itens.push(...r.payload); L.prox = r.proxima; lista(); }
   }
+  // Perdida em vermelho está pendente; em cinza, alguém já respondeu, retornou ou encerrou a conversa.
   function linha(l) {
     const viva = l.situacao !== 'fim', perdida = l.resultado === 'perdida', aberta = L.sel === l.id && !viva;
     const cor = perdida ? 'sem' : ['recusada', 'sem_resposta', 'falhou'].includes(l.resultado) ? '' : 'bom';
     const frase = viva ? (l.situacao === 'tocando' ? 'Chamando' : 'Em ligação') : l.resultado === 'atendida' ? seg(l.duracao ?? 0) : FRASE[l.resultado];
-    const acoes = aberta ? `<div class="lac">${l.telefone ? `<button class="bt" data-h="ligar" title="Ligar" aria-label="Ligar">${ico('atender')}</button>` : ''}${perdida ? bt('certo', l.resolvida ? 'Voltar a pendente' : 'Marcar como resolvida', 'data-h="resolver"', l.resolvida ? 'on' : '') : ''}${bt('lapis', 'Anotar', 'data-h="nota"')}${admin() ? bt('lixo', 'Apagar', 'data-h="apagar"', 'fora') : ''}</div>` : '';
-    const nota = aberta && L.nota !== null ? `<textarea id="l-nota" maxlength="1000" aria-label="Anotação" placeholder="Anotação">${esc(L.nota)}</textarea>` : l.nota ? `<p class="lnota" title="${esc(l.nota_por ?? '')}">${esc(l.nota)}</p>` : '';
-    return `<div class="lg" data-id="${l.id}" aria-current="${aberta}"><button class="conv" data-h="abrir">${av(l.nome, l.contato ?? 0, l.foto)}<div><div class="lin"><b>${esc(l.nome)}</b><span class="hr">${hoje(l.inicio * 1000) ? hora(l.inicio * 1000) : `${dia(l.inicio * 1000)} ${hora(l.inicio * 1000)}`}</span></div><div class="lin"><span class="sinal ${perdida && l.resolvida ? '' : cor}" title="${l.direcao === 'feita' ? 'Feita' : 'Recebida'}${l.resolvida ? `, resolvida por ${esc(l.resolvida_por ?? '')}` : ''}">${ico(perdida ? 'perdida' : l.direcao)}${l.video ? 'Vídeo, ' : ''}${frase}${l.resolvida ? '<svg viewBox="0 0 24 24"><path d="m4 12.500 5 5L20 6.500"/></svg>' : ''}</span>${l.por ? `<span class="quem">${esc(l.por)}</span>` : ''}</div></div></button>${acoes}${nota}</div>`;
+    const acoes = aberta ? `<div class="lac">${l.telefone ? `<button class="bt" data-h="ligar" title="Ligar" aria-label="Ligar">${ico('atender')}</button>` : ''}${admin() ? bt('lixo', 'Apagar', 'data-h="apagar"', 'fora') : ''}</div>` : '';
+    return `<div class="lg" data-id="${l.id}" aria-current="${aberta}"><button class="conv" data-h="abrir">${av(l.nome, l.contato ?? 0, l.foto)}<div><div class="lin"><b>${esc(l.nome)}</b><span class="hr">${hoje(l.inicio * 1000) ? hora(l.inicio * 1000) : `${dia(l.inicio * 1000)} ${hora(l.inicio * 1000)}`}</span></div><div class="lin"><span class="sinal ${perdida && l.resolvida ? '' : cor}" title="${l.direcao === 'feita' ? 'Feita' : 'Recebida'}${l.resolvida ? `, resolvida por ${esc(l.resolvida_por ?? '')}` : ''}">${ico(perdida ? 'perdida' : l.direcao)}${l.video ? 'Vídeo, ' : ''}${frase}</span>${l.por ? `<span class="quem">${esc(l.por)}</span>` : ''}</div></div></button>${acoes}</div>`;
   }
   function lista() {
     pintar($('l-filtros'), Object.entries(FILTROS).map(([k, n]) => `<button data-f="${k}" title="${n}" aria-label="${n}" aria-pressed="${L.filtro === k}"><i>${ico(DESENHO[k])}${k === 'perdidas' && L.pendentes ? quantia(L.pendentes) : ''}</i></button>`).join(''));
     $('l-qual').textContent = FILTROS[L.filtro];
-    if (document.activeElement?.id === 'l-nota') return; // não apaga o que está sendo escrito
     const vivas = L.filtro === 'todas' ? [...L.vivas.values()].filter(l => l.situacao === 'em_curso') : [];
     pintar($('l-lista'), [...vivas, ...L.itens].map(linha).join('') || `<p class="vazio">${L.pronto ? 'Nenhuma ligação' : 'Carregando…'}</p>`);
-  }
-  async function salvarNota(l, texto) {
-    L.nota = null;
-    if (texto.trim() !== (l.nota ?? '')) { const r = await tentar(() => api('PUT', `ligacoes/${l.id}`, { nota: texto })); if (r) guardarItem(r); }
-    lista();
   }
 
   /* ---------- cliques ---------- */
@@ -181,19 +175,15 @@ export function criarLigacoes({ $, S, api, adeus, esc, av, agente, hora, dia, ho
     if (a === 'mudo') { L.mudo = !L.mudo; L.voz?.mudo(L.mudo); cartoes(); }
     if (a === 'ver') { const c = (L.vivas.get(L.minha) ?? L.ligando)?.conversa; if (c) abrir(c); }
   };
-  $('l-filtros').onclick = e => { const f = e.target.closest('[data-f]')?.dataset.f; if (f) { L.filtro = f; L.sel = L.nota = null; carregar(); } };
+  $('l-filtros').onclick = e => { const f = e.target.closest('[data-f]')?.dataset.f; if (f) { L.filtro = f; L.sel = null; carregar(); } };
   $('l-lista').onscroll = () => { const x = $('l-lista'); if (x.scrollHeight - x.scrollTop - x.clientHeight < 300) mais(); };
   $('l-lista').onclick = e => {
     const h = e.target.closest('[data-h]')?.dataset.h, id = +e.target.closest('.lg')?.dataset.id; if (!h) return;
     const l = L.itens.find(x => x.id === id) ?? L.vivas.get(id); if (!l) return;
-    if (h === 'abrir') { L.sel = id; L.nota = null; lista(); if (l.conversa) tentar(() => abrir(l.conversa, true)); }
+    if (h === 'abrir') { L.sel = id; lista(); if (l.conversa) tentar(() => abrir(l.conversa, true)); }
     if (h === 'ligar') ligar({ id: l.conversa, nome: l.nome, contato: l.contato, foto: l.foto });
-    if (h === 'resolver') tentar(async () => { guardarItem(await api('PUT', `ligacoes/${id}`, { resolvida: !l.resolvida })); lista(); });
-    if (h === 'nota') { L.nota = l.nota ?? ''; lista(); $('l-nota')?.focus(); }
     if (h === 'apagar') confirmar('Apagar ligação', 'Some do histórico para toda a equipe.', 'Apagar', async () => { await api('DELETE', `ligacoes/${id}`); L.itens = L.itens.filter(x => x.id !== id); L.sel = null; lista(); });
   };
-  $('l-lista').addEventListener('focusout', e => { if (e.target.id === 'l-nota') { const v = e.target.value, l = L.itens.find(x => x.id === L.sel); setTimeout(() => l && L.nota !== null && salvarNota(l, v)); } });
-  $('l-lista').addEventListener('keydown', e => { if (e.target.id !== 'l-nota') return; if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.target.blur(); } if (e.key === 'Escape') { L.nota = null; e.target.blur(); lista(); } });
   // Fechar o CRM derruba a ligação deste computador: o navegador pergunta antes.
   addEventListener('beforeunload', e => { if (ocupado()) e.preventDefault(); });
   addEventListener('pagehide', () => { if (L.minha) { adeus(`ligacoes/${L.minha}/encerrar`); largar(); } });

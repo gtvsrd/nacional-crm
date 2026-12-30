@@ -30,7 +30,7 @@ function mensagem(cv, tipo, content, extra = {}) {
   const m = { id: seq, source_id: `PV${seq++}`, content, message_type: tipo, private: false, status: 'sent', created_at: agora(), conversation_id: cv.id, content_attributes: {}, attachments: [], ...extra };
   cv.msgs.push(m); cv.last_activity_at = m.created_at;
   if (tipo === 0) { cv.unread_count++; cv.waiting_since ||= m.created_at; }
-  if (tipo === 1 && !m.private) { cv.waiting_since = 0; }
+  if (tipo === 1 && !m.private) { cv.waiting_since = 0; resolveLigs(cv, eu.name); }
   return m;
 }
 const anexo = (file_type, data_url, titulo) => ({ id: seq++, file_type, data_url, thumb_url: file_type === 'image' ? data_url : '', fallback_title: titulo });
@@ -87,7 +87,9 @@ function clienteResponde(cv) {
 /* Ligações */
 const ligs = [];
 const pend = () => ligs.filter(l => l.resultado === 'perdida' && !l.resolvida).length;
-const novaLig = (cv, mais) => { const c = contatos[cv.contato - 1], l = { id: seq++, direcao: 'recebida', video: false, situacao: 'tocando', resultado: null, conversa: cv.id, contato: c.id, nome: c.name, telefone: c.phone_number, foto: c.thumbnail || null, atendente: null, por: null, responsavel: cv.ag, inicio: agora(), atendida: null, duracao: null, resolvida: false, resolvida_por: null, nota: null, nota_por: null, sdp: 'previa', ...mais }; ligs.unshift(l); return l; };
+// Responder, retornar ou encerrar a conversa tira a perdida das pendentes.
+const resolveLigs = (cv, por) => { const r = ligs.filter(x => x.conversa === cv.id && x.resultado === 'perdida' && !x.resolvida); r.forEach(x => Object.assign(x, { resolvida: true, resolvida_por: por })); if (r.length) emitir('ligacoes', { pendentes: pend() }); };
+const novaLig = (cv, mais) => { const c = contatos[cv.contato - 1], l = { id: seq++, direcao: 'recebida', video: false, situacao: 'tocando', resultado: null, conversa: cv.id, contato: c.id, nome: c.name, telefone: c.phone_number, foto: c.thumbnail || null, atendente: null, por: null, responsavel: cv.ag, inicio: agora(), atendida: null, duracao: null, resolvida: false, resolvida_por: null, sdp: 'previa', ...mais }; ligs.unshift(l); return l; };
 const avisaLig = l => emitir('ligacao', { ...l, pendentes: pend() });
 const daLig = l => conversas.find(c => c.id === l.conversa);
 function fimLig(l, resultado) {
@@ -97,13 +99,13 @@ function fimLig(l, resultado) {
   fato(cv, { atendida: l.direcao === 'feita' ? `${l.por} ligou, ${tempo}` : `Ligação atendida por ${l.por}, ${tempo}`, celular: 'Ligação atendida no celular', recusada: `Ligação recusada por ${eu.name}`, sem_resposta: `${l.por} ligou, sem resposta`, perdida: 'Ligação perdida' }[resultado]);
   cv.msgs.at(-1).source_id = `call:${l.id}`;
   if (resultado === 'perdida') { cv.status = 'open'; cv.waiting_since ||= l.inicio; }
-  if (resultado === 'atendida' || resultado === 'celular') { cv.waiting_since = 0; ligs.forEach(x => { if (x.conversa === cv.id && x.resultado === 'perdida' && !x.resolvida) Object.assign(x, { resolvida: true, resolvida_por: l.por }); }); }
+  if (resultado === 'atendida' || resultado === 'celular') { cv.waiting_since = 0; resolveLigs(cv, l.por); }
   mudou(cv); avisaLig(l);
 }
 function exemplosLig() {
   const t = agora(), d = (i, m, resultado, mais) => { const l = novaLig(conversas[i], { inicio: t - m * 60, situacao: 'fim', resultado, sdp: undefined, ...mais }); return l; };
   d(3, 2900, 'sem_resposta', { direcao: 'feita', atendente: 3, por: usuarios[2].name });
-  d(6, 1530, 'perdida', { resolvida: true, resolvida_por: usuarios[1].name, nota: 'Queria saber do prazo da garantia', nota_por: usuarios[1].name });
+  d(6, 1530, 'perdida', { resolvida: true, resolvida_por: usuarios[1].name });
   d(5, 180, 'celular'); d(0, 95, 'atendida', { atendente: 1, por: usuarios[0].name, duracao: 192 }); d(2, 40, 'atendida', { direcao: 'feita', atendente: 2, por: usuarios[1].name, duracao: 47 });
   d(4, 26, 'perdida');
 }
@@ -116,7 +118,6 @@ function ligacao(metodo, id, acao, q, corpo) {
   if (acao === 'encerrar') { fimLig(l, l.situacao === 'em_curso' ? 'atendida' : 'sem_resposta'); return {}; }
   if (acao === 'sinal') return {};
   if (metodo === 'DELETE') { ligs.splice(ligs.indexOf(l), 1); return {}; }
-  if (metodo === 'PUT') { if ('nota' in corpo) Object.assign(l, { nota: corpo.nota.trim() || null, nota_por: eu.name }); if ('resolvida' in corpo) Object.assign(l, { resolvida: corpo.resolvida, resolvida_por: corpo.resolvida ? eu.name : null }); avisaLig(l); return l; }
   if (metodo === 'POST') {
     const n = novaLig(conversas.find(c => c.id === corpo.conversa), { direcao: 'feita', atendente: eu.id, por: eu.name, sdp: undefined }); avisaLig(n);
     setTimeout(() => { if (n.situacao === 'tocando') { Object.assign(n, { situacao: 'em_curso', atendida: agora(), sdp: 'previa' }); avisaLig(n); } }, 3000);
@@ -225,7 +226,7 @@ export async function api(metodo, rota, corpo) {
   if (!p[2]) return ficha(cv);
   if (p[2] === 'attachments') return { payload: copia(cv.msgs.flatMap(m => m.attachments).reverse()) };
   if (p[2] === 'update_last_seen') { cv.unread_count = 0; mudou(cv); return {}; }
-  if (p[2] === 'toggle_status') { cv.status = corpo.status; fato(cv, `${eu.name} ${corpo.status === 'open' ? 'reabriu' : 'encerrou'} a conversa`); return {}; }
+  if (p[2] === 'toggle_status') { cv.status = corpo.status; if (corpo.status === 'resolved') resolveLigs(cv, eu.name); fato(cv, `${eu.name} ${corpo.status === 'open' ? 'reabriu' : 'encerrou'} a conversa`); return {}; }
   if (p[2] === 'assignments') {
     const a = usuarios.find(x => x.id === corpo.assignee_id); cv.ag = a?.id ?? null;
     if (a) fato(cv, a.id === eu.id ? `${eu.name} assumiu a conversa` : `${eu.name} transferiu a conversa para ${a.name}`); else mudou(cv);

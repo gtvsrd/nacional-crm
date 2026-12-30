@@ -261,7 +261,7 @@ select:hover:not(:focus){border-color:var(--mute)!important}
 .rd.verde,.rd.verde:hover{background:#187f43;border-color:#187f43;color:#fff}.rd.verm,.rd.verm:hover{background:#c42b2b;border-color:#c42b2b;color:#fff}.rd.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}.rd:disabled{opacity:.4}
 @media (prefers-reduced-motion:no-preference){.toca .verde:not(:disabled){animation:chama 1.4s infinite}}@keyframes chama{0%{box-shadow:0 0 0 0 #1f995099}80%,to{box-shadow:0 0 0 12px #1f995000}}
 .lg{border-bottom:1px solid var(--line)}.lg .conv{border:0;background:none}.lg[aria-current=true]{background:var(--sel)}.lg .sinal{font-size:14px;color:var(--mute)}.lg .sinal.sem{color:var(--red);font-weight:600}.lg .sinal.bom svg:first-child{color:light-dark(#157a40,#4cc27e)}
-.lac{display:flex;gap:6px;padding:0 12px 10px 66px}.lac .bt.on{color:light-dark(#157a40,#4cc27e)}.lnota{margin:-4px 12px 10px 66px;font-size:14px;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere}#l-nota{display:block;width:calc(100% - 78px);margin:0 12px 10px 66px;min-height:64px}
+.lac{display:flex;gap:6px;padding:0 12px 10px 66px}
 .ev svg{width:14px;height:14px;vertical-align:-2px;margin-right:5px}
 #emlig{display:flex;align-items:center;gap:8px;flex:none;background:#187f43;color:#fff;padding:5px 12px}#emlig[hidden]{display:none}#emlig .q{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;color:#fff;font-weight:400;text-align:left;padding:0 4px;min-height:38px}#emlig .q svg{width:19px;flex:none}#emlig b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#emlig .relogio{font-variant-numeric:tabular-nums}
 #emlig .rd{width:38px;height:38px;min-height:38px;background:#0003;border-color:transparent;color:#fff}#emlig .rd.on{background:#fff;color:#16181c}#emlig .rd.verm{background:#c42b2b}
@@ -270,7 +270,6 @@ body:has(#emlig:not([hidden])) #chamadas{top:60px}
 .lac .bt{background:light-dark(#fff,#3a4d78);border-color:light-dark(#8fa9de,#6d86bd);color:light-dark(#1b3a78,#fff)}
 .lac .bt:hover{background:light-dark(#d3e0fb,#4a6096)}
 .lac .bt.fora:hover{background:#c42b2b;border-color:#c42b2b;color:#fff}
-.lac .bt.on{background:#187f43;border-color:#187f43;color:#fff}
 /* Da direita para a esquerda: ligar, o mais usado, fica na ponta, alinhado com a hora e o atendente. */
 .lac{flex-direction:row-reverse}
 
@@ -287,7 +286,7 @@ body:has(#emlig:not([hidden])) #chamadas{top:60px}
   <p id="e-erro" role="alert"></p>
   <div class="fim"><button class="go" id="e-ok">Entrar</button></div>
 </form>
-<footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.6.2 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
+<footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.6.3 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
   <a href="https://github.com/gtvsrd" target="_blank" rel="noopener" title="Abrir o perfil no GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>github.com/gtvsrd</a></footer>
 </section>
 
@@ -346,7 +345,7 @@ body:has(#emlig:not([hidden])) #chamadas{top:60px}
   <main id="midias" class="pag" hidden></main>
   <main id="painel" class="pag" hidden></main>
   <main id="config" class="pag" hidden></main>
-  <footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.6.2 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
+  <footer class="rodape"><span>© <span class="ano">2026</span> <b>Nacional CRM</b> v1.6.3 · <span class="largo">Projetado e desenvolvido por </span><b>Gustavo Rodrigues</b><span class="largo"> para a <b>Nacional Motos</b>.</span></span>
   <a href="https://github.com/gtvsrd" target="_blank" rel="noopener" title="Abrir o perfil no GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>github.com/gtvsrd</a></footer>
 <div class="rod"><label>Prévia <select id="pv-quem"></select></label><button id="pv-msg">Simular mensagem</button><button id="pv-lig">Simular ligação</button><button id="pv-colega">Colega assume</button><button id="pv-et">Etiquetar no celular</button><button id="pv-queda">Derrubar servidor</button></div>
 </div>
@@ -761,7 +760,7 @@ const DESENHO = { todas: 'todas', perdidas: 'perdida', recebidas: 'recebida', fe
 const FRASE = { atendida: 'Atendida', celular: 'Atendida no celular', perdida: 'Perdida', recusada: 'Recusada', sem_resposta: 'Sem resposta', falhou: 'Não completou' };
 
 function criarLigacoes({ $, S, api, adeus, esc, av, agente, hora, dia, hoje, seg, bt, quantia, pintar, tentar, avisar, confirmar, notificar, guardado, abrir, desenhar, admin }) {
-  const L = { vivas: new Map(), minha: null, voz: null, mudo: false, caladas: new Set(), itens: [], filtro: 'todas', prox: null, pronto: false, pendentes: 0, sel: null, nota: null };
+  const L = { vivas: new Map(), minha: null, voz: null, mudo: false, caladas: new Set(), itens: [], filtro: 'todas', prox: null, pronto: false, pendentes: 0, sel: null };
   const ico = d => `<svg viewBox="0 0 24 24">${D[d]}</svg>`;
   const redondo = (acao, d, nome, cor = '', extra = '') => `<button class="rd ${cor}" data-l="${acao}" title="${nome}" aria-label="${nome}" ${extra}>${ico(d)}</button>`;
   const tempo = l => seg(Math.max(0, Math.floor(Date.now() / 1000 - l.atendida)));
@@ -893,25 +892,19 @@ function criarLigacoes({ $, S, api, adeus, esc, av, agente, hora, dia, hoje, seg
     L.indo = true; const r = await tentar(() => api('GET', `ligacoes?filtro=${f}&antes=${p}`)); L.indo = false;
     if (r && f === L.filtro) { L.itens.push(...r.payload); L.prox = r.proxima; lista(); }
   }
+  // Perdida em vermelho está pendente; em cinza, alguém já respondeu, retornou ou encerrou a conversa.
   function linha(l) {
     const viva = l.situacao !== 'fim', perdida = l.resultado === 'perdida', aberta = L.sel === l.id && !viva;
     const cor = perdida ? 'sem' : ['recusada', 'sem_resposta', 'falhou'].includes(l.resultado) ? '' : 'bom';
     const frase = viva ? (l.situacao === 'tocando' ? 'Chamando' : 'Em ligação') : l.resultado === 'atendida' ? seg(l.duracao ?? 0) : FRASE[l.resultado];
-    const acoes = aberta ? `<div class="lac">${l.telefone ? `<button class="bt" data-h="ligar" title="Ligar" aria-label="Ligar">${ico('atender')}</button>` : ''}${perdida ? bt('certo', l.resolvida ? 'Voltar a pendente' : 'Marcar como resolvida', 'data-h="resolver"', l.resolvida ? 'on' : '') : ''}${bt('lapis', 'Anotar', 'data-h="nota"')}${admin() ? bt('lixo', 'Apagar', 'data-h="apagar"', 'fora') : ''}</div>` : '';
-    const nota = aberta && L.nota !== null ? `<textarea id="l-nota" maxlength="1000" aria-label="Anotação" placeholder="Anotação">${esc(L.nota)}</textarea>` : l.nota ? `<p class="lnota" title="${esc(l.nota_por ?? '')}">${esc(l.nota)}</p>` : '';
-    return `<div class="lg" data-id="${l.id}" aria-current="${aberta}"><button class="conv" data-h="abrir">${av(l.nome, l.contato ?? 0, l.foto)}<div><div class="lin"><b>${esc(l.nome)}</b><span class="hr">${hoje(l.inicio * 1000) ? hora(l.inicio * 1000) : `${dia(l.inicio * 1000)} ${hora(l.inicio * 1000)}`}</span></div><div class="lin"><span class="sinal ${perdida && l.resolvida ? '' : cor}" title="${l.direcao === 'feita' ? 'Feita' : 'Recebida'}${l.resolvida ? `, resolvida por ${esc(l.resolvida_por ?? '')}` : ''}">${ico(perdida ? 'perdida' : l.direcao)}${l.video ? 'Vídeo, ' : ''}${frase}${l.resolvida ? '<svg viewBox="0 0 24 24"><path d="m4 12.500 5 5L20 6.500"/></svg>' : ''}</span>${l.por ? `<span class="quem">${esc(l.por)}</span>` : ''}</div></div></button>${acoes}${nota}</div>`;
+    const acoes = aberta ? `<div class="lac">${l.telefone ? `<button class="bt" data-h="ligar" title="Ligar" aria-label="Ligar">${ico('atender')}</button>` : ''}${admin() ? bt('lixo', 'Apagar', 'data-h="apagar"', 'fora') : ''}</div>` : '';
+    return `<div class="lg" data-id="${l.id}" aria-current="${aberta}"><button class="conv" data-h="abrir">${av(l.nome, l.contato ?? 0, l.foto)}<div><div class="lin"><b>${esc(l.nome)}</b><span class="hr">${hoje(l.inicio * 1000) ? hora(l.inicio * 1000) : `${dia(l.inicio * 1000)} ${hora(l.inicio * 1000)}`}</span></div><div class="lin"><span class="sinal ${perdida && l.resolvida ? '' : cor}" title="${l.direcao === 'feita' ? 'Feita' : 'Recebida'}${l.resolvida ? `, resolvida por ${esc(l.resolvida_por ?? '')}` : ''}">${ico(perdida ? 'perdida' : l.direcao)}${l.video ? 'Vídeo, ' : ''}${frase}</span>${l.por ? `<span class="quem">${esc(l.por)}</span>` : ''}</div></div></button>${acoes}</div>`;
   }
   function lista() {
     pintar($('l-filtros'), Object.entries(FILTROS).map(([k, n]) => `<button data-f="${k}" title="${n}" aria-label="${n}" aria-pressed="${L.filtro === k}"><i>${ico(DESENHO[k])}${k === 'perdidas' && L.pendentes ? quantia(L.pendentes) : ''}</i></button>`).join(''));
     $('l-qual').textContent = FILTROS[L.filtro];
-    if (document.activeElement?.id === 'l-nota') return; // não apaga o que está sendo escrito
     const vivas = L.filtro === 'todas' ? [...L.vivas.values()].filter(l => l.situacao === 'em_curso') : [];
     pintar($('l-lista'), [...vivas, ...L.itens].map(linha).join('') || `<p class="vazio">${L.pronto ? 'Nenhuma ligação' : 'Carregando…'}</p>`);
-  }
-  async function salvarNota(l, texto) {
-    L.nota = null;
-    if (texto.trim() !== (l.nota ?? '')) { const r = await tentar(() => api('PUT', `ligacoes/${l.id}`, { nota: texto })); if (r) guardarItem(r); }
-    lista();
   }
 
   /* ---------- cliques ---------- */
@@ -924,19 +917,15 @@ function criarLigacoes({ $, S, api, adeus, esc, av, agente, hora, dia, hoje, seg
     if (a === 'mudo') { L.mudo = !L.mudo; L.voz?.mudo(L.mudo); cartoes(); }
     if (a === 'ver') { const c = (L.vivas.get(L.minha) ?? L.ligando)?.conversa; if (c) abrir(c); }
   };
-  $('l-filtros').onclick = e => { const f = e.target.closest('[data-f]')?.dataset.f; if (f) { L.filtro = f; L.sel = L.nota = null; carregar(); } };
+  $('l-filtros').onclick = e => { const f = e.target.closest('[data-f]')?.dataset.f; if (f) { L.filtro = f; L.sel = null; carregar(); } };
   $('l-lista').onscroll = () => { const x = $('l-lista'); if (x.scrollHeight - x.scrollTop - x.clientHeight < 300) mais(); };
   $('l-lista').onclick = e => {
     const h = e.target.closest('[data-h]')?.dataset.h, id = +e.target.closest('.lg')?.dataset.id; if (!h) return;
     const l = L.itens.find(x => x.id === id) ?? L.vivas.get(id); if (!l) return;
-    if (h === 'abrir') { L.sel = id; L.nota = null; lista(); if (l.conversa) tentar(() => abrir(l.conversa, true)); }
+    if (h === 'abrir') { L.sel = id; lista(); if (l.conversa) tentar(() => abrir(l.conversa, true)); }
     if (h === 'ligar') ligar({ id: l.conversa, nome: l.nome, contato: l.contato, foto: l.foto });
-    if (h === 'resolver') tentar(async () => { guardarItem(await api('PUT', `ligacoes/${id}`, { resolvida: !l.resolvida })); lista(); });
-    if (h === 'nota') { L.nota = l.nota ?? ''; lista(); $('l-nota')?.focus(); }
     if (h === 'apagar') confirmar('Apagar ligação', 'Some do histórico para toda a equipe.', 'Apagar', async () => { await api('DELETE', `ligacoes/${id}`); L.itens = L.itens.filter(x => x.id !== id); L.sel = null; lista(); });
   };
-  $('l-lista').addEventListener('focusout', e => { if (e.target.id === 'l-nota') { const v = e.target.value, l = L.itens.find(x => x.id === L.sel); setTimeout(() => l && L.nota !== null && salvarNota(l, v)); } });
-  $('l-lista').addEventListener('keydown', e => { if (e.target.id !== 'l-nota') return; if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.target.blur(); } if (e.key === 'Escape') { L.nota = null; e.target.blur(); lista(); } });
   // Fechar o CRM derruba a ligação deste computador: o navegador pergunta antes.
   addEventListener('beforeunload', e => { if (ocupado()) e.preventDefault(); });
   addEventListener('pagehide', () => { if (L.minha) { adeus(`ligacoes/${L.minha}/encerrar`); largar(); } });
@@ -979,7 +968,7 @@ function mensagem(cv, tipo, content, extra = {}) {
   const m = { id: seq, source_id: `PV${seq++}`, content, message_type: tipo, private: false, status: 'sent', created_at: agora(), conversation_id: cv.id, content_attributes: {}, attachments: [], ...extra };
   cv.msgs.push(m); cv.last_activity_at = m.created_at;
   if (tipo === 0) { cv.unread_count++; cv.waiting_since ||= m.created_at; }
-  if (tipo === 1 && !m.private) { cv.waiting_since = 0; }
+  if (tipo === 1 && !m.private) { cv.waiting_since = 0; resolveLigs(cv, eu.name); }
   return m;
 }
 const anexo = (file_type, data_url, titulo) => ({ id: seq++, file_type, data_url, thumb_url: file_type === 'image' ? data_url : '', fallback_title: titulo });
@@ -1036,7 +1025,9 @@ function clienteResponde(cv) {
 /* Ligações */
 const ligs = [];
 const pend = () => ligs.filter(l => l.resultado === 'perdida' && !l.resolvida).length;
-const novaLig = (cv, mais) => { const c = contatos[cv.contato - 1], l = { id: seq++, direcao: 'recebida', video: false, situacao: 'tocando', resultado: null, conversa: cv.id, contato: c.id, nome: c.name, telefone: c.phone_number, foto: c.thumbnail || null, atendente: null, por: null, responsavel: cv.ag, inicio: agora(), atendida: null, duracao: null, resolvida: false, resolvida_por: null, nota: null, nota_por: null, sdp: 'previa', ...mais }; ligs.unshift(l); return l; };
+// Responder, retornar ou encerrar a conversa tira a perdida das pendentes.
+const resolveLigs = (cv, por) => { const r = ligs.filter(x => x.conversa === cv.id && x.resultado === 'perdida' && !x.resolvida); r.forEach(x => Object.assign(x, { resolvida: true, resolvida_por: por })); if (r.length) emitir('ligacoes', { pendentes: pend() }); };
+const novaLig = (cv, mais) => { const c = contatos[cv.contato - 1], l = { id: seq++, direcao: 'recebida', video: false, situacao: 'tocando', resultado: null, conversa: cv.id, contato: c.id, nome: c.name, telefone: c.phone_number, foto: c.thumbnail || null, atendente: null, por: null, responsavel: cv.ag, inicio: agora(), atendida: null, duracao: null, resolvida: false, resolvida_por: null, sdp: 'previa', ...mais }; ligs.unshift(l); return l; };
 const avisaLig = l => emitir('ligacao', { ...l, pendentes: pend() });
 const daLig = l => conversas.find(c => c.id === l.conversa);
 function fimLig(l, resultado) {
@@ -1046,13 +1037,13 @@ function fimLig(l, resultado) {
   fato(cv, { atendida: l.direcao === 'feita' ? `${l.por} ligou, ${tempo}` : `Ligação atendida por ${l.por}, ${tempo}`, celular: 'Ligação atendida no celular', recusada: `Ligação recusada por ${eu.name}`, sem_resposta: `${l.por} ligou, sem resposta`, perdida: 'Ligação perdida' }[resultado]);
   cv.msgs.at(-1).source_id = `call:${l.id}`;
   if (resultado === 'perdida') { cv.status = 'open'; cv.waiting_since ||= l.inicio; }
-  if (resultado === 'atendida' || resultado === 'celular') { cv.waiting_since = 0; ligs.forEach(x => { if (x.conversa === cv.id && x.resultado === 'perdida' && !x.resolvida) Object.assign(x, { resolvida: true, resolvida_por: l.por }); }); }
+  if (resultado === 'atendida' || resultado === 'celular') { cv.waiting_since = 0; resolveLigs(cv, l.por); }
   mudou(cv); avisaLig(l);
 }
 function exemplosLig() {
   const t = agora(), d = (i, m, resultado, mais) => { const l = novaLig(conversas[i], { inicio: t - m * 60, situacao: 'fim', resultado, sdp: undefined, ...mais }); return l; };
   d(3, 2900, 'sem_resposta', { direcao: 'feita', atendente: 3, por: usuarios[2].name });
-  d(6, 1530, 'perdida', { resolvida: true, resolvida_por: usuarios[1].name, nota: 'Queria saber do prazo da garantia', nota_por: usuarios[1].name });
+  d(6, 1530, 'perdida', { resolvida: true, resolvida_por: usuarios[1].name });
   d(5, 180, 'celular'); d(0, 95, 'atendida', { atendente: 1, por: usuarios[0].name, duracao: 192 }); d(2, 40, 'atendida', { direcao: 'feita', atendente: 2, por: usuarios[1].name, duracao: 47 });
   d(4, 26, 'perdida');
 }
@@ -1065,7 +1056,6 @@ function ligacao(metodo, id, acao, q, corpo) {
   if (acao === 'encerrar') { fimLig(l, l.situacao === 'em_curso' ? 'atendida' : 'sem_resposta'); return {}; }
   if (acao === 'sinal') return {};
   if (metodo === 'DELETE') { ligs.splice(ligs.indexOf(l), 1); return {}; }
-  if (metodo === 'PUT') { if ('nota' in corpo) Object.assign(l, { nota: corpo.nota.trim() || null, nota_por: eu.name }); if ('resolvida' in corpo) Object.assign(l, { resolvida: corpo.resolvida, resolvida_por: corpo.resolvida ? eu.name : null }); avisaLig(l); return l; }
   if (metodo === 'POST') {
     const n = novaLig(conversas.find(c => c.id === corpo.conversa), { direcao: 'feita', atendente: eu.id, por: eu.name, sdp: undefined }); avisaLig(n);
     setTimeout(() => { if (n.situacao === 'tocando') { Object.assign(n, { situacao: 'em_curso', atendida: agora(), sdp: 'previa' }); avisaLig(n); } }, 3000);
@@ -1174,7 +1164,7 @@ async function api(metodo, rota, corpo) {
   if (!p[2]) return ficha(cv);
   if (p[2] === 'attachments') return { payload: copia(cv.msgs.flatMap(m => m.attachments).reverse()) };
   if (p[2] === 'update_last_seen') { cv.unread_count = 0; mudou(cv); return {}; }
-  if (p[2] === 'toggle_status') { cv.status = corpo.status; fato(cv, `${eu.name} ${corpo.status === 'open' ? 'reabriu' : 'encerrou'} a conversa`); return {}; }
+  if (p[2] === 'toggle_status') { cv.status = corpo.status; if (corpo.status === 'resolved') resolveLigs(cv, eu.name); fato(cv, `${eu.name} ${corpo.status === 'open' ? 'reabriu' : 'encerrou'} a conversa`); return {}; }
   if (p[2] === 'assignments') {
     const a = usuarios.find(x => x.id === corpo.assignee_id); cv.ag = a?.id ?? null;
     if (a) fato(cv, a.id === eu.id ? `${eu.name} assumiu a conversa` : `${eu.name} transferiu a conversa para ${a.name}`); else mudou(cv);
@@ -1324,7 +1314,6 @@ const BT = {
   volta: '<path d="M4 9h10a6 6 0 0 1 0 12H9M8 5 4 9l4 4"/>',
   busca: '<circle cx="11" cy="11" r="7"/><path d="m16.500 16.500 4 4"/>',
   tempo: '<path d="M4 12a8 8 0 1 0 2.500-5.800L4 8.500M4 4v4.500h4.500M12 8v4.500l3 2"/>',
-  certo: '<path d="m4 12.500 5 5L20 6.500"/>',
   chave: '<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/>',
 };
 const bt = (icone, nome, dado, cor = '') => `<button class="bt ${cor}" ${dado} title="${nome}" aria-label="${nome}"><svg viewBox="0 0 24 24">${BT[icone]}</svg></button>`;

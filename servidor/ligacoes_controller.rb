@@ -72,13 +72,6 @@ class Nacional::LigacoesController < Api::V1::Accounts::BaseController
     render json: { situacao: @l.situacao }
   end
 
-  def update
-    @l.update!(nota: params[:nota].to_s.strip.first(1000).presence, nota_por: params[:nota].to_s.strip.present? ? Current.user.name : nil) if params.key?(:nota)
-    @l.resolver(Current.user, ActiveModel::Type::Boolean.new.cast(params[:resolvida])) if params.key?(:resolvida) && @l.resultado == 'perdida'
-    @l.avisar
-    render json: @l.dados
-  end
-
   def destroy
     return falha('Só o administrador pode apagar.', :forbidden) unless Current.account_user.administrator?
     return falha('A ligação ainda não terminou.') unless @l.situacao == 'fim'

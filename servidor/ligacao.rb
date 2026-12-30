@@ -27,7 +27,7 @@ class Nacional::Ligacao < ApplicationRecord
           id bigserial PRIMARY KEY, conta_id bigint NOT NULL, caixa_id bigint NOT NULL, conversa_id bigint, contato_id bigint,
           call_id text, direcao text NOT NULL, video boolean NOT NULL DEFAULT false, situacao text NOT NULL DEFAULT 'tocando', resultado text, motivo text,
           atendente_id bigint, sdp text, comando_id text, inicio timestamptz NOT NULL, atendida_em timestamptz, vista_em timestamptz, fim timestamptz,
-          resolvida_em timestamptz, resolvida_por text, nota text, nota_por text)
+          resolvida_em timestamptz, resolvida_por text)
       SQL
       connection.execute('CREATE UNIQUE INDEX IF NOT EXISTS nacional_ligacoes_chamada ON nacional_ligacoes (caixa_id, call_id)')
       connection.execute('CREATE INDEX IF NOT EXISTS nacional_ligacoes_conversa ON nacional_ligacoes (conversa_id) WHERE resolvida_em IS NULL')
@@ -56,6 +56,13 @@ class Nacional::Ligacao < ApplicationRecord
       return if feitas.update_all(resolvida_em: Time.current, resolvida_por: mensagem.sender.try(:name) || 'Celular').zero?
 
       avisar_contagem(mensagem.account_id)
+    end
+
+    # Encerrar a conversa também: é o caminho para engano e propaganda, que ninguém vai retornar.
+    def encerrada(conversa)
+      return if pendentes.where(conversa_id: conversa.id).update_all(resolvida_em: Time.current, resolvida_por: Current.user.try(:name) || 'Sistema').zero?
+
+      avisar_contagem(conversa.account_id)
     end
 
     def avisar_contagem(conta_id)
@@ -118,14 +125,6 @@ class Nacional::Ligacao < ApplicationRecord
     conversa.reload.update!(waiting_since: nil) if conversa.waiting_since
   end
 
-  def resolver(usuario, sim)
-    return update!(resolvida_em: nil, resolvida_por: nil) unless sim
-
-    update!(resolvida_em: Time.current, resolvida_por: usuario.name)
-    # Se o cliente só esperava por causa desta ligação, a espera acaba junto.
-    conversa.update!(waiting_since: nil) if conversa&.waiting_since && (conversa.waiting_since - inicio).abs < 2
-  end
-
   def duracao = atendida_em && fim ? (fim - atendida_em).round : nil
 
   def texto
@@ -158,7 +157,7 @@ class Nacional::Ligacao < ApplicationRecord
     { id: id, direcao: direcao, video: video, situacao: situacao, resultado: resultado, conversa: conversa&.display_id, contato: contato_id,
       nome: nome, telefone: contato&.phone_number, foto: contato&.avatar_url.presence,
       atendente: atendente_id, por: atendente&.name, responsavel: conversa&.assignee_id, inicio: inicio.to_i, atendida: atendida_em&.to_i, duracao: duracao,
-      resolvida: resolvida_em.present?, resolvida_por: resolvida_por, nota: nota, nota_por: nota_por }.merge(com_voz ? { sdp: sdp } : {})
+      resolvida: resolvida_em.present?, resolvida_por: resolvida_por }.merge(com_voz ? { sdp: sdp } : {})
   end
 
   def avisar

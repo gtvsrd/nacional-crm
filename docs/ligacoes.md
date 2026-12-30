@@ -17,7 +17,7 @@ O controle no servidor e a tela são nossos. O módulo de ligações do Chatwoot
 - `servidor/evento_ligacao.rb` recebe os avisos do conector, `servidor/ligacao.rb` guarda cada ligação e `servidor/ligacoes_controller.rb` atende a tela.
 - A voz entra pela porta UDP 40000, que o instalador abre. Só a rede da empresa precisa alcançá-la.
 - Quem atende dá sinal a cada 20 segundos. Sem sinal por 3 minutos, a ligação é encerrada e não fica presa.
-- Perdida: a conversa volta a esperar, com o tempo contando da ligação. Responder, retornar ou marcar como resolvida encerra a pendência.
+- Perdida: a conversa volta a esperar, com o tempo contando da ligação. Responder, retornar ou encerrar a conversa tira a ligação das pendentes.
 - Nada é gravado do som.
 
 ## Testar sem o WhatsApp
