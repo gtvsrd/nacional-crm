@@ -73,7 +73,7 @@ O conector recebe a agenda do celular pareado, mas a base a descarta. O servidor
 ## Áudios e ligações
 
 - Cada computador de atendimento precisa de headset ou microfone.
-- As ligações pelo navegador **não estão na edição gratuita**. O código do servidor faz parte do Chatwoot Enterprise, que exige licença paga da Chatwoot Inc. Sem ela, as chamadas são atendidas no celular da empresa.
+- O conector transporta a voz das ligações. O controle no servidor e a tela são desenvolvidos aqui; veja [Ligações](ligacoes.md).
 - Se a licença for contratada, a voz passa por uma porta UDP do conector (`WAC_CALLS_UDP_PORT`) e só há chamadas individuais, sem vídeo nem grupo.
 
 ## Backup

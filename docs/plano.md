@@ -22,7 +22,7 @@ O piloto da etapa 2 já usa a nossa tela.
 - [ ] Responder uma conversa sem responsável já a atribui a quem respondeu
 - [ ] Os grupos podem ser ocultados
 - [ ] Áudio gravado no navegador chega como nota de voz
-- [ ] Ligações pelo navegador, se a licença for contratada
+- [ ] Ligações pelo navegador, conforme o [plano](ligacoes.md)
 - [ ] Duas ligações ao mesmo tempo no mesmo número
 - [ ] Para quais atendentes a ligação toca: todos ou só o responsável
 - [ ] Qualidade da voz na rede da empresa

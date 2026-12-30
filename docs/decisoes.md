@@ -26,7 +26,7 @@
 
 | Questão | Opções |
 | --- | --- |
-| Ligações pelo navegador | Contratar a licença paga, desenvolver sobre o conector ou atender no celular |
+| Ligações pelo navegador | Desenvolver sobre o conector, sem licença paga. Veja [Ligações](ligacoes.md) |
 | Conector | Manter o da fazer.ai ou avaliar o WAHA, conforme o teste das etiquetas |
 | Regras do protótipo | Confirmar as regras listadas em [Requisitos](requisitos.md) |
 | Quebra de linha da assinatura | Hoje a mensagem começa logo na linha de baixo, sem linha em branco |

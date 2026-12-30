@@ -30,7 +30,7 @@ A tela em [`tela/`](../tela/) é a definitiva, com o visual aprovado no [protót
 
 | Função | Situação |
 | --- | --- |
-| Ligações | Dependem de licença paga ou de desenvolvimento próprio |
+| Ligações | Em desenvolvimento, conforme o [plano](ligacoes.md) |
 
 ## Arquivos
 
