@@ -266,3 +266,5 @@ body:has(#emlig:not([hidden])) #chamadas{top:60px}
 .lac .bt:hover{background:light-dark(#d3e0fb,#4a6096)}
 .lac .bt.fora:hover{background:#c42b2b;border-color:#c42b2b;color:#fff}
 .lac .bt.on{background:#187f43;border-color:#187f43;color:#fff}
+/* Da direita para a esquerda: ligar, o mais usado, fica na ponta, alinhado com a hora e o atendente. */
+.lac{flex-direction:row-reverse}
